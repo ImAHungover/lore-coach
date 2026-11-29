@@ -256,7 +256,7 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   Carried to C11: check in the dashboard that Workers Logs stores no headers or cookies, else turn off invocation logs.
   Dev server port 8789 (8787/8788 belong to Lore Online).
 - 2026-11-29: **C1 done** (sign-in against contract §13 with the localhost-only dev stub, ID token and event checks,
-  JWKS cache, 1-day sessions with `sva`, sign-out through Lore Online's logout, Coach consent, settings; 66 tests).
+  JWKS cache, 1-day sessions with `sva`, sign-out through Lore Online's logout, Coach consent, settings; 64 tests).
   Independent review (fresh agent): nothing critical; fixed: a sign-in loop when Lore Online's clock is ahead of
   Coach's (`sva`), stale JWKS no longer trusted after 2 h and failed fetches throttled, `eid` as ULID and the name
   length in code points, no redirects followed on the token call, an earlier session ended on a new sign-in, an empty

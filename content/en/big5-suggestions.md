@@ -13,12 +13,12 @@ circumstances, so take the test again in three months.
 You probably recharge on your own and prefer a few close conversations to big groups.
 - **Strengths:** listening, focus, thinking before you speak.
 - **Try:** plan one social contact a week that you choose; give yourself quiet time after busy days without guilt.
-- → Weekly check-in: note which contacts gave you energy and which took it.
+- → Gratitude journal, note: note which contacts gave you energy and which took it.
 ### middle
 You can enjoy company and also time alone, depending on the day.
 - **Strengths:** you adapt to people and situations.
 - **Try:** notice when you say yes to plans out of habit rather than wish; pick on purpose.
-- → Weekly check-in: one social moment that felt right this week.
+- → Gratitude journal, note: one social moment that felt right this week.
 ### high
 You probably get energy from people and like to be where things happen.
 - **Strengths:** starting conversations, bringing people together, warmth in groups.
@@ -35,7 +35,7 @@ You probably say what you think and don't mind disagreement.
 You can be kind and also firm, depending on the situation.
 - **Strengths:** balance between your needs and other people's.
 - **Try:** notice where you give in too fast and where you push too hard; choose one place to change.
-- → Weekly check-in: one moment you held a line kindly.
+- → Gratitude journal, note: one moment you held a line kindly.
 ### high
 You probably care a lot about others and want things to be calm between people.
 - **Strengths:** empathy, trust, helping.
@@ -52,7 +52,7 @@ You probably go with the flow and start things when you feel like it.
 You can plan when it matters and let go when it doesn't.
 - **Strengths:** a workable mix of order and flexibility.
 - **Try:** pick the one area where more structure would help most, and plan only that.
-- → Weekly check-in: one focus for next week.
+- → Gratitude journal, note: one focus for next week.
 ### high
 You probably like plans, order and finishing what you start.
 - **Strengths:** reliability, care, persistence.
@@ -70,7 +70,7 @@ You probably feel things strongly, and worry or stress can come easily.
 You probably stay calm most of the time, with ups and downs under pressure.
 - **Strengths:** you feel your emotions and usually recover.
 - **Try:** notice your early signs of stress (sleep, tension, mood) and plan one way to rest.
-- → Weekly check-in: rate your mood and note what helped.
+- → Gratitude journal, note: rate your mood and note what helped.
 ### high
 You probably stay calm under pressure and recover quickly from setbacks.
 - **Strengths:** steadiness, calm in a crisis, being a support for others.
@@ -82,7 +82,7 @@ You probably stay calm under pressure and recover quickly from setbacks.
 You probably like the practical and the proven more than the abstract.
 - **Strengths:** common sense, focus on what works, down-to-earth decisions.
 - **Try:** one new thing a month: a book, a place, a recipe; ask "what if" once a week.
-- → Weekly check-in: one new thing you tried.
+- → Gratitude journal, note: one new thing you tried.
 ### middle
 You enjoy new ideas when they are useful, and you keep your feet on the ground.
 - **Strengths:** open to change without losing what works.

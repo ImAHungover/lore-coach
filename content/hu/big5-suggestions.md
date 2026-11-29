@@ -14,12 +14,12 @@ A magyar kérdések fordítások, tudományosan nem validáltak: az eredmény t�
 Valószínűleg egyedül töltődsz fel, és a nagy társaság helyett inkább néhány mély beszélgetést szeretsz.
 - **Erősségek:** odafigyelés, összpontosítás, átgondolt beszéd.
 - **Próbáld ki:** tervezz heti egy általad választott társas alkalmat; mozgalmas napok után adj magadnak csendet, bűntudat nélkül.
-- → Heti visszatekintés: írd fel, mely találkozások adtak energiát, és melyek vettek el.
+- → Hálanapló, megjegyzés: írd fel, mely találkozások adtak energiát, és melyek vettek el.
 ### közepes
 Élvezed a társaságot és az egyedüllétet is, napról napra változóan.
 - **Erősségek:** jól alkalmazkodsz emberekhez és helyzetekhez.
 - **Próbáld ki:** figyeld meg, mikor mondasz igent megszokásból, nem kedvből; válassz tudatosan.
-- → Heti visszatekintés: egy társas pillanat, ami jólesett a héten.
+- → Hálanapló, megjegyzés: egy társas pillanat, ami jólesett a héten.
 ### magas
 Valószínűleg az emberekből merítesz energiát, és szeretsz ott lenni, ahol történnek a dolgok.
 - **Erősségek:** beszélgetést kezdeményezni, embereket összehozni, melegség a csoportban.
@@ -36,7 +36,7 @@ Valószínűleg kimondod, amit gondolsz, és nem zavar a vita.
 Tudsz kedves és határozott is lenni, a helyzettől függően.
 - **Erősségek:** egyensúly a saját és mások igényei között.
 - **Próbáld ki:** figyeld meg, hol engedsz túl gyorsan, és hol nyomulsz túl erősen; válassz egy helyet a változtatásra.
-- → Heti visszatekintés: egy pillanat, amikor kedvesen, de kitartottál.
+- → Hálanapló, megjegyzés: egy pillanat, amikor kedvesen, de kitartottál.
 ### magas
 Valószínűleg nagyon törődsz másokkal, és fontos neked a béke az emberek között.
 - **Erősségek:** empátia, bizalom, segítőkészség.
@@ -53,7 +53,7 @@ Valószínűleg sodródsz az eseményekkel, és akkor kezdesz bele valamibe, ami
 Tervezel, amikor számít, és elengeded, amikor nem.
 - **Erősségek:** működő keverék a rend és a rugalmasság között.
 - **Próbáld ki:** válaszd ki azt az egy területet, ahol a több rend a legtöbbet segítene, és csak azt tervezd meg.
-- → Heti visszatekintés: egy fókusz a jövő hétre.
+- → Hálanapló, megjegyzés: egy fókusz a jövő hétre.
 ### magas
 Valószínűleg szereted a terveket, a rendet, és befejezed, amit elkezdesz.
 - **Erősségek:** megbízhatóság, gondosság, kitartás.
@@ -71,7 +71,7 @@ Valószínűleg erősen éled meg a dolgokat, és könnyen jön az aggódás vag
 Valószínűleg többnyire nyugodt maradsz, nyomás alatt hullámzással.
 - **Erősségek:** átéled az érzéseidet, és általában helyre is jössz.
 - **Próbáld ki:** figyeld a stressz korai jeleit (alvás, feszültség, hangulat), és tervezz egy pihenési módot.
-- → Heti visszatekintés: értékeld a hangulatod, és írd fel, mi segített.
+- → Hálanapló, megjegyzés: értékeld a hangulatod, és írd fel, mi segített.
 ### magas
 Valószínűleg nyugodt maradsz nyomás alatt, és gyorsan talpra állsz a kudarcok után.
 - **Erősségek:** kiegyensúlyozottság, higgadtság válságban, támasz vagy másoknak.
@@ -83,7 +83,7 @@ Valószínűleg nyugodt maradsz nyomás alatt, és gyorsan talpra állsz a kudar
 Valószínűleg jobban szereted a gyakorlatiast és a bevált dolgokat, mint az elvontat.
 - **Erősségek:** józan ész, a működő megoldások szem előtt tartása, gyakorlatias döntések.
 - **Próbáld ki:** havonta egy új dolog: egy könyv, egy hely, egy recept; hetente egyszer kérdezd meg: „mi lenne, ha…”.
-- → Heti visszatekintés: egy új dolog, amit kipróbáltál.
+- → Hálanapló, megjegyzés: egy új dolog, amit kipróbáltál.
 ### közepes
 Szereted az új ötleteket, ha hasznosak, és közben két lábbal állsz a földön.
 - **Erősségek:** nyitott vagy a változásra úgy, hogy megtartod, ami működik.

@@ -14,12 +14,12 @@ Die deutschen Fragen sind eine Übersetzung und wissenschaftlich nicht validiert
 Du tankst wahrscheinlich allein auf und ziehst wenige tiefe Gespräche großen Runden vor.
 - **Stärken:** Zuhören, Konzentration, erst denken, dann sprechen.
 - **Probier:** plane pro Woche einen sozialen Kontakt, den du selbst wählst; gönn dir nach vollen Tagen Ruhe, ohne schlechtes Gewissen.
-- → Wochenrückblick: notiere, welche Kontakte dir Energie gegeben und welche sie genommen haben.
+- → Dankbarkeitstagebuch, Notiz: notiere, welche Kontakte dir Energie gegeben und welche sie genommen haben.
 ### mittel
 Du kannst Gesellschaft genießen und auch Zeit allein, je nach Tag.
 - **Stärken:** du stellst dich gut auf Menschen und Situationen ein.
 - **Probier:** achte darauf, wann du aus Gewohnheit statt aus Lust zusagst; entscheide bewusst.
-- → Wochenrückblick: ein sozialer Moment, der sich diese Woche richtig angefühlt hat.
+- → Dankbarkeitstagebuch, Notiz: ein sozialer Moment, der sich diese Woche richtig angefühlt hat.
 ### hoch
 Du ziehst wahrscheinlich Energie aus Menschen und bist gern dort, wo etwas los ist.
 - **Stärken:** Gespräche beginnen, Menschen zusammenbringen, Wärme in Gruppen.
@@ -36,7 +36,7 @@ Du sagst wahrscheinlich, was du denkst, und Widerspruch stört dich nicht.
 Du kannst freundlich und auch bestimmt sein, je nach Situation.
 - **Stärken:** Gleichgewicht zwischen deinen Bedürfnissen und denen anderer.
 - **Probier:** achte darauf, wo du zu schnell nachgibst und wo du zu stark drängst; wähle eine Stelle zum Ändern.
-- → Wochenrückblick: ein Moment, in dem du freundlich bei deiner Linie geblieben bist.
+- → Dankbarkeitstagebuch, Notiz: ein Moment, in dem du freundlich bei deiner Linie geblieben bist.
 ### hoch
 Andere liegen dir wahrscheinlich sehr am Herzen, und dir ist Frieden zwischen Menschen wichtig.
 - **Stärken:** Einfühlung, Vertrauen, Hilfsbereitschaft.
@@ -53,7 +53,7 @@ Du lässt dich wahrscheinlich treiben und fängst an, wenn dir danach ist.
 Du planst, wenn es darauf ankommt, und lässt los, wenn nicht.
 - **Stärken:** eine brauchbare Mischung aus Ordnung und Flexibilität.
 - **Probier:** wähle den einen Bereich, in dem mehr Struktur am meisten hilft, und plane nur diesen.
-- → Wochenrückblick: ein Fokus für die nächste Woche.
+- → Dankbarkeitstagebuch, Notiz: ein Fokus für die nächste Woche.
 ### hoch
 Du magst wahrscheinlich Pläne und Ordnung und bringst zu Ende, was du beginnst.
 - **Stärken:** Zuverlässigkeit, Sorgfalt, Ausdauer.
@@ -71,7 +71,7 @@ Du erlebst Dinge wahrscheinlich intensiv, und Sorgen oder Stress kommen leicht.
 Du bleibst wahrscheinlich meist ruhig, mit Auf und Ab unter Druck.
 - **Stärken:** du spürst deine Gefühle und fängst dich meist wieder.
 - **Probier:** achte auf frühe Stresszeichen (Schlaf, Anspannung, Stimmung) und plane eine Art, dich zu erholen.
-- → Wochenrückblick: bewerte deine Stimmung und notiere, was geholfen hat.
+- → Dankbarkeitstagebuch, Notiz: bewerte deine Stimmung und notiere, was geholfen hat.
 ### hoch
 Du bleibst wahrscheinlich unter Druck ruhig und erholst dich schnell von Rückschlägen.
 - **Stärken:** Beständigkeit, Ruhe in der Krise, Halt für andere.
@@ -83,7 +83,7 @@ Du bleibst wahrscheinlich unter Druck ruhig und erholst dich schnell von Rücksc
 Dir liegt wahrscheinlich das Praktische und Bewährte mehr als das Abstrakte.
 - **Stärken:** gesunder Menschenverstand, Blick für das, was funktioniert, bodenständige Entscheidungen.
 - **Probier:** jeden Monat etwas Neues: ein Buch, ein Ort, ein Rezept; frag einmal pro Woche „Was wäre, wenn…“.
-- → Wochenrückblick: eine neue Sache, die du ausprobiert hast.
+- → Dankbarkeitstagebuch, Notiz: eine neue Sache, die du ausprobiert hast.
 ### mittel
 Du magst neue Ideen, wenn sie nützlich sind, und bleibst dabei auf dem Boden.
 - **Stärken:** offen für Neues, ohne Bewährtes aufzugeben.

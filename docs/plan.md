@@ -2,8 +2,7 @@
 
 > Status: **draft, waiting for the owner's approval** (2026-11-29). Nothing is built yet.
 > Sources: `CLAUDE.md`, wiki pages `projects/lore-dungeon-coach.md` and `decisions/one-lore-dungeon-account.md`,
-> Lore Online's `docs/request-2026-11-29-lore-dungeon-account.md` (Lore Online has no account plan or contract
-> for web sign-in yet, so §5 is Coach's proposal, for Lore Online to accept or change).
+> Lore Online's contract v1.5 §13 (approved 2026-11-29) and `docs/account-plan.md`.
 
 ## 1. What v1 is
 A free web app at **coach.loredungeon.com**, in **English, Hungarian and German**, signed in with the
@@ -15,7 +14,8 @@ A free web app at **coach.loredungeon.com**, in **English, Hungarian and German*
 | **Suggestions** | Fixed texts per trait and result band (low / middle / high), with links to Coach exercises |
 | **Gratitude journal** | One entry per day: up to three things, optional note |
 | **Thought record** | The 7-column CBT form: situation, moods (name + 0–100), automatic thoughts, evidence for, evidence against, balanced thought, moods after |
-| **Weekly check-in** | A short look back at the week (see open choice Q3) |
+| **Weekly check-in** | A weekly reminder that opens a "your week" page: that week's journal and thought-record entries, read-only. Nothing new is stored (Q3) |
+| **4-week programme** | Optional guided start: one theme per week (know yourself, gratitude, thoughts, putting it together), a short text and a small daily task; texts in `content/<lang>/programme.md` (Q5) |
 | **Reminders** | Daily gratitude, weekly check-in, Big Five retake every 3 months, own days and times; by email and as a calendar file (`.ics`) |
 | **My data** | Consent on first use, export everything, delete Coach data |
 
@@ -29,8 +29,8 @@ look alike.
 C4Container
 title Coach v1 (containers)
 Person(user, "User", "Browser")
-System_Ext(lo, "Lore Online", "Lore Dungeon account: sign-in, tokens, JWKS, delete webhook")
-System_Ext(mail, "Email sender", "Reminder emails only (Q1)")
+System_Ext(lo, "Lore Online", "Lore Dungeon account: OAuth code flow, ES256 ID tokens, JWKS, signed events")
+System_Ext(mail, "Cloudflare Email Sending", "Reminder emails only; Resend if our plan lacks it (Q1)")
 Container_Boundary(cf, "Cloudflare (free plan)") {
   Container(worker, "Coach Worker", "TypeScript, Hono, server-rendered HTML", "Pages, forms, scoring, reminders cron, export/delete")
   ContainerDb(d1, "Coach D1", "SQLite, EU jurisdiction", "Coach data only, keyed by account ID")
@@ -38,7 +38,7 @@ Container_Boundary(cf, "Cloudflare (free plan)") {
 Rel(user, worker, "HTTPS", "coach.loredungeon.com")
 Rel(user, lo, "Signs in", "redirect")
 Rel(worker, lo, "Code for token; fetch JWKS", "HTTPS")
-Rel(lo, worker, "Signed webhook: delete, revoke", "HTTPS")
+Rel(lo, worker, "Signed events: delete, signed out", "HTTPS")
 Rel(worker, d1, "SQL")
 Rel(worker, mail, "Send reminder", "HTTPS")
 ```
@@ -52,12 +52,12 @@ Rel(worker, mail, "Send reminder", "HTTPS")
   `Cache-Control: no-store` on every signed-in page.
 - **Logs:** Workers logs keep only method, path and status. No request bodies, no free text, no email addresses
   in logs; URLs never carry personal data (entries use random IDs).
-- **Encryption of free text (Q2):** journal and thought-record text, check-in text and the email address stored
+- **Encryption of free text (Q2, decided yes):** journal and thought-record text and the email address stored
   with AES-GCM in the app, key from a Worker secret, one key per account derived with HKDF. D1 is already
   encrypted at rest by Cloudflare; this adds "a database export or console view shows only ciphertext".
   Scores, dates and settings stay plain so they can be queried.
 - **Sessions:** after sign-in Coach sets its own cookie `__Host-coach` (random 32 bytes, stored as SHA-256 in
-  D1; `HttpOnly; Secure; SameSite=Lax`); idle limit 7 days, absolute 30 days. Every POST checks `Origin` and a
+  D1; `HttpOnly; Secure; SameSite=Lax`); 1 day, then a silent re-sign-in (§5). Every POST checks `Origin` and a
   form token (CSRF).
 - **Crisis pointers:** every journal, thought-record and check-in page, and the results page, has a short
   "Coach is not therapy" box with crisis lines for the user's language (texts in `content/`).
@@ -73,14 +73,14 @@ nothing is left). `enc` = encrypted text (§2).
 
 ```sql
 CREATE TABLE accounts (
-  account_id      TEXT PRIMARY KEY,          -- token sub
-  tag             TEXT NOT NULL,             -- e.g. Lore1#1664, shown in the header only
+  account_id      TEXT PRIMARY KEY,          -- token sub (u_…, Coach's own per-app ID)
+  name            TEXT NOT NULL,             -- display name from the token, display only
   lang            TEXT NOT NULL DEFAULT 'en' CHECK (lang IN ('en','hu','de')),
   time_zone       TEXT NOT NULL DEFAULT 'Europe/Budapest',
   consent_version TEXT NOT NULL,             -- e.g. 'coach-consent-1'
   consent_at      INTEGER NOT NULL,          -- unix ms
   created_at      INTEGER NOT NULL,
-  sessions_valid_after INTEGER NOT NULL DEFAULT 0
+  sva             INTEGER NOT NULL DEFAULT 0 -- Lore Online's sessions-valid-after (Unix s)
 );
 CREATE TABLE sessions (
   id_hash      TEXT PRIMARY KEY,
@@ -115,14 +115,12 @@ CREATE TABLE thought_records (
   created_at  INTEGER NOT NULL, updated_at INTEGER NOT NULL
 );
 CREATE INDEX thought_by_account ON thought_records (account_id, created_at);
-CREATE TABLE checkins (
-  id          TEXT PRIMARY KEY,
-  account_id  TEXT NOT NULL REFERENCES accounts ON DELETE CASCADE,
-  week        TEXT NOT NULL,                 -- ISO week, e.g. 2026-W49
-  mood        INTEGER CHECK (mood BETWEEN 1 AND 10),
-  body_enc    TEXT NOT NULL,                 -- JSON {wentWell, wasHard, focus}
-  created_at  INTEGER NOT NULL, updated_at INTEGER NOT NULL,
-  UNIQUE (account_id, week)
+CREATE TABLE programmes (                  -- the 4-week programme (Q5); no text stored, only progress
+  account_id  TEXT PRIMARY KEY REFERENCES accounts ON DELETE CASCADE,
+  programme   TEXT NOT NULL DEFAULT 'start-4w@1',
+  started_on  TEXT NOT NULL,                 -- local date YYYY-MM-DD; the week follows from it
+  done_days   INTEGER NOT NULL DEFAULT 0,    -- bit mask of the 28 days' tasks ticked off
+  finished_at INTEGER, stopped_at INTEGER
 );
 CREATE TABLE reminder_email (
   account_id   TEXT PRIMARY KEY REFERENCES accounts ON DELETE CASCADE,
@@ -145,13 +143,14 @@ CREATE TABLE reminders (
   last_sent_at INTEGER
 );
 CREATE INDEX reminders_due ON reminders (next_at) WHERE enabled = 1 AND email = 1;
-CREATE TABLE webhook_events (               -- idempotency for Lore Online's webhook
-  event_id TEXT PRIMARY KEY, received_at INTEGER NOT NULL
+CREATE TABLE lore_events (                  -- idempotency (eid) and replay guard (jti) for §5.7
+  id TEXT PRIMARY KEY,                       -- 'eid:…' kept 30 days, 'jti:…' kept 10 minutes
+  received_at INTEGER NOT NULL
 );
 ```
 
 - Free plan fit: a user writes a few rows a day; 100,000 writes/day and 5 GB are far away.
-- `webhook_events` holds only event IDs (no account ID) and is cleaned after 30 days.
+- `lore_events` holds only event and token IDs (no account ID) and is cleaned by the cron.
 - Emails carry no journal content, only "Time for your gratitude journal" and a link.
 
 ## 4. Scoring and suggestions
@@ -167,36 +166,44 @@ CREATE TABLE webhook_events (               -- idempotency for Lore Online's web
   (2026-11-29 search). They are Claude's translations, marked **"not scientifically validated"** on the test and
   results pages. Results from different languages are not compared.
 
-## 5. What Coach needs from Lore Online (proposal)
-Lore Online owns the contract; this is Coach's request, to be handed to the Lore Online session after approval.
+## 5. Sign-in with the Lore Dungeon account (Lore Online contract v1.5 §13, approved 2026-11-29)
+Lore Online owns the contract: `../lore-online/docs/protocol.md` §13 and `schemas/account/*.json`. Not live yet
+(Lore Online slices A1–A4); Coach builds against it with the dev stub below. Coach's side:
 
-1. **Web sign-in, authorization code + PKCE.** Coach sends the browser to
-   `GET https://online.loredungeon.com/v1/account/authorize?client_id=coach&redirect_uri=https://coach.loredungeon.com/auth/callback&state=…&nonce=…&code_challenge=…&code_challenge_method=S256&lang=…`.
-   Lore Online signs the user in (Google / Discord, or the existing session), says "Sign in to Lore Dungeon
-   Coach as Lore1#1664", and redirects back with `code` and `state`. Redirect URIs are an exact allow-list
-   (plus `http://localhost:8788/auth/callback` for the dev client only).
-2. **Token endpoint.** `POST /v1/account/token` with `code`, `code_verifier`, `client_id`, `redirect_uri` and a
-   client secret (Coach is a server) → `{ id_token }`. Code single-use, valid 60 s.
-3. **Token format:** a JWT, **ES256** (or EdDSA), header `kid`. Claims:
-   `iss` = `https://online.loredungeon.com`, `aud` = `coach`, `sub` = stable opaque account ID (never reused, not
-   the tag), `tag` (`Lore1#1664`), `name` (display name), `lang`, `nonce`, `iat`, `exp` (≤ 5 minutes), `jti`.
-   No email, no provider IDs.
-4. **JWKS:** `GET /.well-known/jwks.json`, cacheable; key rotation by `kid` with the old key kept for a day.
-5. **Webhook to Coach:** `POST https://coach.loredungeon.com/hooks/lore-online`, body a JWS signed with the same
-   keys (`aud` = `coach-hook`) carrying `{ eventId, event, sub, at }`, events:
-   `account.deleted` and `app.data_delete` (delete all Coach data), `account.sessions_revoked` (ban or sign out
-   everywhere: Coach ends its sessions). Retried with backoff until `2xx`; Coach handles repeats.
-6. **Apps used / consent:** Lore Online can record "uses Coach" when it issues a `coach` token. Coach keeps its own
-   consent record (the GDPR special-category consent is Coach's).
-7. **Account page link:** "Delete Coach data only" on Lore Online's account page sends `app.data_delete`. Coach also
-   has its own delete button, which needs no call to Lore Online.
-8. **Privacy policy:** Coach writes the Coach section text and a short data-protection assessment
-   (`docs/dpia.md`); Lore Online puts the section into the one policy.
+1. **Client `coach`, confidential.** Redirect `https://coach.loredungeon.com/auth/callback` (exact); events to
+   `https://coach.loredungeon.com/api/lore-events`. The client secret comes from Lore Online later and is set by the
+   owner as a Coach Worker secret (never in git, never in the browser).
+2. **Sign-in:** Coach sends the browser to `GET https://online.loredungeon.com/v1/oauth/authorize` with
+   `response_type=code`, `client_id=coach`, `redirect_uri`, `state`, `code_challenge` (S256), `lang`. Before the
+   redirect, `state` and `code_verifier` go into a short-lived `HttpOnly; Secure; SameSite=Lax` cookie. The callback
+   checks `iss`, compares `state` in constant time and uses it once, then POSTs (form) to `/v1/oauth/token` with
+   `grant_type=authorization_code`, `code`, `redirect_uri`, `client_id`, `client_secret`, `code_verifier` →
+   `{ id_token, token_type, expires_in }`.
+3. **ID token checks, in the contract's order:** header exactly `alg ES256`, `typ JWT`, `kid` in the JWKS
+   (`/.well-known/jwks.json`, cached 1 h, refetched at most once a minute on an unknown `kid`); signature;
+   `iss` = `https://online.loredungeon.com`; `aud` = `coach`; no `event` claim; `iat − 60 ≤ now ≤ exp + 60`.
+   Library: `jose`.
+4. **What Coach gets:** `sub` (`u_…`, a per-app account ID: **all Coach data is keyed by it**), `name` (display only),
+   `lang`, `idp`, `auth_time`, `sva`, `jti`. No tag, no email.
+5. **Coach session:** 1 day (Lore Online's recommendation), then a silent `prompt=none` round trip; on
+   `login_required` or `consent_required` Coach shows its sign-in page. Sessions started before the account's `sva`
+   end.
+6. **Sign-out:** Coach ends its session, then sends the browser to `/v1/oauth/logout?client_id=coach&post_logout_redirect_uri=…&state=…`
+   (otherwise `prompt=none` would sign the next person on a shared computer back in).
+7. **Events** (`POST /api/lore-events`, body a JWT with `typ lore-event+jwt`, `Content-Type: application/jwt`): same
+   checks as the ID token, but with `typ lore-event+jwt` and an `event` claim present; seen `jti`s kept 10 minutes
+   (replays refused); `eid` stored so repeats answer `2xx` at once.
+   - `app.data_delete` and `account.deleted` → delete all Coach data for `sub` in one batch, then `2xx`.
+   - `account.signed_out` → store `sva`, end Coach sessions started before it, `2xx`.
+8. **Consent:** Lore Online's consent page covers the identity it hands over; Coach asks and stores its **own explicit
+   consent** for the special-category data on first use. The DPIA (`docs/dpia.md`) and the Coach section for Lore
+   Online's privacy policy (their A6) are Coach's to write (C11).
 
-**Until this is live (dev stub):** with `DEV_AUTH=true` and a localhost host only, `/dev/authorize` shows a
-"pick a test account" page and `/dev/token` issues an `id_token` in exactly the format above, signed with a local
-ES256 key, with its own local JWKS. All checking code (signature, `iss`, `aud`, `exp`, `nonce`, `state`, PKCE) is
-the real code. The stub refuses to run on any https host.
+**Dev stub (until Lore Online is live):** with `DEV_AUTH=true` on a localhost host only, `/dev/oauth/authorize`
+shows a "pick a test account" page and `/dev/oauth/token`, `/dev/jwks.json` and a "send test event" form issue
+tokens and events in exactly the §13 format, signed with a local ES256 key. All checking code is the real code;
+only the base URL and key differ. The stub refuses to start on any https host. When Lore Online has a local or
+production endpoint, C10 switches to it.
 
 ## 6. Slices
 Every slice: code + tests + docs, `npm run check` green, then an **independent review** (a fresh Opus subagent,
@@ -207,32 +214,35 @@ high effort, that did not write it) against this plan and the privacy rules; fin
 |---|---|---|
 | **C0** | Repo scaffold: Worker, Hono, D1 migration, layout, i18n (EN/HU/DE), CSP and headers, crisis box, `npm run check` | — |
 | **C1** | Sign-in with the dev stub, token checks, sessions, sign out; first-use consent page; settings (language, time zone) | C0 |
-| **C2** | My data: export (JSON + printable page) and delete Coach data; webhook endpoint (tested with stub-signed events) | C1 |
+| **C2** | My data: export (JSON + printable page) and delete Coach data; `/api/lore-events` (tested with stub-signed events) | C1 |
 | **C3** | Big Five test, scoring, results page, history, "not validated" note for HU/DE | C1, items checked |
 | **C4** | Suggestions on the results page, from `content/` | C3, texts checked |
 | **C5** | Gratitude journal (today, past days, edit, delete), encryption helper | C1 |
 | **C6** | Thought record (7 columns, list, edit, delete, mood trend) | C5 |
-| **C7** | Weekly check-in | C5, Q3 |
+| **C7** | "Your week" page (the check-in reminder's target) and the 4-week programme (start, today's task, tick off, stop), from `content/` | C3–C6, texts checked |
 | **C8** | Reminders: settings page and `.ics` download | C1 |
-| **C9** | Email reminders: confirm address, cron sender, one-click unsubscribe | C8, Q1, email setup |
-| **C10** | Real Lore Online sign-in and webhook (switch from the stub) | Lore Online's web sign-in |
+| **C9** | Email reminders: confirm address, cron sender, one-click unsubscribe; programme day reminders | C8, email setup |
+| **C10** | Real Lore Online sign-in and events (switch from the stub), client secret set | Lore Online A1–A4 live |
 | **C11** | Go live: D1 `--jurisdiction eu`, `coach.loredungeon.com` route, secrets, `docs/operations.md`, `docs/dpia.md`, privacy section to Lore Online; owner test | C10 |
 
 C0–C9 can be built before Lore Online's sign-in exists. The landing page at loredungeon.com stays "coming soon"
 until C11.
 
-## 7. Open choices (owner)
-| # | Choice | Recommendation |
+## 7. Choices
+| # | Choice | Answer |
 |---|---|---|
-| Q1 | Email sender for reminders | Cloudflare's own Email Sending if it works on our plan (everything stays on Cloudflare); else Resend's free tier (3,000/month) |
-| Q2 | Encrypt free text in the app (§2) | Yes |
-| Q3 | Weekly check-in | A short form: mood 1–10, what went well, what was hard, one focus for next week |
-| Q4 | Keep the 50 raw answers, or only the five scores | Keep the answers (lets us fix a scoring mistake; shown in the export) |
-| Q5 | Default programme length (wiki "still open") | Not in v1: reminders are the programme; a guided 4-week programme in v1.1 |
-| Q6 | Band limits 39 / 60 | Keep; easy to change in one place |
+| Q1 | Email sender for reminders | **Decided 2026-11-29:** Cloudflare's own Email Sending if it works on our plan (checked before C9); else Resend's free tier (3,000/month) |
+| Q2 | Encrypt free text in the app (§2) | **Decided:** yes |
+| Q3 | Weekly check-in | **Decided:** reminder only; it opens the "your week" page, nothing new is stored |
+| Q4 | Keep the 50 raw answers, or only the five scores | Proposed: keep the answers (lets us fix a scoring mistake; shown in the export) |
+| Q5 | Default programme length | **Decided:** a guided 4-week programme in v1 |
+| Q6 | Band limits 39 / 60 | Proposed: keep; easy to change in one place |
 
 Content for the owner to check (drafts in `content/`): the 50 items in HU and DE, scale labels, suggestion texts in
-three languages, crisis pointers and the "not therapy" text.
+three languages, the 4-week programme texts, crisis pointers and the "not therapy" text.
 
 ## 8. Status
 - 2026-11-29: repository created; plan and content drafts written. Waiting for approval.
+- 2026-11-29: §5 replaced by Lore Online's approved contract v1.5 §13 (message from the Lore Online session).
+- 2026-11-29: owner answered Q1 (Cloudflare first), Q2 (encrypt), Q3 (check-in is a reminder only), Q5 (4-week
+  programme in v1); plan updated, programme texts drafted. Q4 and Q6 stay as proposed unless the owner changes them.

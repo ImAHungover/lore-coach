@@ -21,9 +21,13 @@
   ],
 
   "vars": {
-    // Where the browser is sent for the Lore Dungeon account (plan §5). The dev stub (C1) replaces it locally.
+    // Lore Online's base address = the token issuer (plan §5). Locally against Lore Online's own dev server:
+    // --var LORE_ONLINE_URL:http://localhost:8787 with DEV_AUTH off. The dev stub ignores it.
     "LORE_ONLINE_URL": "https://online.loredungeon.com",
     // "true" only on localhost: the dev sign-in stub (C1). Never on an https host.
     "DEV_AUTH": ""
   }
+  // Secrets (wrangler secret put / .dev.vars, never in git):
+  //   COACH_COOKIE_KEY    32+ random bytes, base64: seals the sign-in cookies, form tokens
+  //   LORE_CLIENT_SECRET  client `coach`'s secret from Lore Online (§13.1)
 }

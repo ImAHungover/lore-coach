@@ -25,7 +25,7 @@ describe("security headers (plan §2)", () => {
       expect(csp).toContain("form-action 'self' https://online.loredungeon.com");
       expect(csp).not.toContain("unsafe-inline");
       expect(res.headers.get("x-frame-options")).toBe("DENY");
-      expect(res.headers.get("referrer-policy")).toBe("no-referrer");
+      expect(res.headers.get("referrer-policy")).toBe("same-origin");
       expect(res.headers.get("x-content-type-options")).toBe("nosniff");
       expect(res.headers.get("cache-control")).toBe("no-store");
     }

@@ -1,6 +1,7 @@
 // Page frame: header with language switch, main, crisis box where asked, footer (plan §2).
 import type { Child } from "hono/jsx";
 import { LANGS, messages, type Lang, type T } from "./i18n";
+import type { Account } from "./session";
 import { STYLESHEET_PATH } from "./static";
 
 export function CrisisBox({ t }: { t: T }) {
@@ -13,6 +14,18 @@ export function CrisisBox({ t }: { t: T }) {
   );
 }
 
+/** Sign-out is a POST with the form token (plan §2); it ends Coach's and Lore Online's browser session. */
+export function SignOutForm({ t, csrf }: { t: T; csrf: string }) {
+  return (
+    <form method="post" action="/auth/sign-out" class="inline">
+      <input type="hidden" name="_csrf" value={csrf} />
+      <button type="submit" class="link">
+        {t("auth.signout")}
+      </button>
+    </form>
+  );
+}
+
 export function Layout(props: {
   lang: Lang;
   t: T;
@@ -21,6 +34,11 @@ export function Layout(props: {
   path: string;
   /** Journal, thought-record, check-in, results and help pages show the crisis box (CLAUDE.md rules). */
   crisis?: boolean;
+  /** First-party scripts (CSP script-src 'self'); pages work without them. */
+  scripts?: string[];
+  /** Signed in: the header shows Settings and Sign out. */
+  account?: Account | null;
+  csrf?: string;
   children?: Child;
 }) {
   const { lang, t } = props;
@@ -33,6 +51,9 @@ export function Layout(props: {
         <meta name="robots" content="noindex" />
         <title>{props.title === t("site.name") ? props.title : `${props.title} · ${t("site.name")}`}</title>
         <link rel="stylesheet" href={STYLESHEET_PATH} />
+        {(props.scripts ?? []).map((s) => (
+          <script src={s} defer></script>
+        ))}
       </head>
       <body>
         <a class="skip" href="#main">
@@ -53,6 +74,12 @@ export function Layout(props: {
               ),
             )}
           </nav>
+          {props.account && props.csrf ? (
+            <nav class="account" aria-label={t("home.settings")}>
+              <a href="/settings">{t("home.settings")}</a>
+              <SignOutForm t={t} csrf={props.csrf} />
+            </nav>
+          ) : null}
         </header>
         <main id="main" tabindex={-1}>
           {props.children}

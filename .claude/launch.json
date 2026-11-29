@@ -1,6 +1,23 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "coach-dev", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 8789 }
+    {
+      "name": "coach-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
+      "port": 8789
+    },
+    {
+      "name": "coach-dev-lore-online",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev:lore-online"
+      ],
+      "port": 8789
+    }
   ]
 }

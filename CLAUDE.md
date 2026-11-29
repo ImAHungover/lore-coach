@@ -14,7 +14,7 @@ The wiki's own rules come first: its schema and the "Several sessions write here
 @~/Projects/knowledge/wiki/projects/lore-online.md
 
 ## Current step
-**Plan approved 2026-11-29. C0 (scaffold) done; next C1** (sign-in with the dev stub, consent, settings): `docs/plan.md` (slices C0–C11, open
+**Plan approved 2026-11-29. C0, C1 done; next C2** (export, delete, Lore Online events, cleanup cron): `docs/plan.md` (slices C0–C11, open
 choices Q1–Q6, what Coach needs from Lore Online in §5). Content drafts for the owner to check: `content/`
 (Big Five items EN/HU/DE, HU/DE marked not validated; suggestions; crisis pointers). Slices in order; each gets an independent review before it counts as done.
 Start prompt: `~/Projects/knowledge/raw/lore-dungeon/Games/promts/10-coach-session-start.md`.
@@ -27,6 +27,8 @@ Start prompt: `~/Projects/knowledge/raw/lore-dungeon/Games/promts/10-coach-sessi
 
 ## Repo
 - `npm run check` (typecheck + Vitest in the Workers runtime) must be green before each commit.
-- `npm run dev` serves on http://localhost:8789 (8787/8788 are Lore Online's). Run `npx wrangler types` after
-  changing `wrangler.jsonc`.
+- `npm run dev` serves on http://localhost:8789 with the dev sign-in stub (8787/8788 are Lore Online's). Needs
+  `.dev.vars` (copy `.dev.vars.example`). `npm run dev:lore-online` signs in against Lore Online's local room service
+  on 8787 instead (its own setup: its CLAUDE.md). Run `npx wrangler types` after changing `wrangler.jsonc`.
+- GitHub: https://github.com/ImAHungover/lore-coach (public).
 - `src/` Worker (Hono, `hono/jsx` pages), `migrations/` D1 schema, `content/` texts the owner checks, `test/`.

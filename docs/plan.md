@@ -48,7 +48,7 @@ Rel(worker, mail, "Send reminder", "HTTPS")
   Wrangler, D1 migrations. `npm run check` (typecheck + tests) green before every commit.
 - **D1 in the EU:** created with `--jurisdiction eu`, so the data stays in the EU.
 - **No third parties on any page:** no CDN, no analytics, no fonts from elsewhere; strict CSP
-  (`default-src 'self'`, no inline script, `frame-ancestors 'none'`), `Referrer-Policy: no-referrer`,
+  (`default-src 'self'`, no inline script, `frame-ancestors 'none'`), `Referrer-Policy: same-origin` (no referrer to other sites; `no-referrer` makes browsers send `Origin: null` on form posts),
   `Cache-Control: no-store` on every signed-in page.
 - **Logs:** Workers logs keep only method, path and status. No request bodies, no free text, no email addresses
   in logs; URLs never carry personal data (entries use random IDs).
@@ -214,7 +214,7 @@ high effort, that did not write it) against this plan and the privacy rules; fin
 |---|---|---|
 | **C0** | Repo scaffold: Worker, Hono, D1 migration, layout, i18n (EN/HU/DE), CSP and headers, crisis box, `npm run check` | — |
 | **C1** | Sign-in with the dev stub, token checks, sessions, sign out; first-use consent page; settings (language, time zone) | C0 |
-| **C2** | My data: export (JSON + printable page) and delete Coach data; `/api/lore-events` (tested with stub-signed events) | C1 |
+| **C2** | My data: export (JSON + printable page) and delete Coach data; `/api/lore-events` (tested with stub-signed events); hourly cleanup cron (expired sessions, old `lore_events` rows) | C1 |
 | **C3** | Big Five test, scoring, results page, history, "not validated" note for HU/DE | C1, items checked |
 | **C4** | Suggestions on the results page, from `content/` | C3, texts checked |
 | **C5** | Gratitude journal (today, past days, edit, delete), encryption helper | C1 |
@@ -223,7 +223,7 @@ high effort, that did not write it) against this plan and the privacy rules; fin
 | **C8** | Reminders: settings page and `.ics` download | C1 |
 | **C9** | Email reminders: confirm address, cron sender, one-click unsubscribe; programme day reminders | C8, email setup |
 | **C10** | Real Lore Online sign-in and events (switch from the stub), client secret set | Lore Online A1–A4 live |
-| **C11** | Go live: D1 `--jurisdiction eu`, `coach.loredungeon.com` route, secrets, Workers Logs without headers/cookies, `docs/operations.md`, `docs/dpia.md`, privacy section to Lore Online; owner test | C10 |
+| **C11** | Go live: D1 `--jurisdiction eu`, `coach.loredungeon.com` route, secrets, `APP_ORIGIN` + http→https redirect, Workers Logs without headers, cookies or query strings (the callback URL carries `code`), `docs/operations.md`, `docs/dpia.md`, privacy section to Lore Online; owner test | C10 |
 
 C0–C9 can be built before Lore Online's sign-in exists. The landing page at loredungeon.com stays "coming soon"
 until C11.
@@ -247,9 +247,22 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
 - 2026-11-29: owner answered Q1 (Cloudflare first), Q2 (encrypt), Q3 (check-in is a reminder only), Q5 (4-week
   programme in v1); plan updated, programme texts drafted. Q4 and Q6 stay as proposed unless the owner changes them.
 - 2026-11-29: **plan approved by the owner.** C0 started.
+- Note (C1): the header's language links are GETs that also change a signed-in account's language. Accepted: they
+  change only the language; everything else changes through POSTs with Origin and form-token checks.
 - 2026-11-29: **C0 done** (scaffold: Worker, Hono JSX pages, EN/HU/DE, CSP and headers, crisis box, migration 0001,
   20 tests). Independent review (fresh agent): no blockers; fixed: light-mode focus contrast, unique indexes for the
   unsubscribe and verify hashes, `sva_s` named in seconds, cleanup indexes, `v1:` prefix rule for `*_enc`, real
   escaping / error-path / crisis-number tests, Accept-Language edge cases, HU/DE wording, skip-link focus.
   Carried to C11: check in the dashboard that Workers Logs stores no headers or cookies, else turn off invocation logs.
   Dev server port 8789 (8787/8788 belong to Lore Online).
+- 2026-11-29: **C1 done** (sign-in against contract §13 with the localhost-only dev stub, ID token and event checks,
+  JWKS cache, 1-day sessions with `sva`, sign-out through Lore Online's logout, Coach consent, settings; 66 tests).
+  Independent review (fresh agent): nothing critical; fixed: a sign-in loop when Lore Online's clock is ahead of
+  Coach's (`sva`), stale JWKS no longer trusted after 2 h and failed fetches throttled, `eid` as ULID and the name
+  length in code points, no redirects followed on the token call, an earlier session ended on a new sign-in, an empty
+  client secret fails clearly, `127.0.0.1` dropped from dev, many more tests (production path with a replaced fetch).
+  Browser check found two more: `Referrer-Policy: no-referrer` made browsers send `Origin: null` (now `same-origin`
+  plus a Sec-Fetch-Site fallback); Workers' fetch has no `redirect: "error"` (now `manual`). **Tested end to end
+  against Lore Online's local A2** (`npm run dev:lore-online`): sign-in, consent, sign-out, silent sign-in after it.
+  Lore Online's issuer is its base address (locally `http://localhost:8787`). Carried: hourly cleanup cron (C2),
+  `APP_ORIGIN` and log settings (C11); the consent text promises export/delete (C2) and encryption (C5) before C11.

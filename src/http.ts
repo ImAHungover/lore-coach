@@ -2,10 +2,17 @@
 import type { Context, MiddlewareHandler } from "hono";
 import { getCookie } from "hono/cookie";
 import { isLang, langFromAcceptLanguage, type Lang } from "./i18n";
+import type { Account } from "./session";
 
 export type AppEnv = {
   Bindings: Env;
-  Variables: { lang: Lang };
+  Variables: {
+    lang: Lang;
+    /** Set by loadSession (session.ts). */
+    account: Account | null;
+    sessionHash: string | null;
+    sessionExpired: boolean;
+  };
 };
 
 export const LANG_COOKIE = "coach_lang";
@@ -31,13 +38,15 @@ export function contentSecurityPolicy(loreOnlineUrl: string): string {
   ].join("; ");
 }
 
-/** Headers on every response: no third parties, no framing, no referrer, nothing cached (plan §2). */
+/** Headers on every response: no third parties, no framing, no referrer to other sites, nothing cached (plan §2). */
 export const securityHeaders: MiddlewareHandler<AppEnv> = async (c, next) => {
   await next();
   const h = c.res.headers;
   h.set("Content-Security-Policy", contentSecurityPolicy(c.env.LORE_ONLINE_URL));
   h.set("X-Content-Type-Options", "nosniff");
-  h.set("Referrer-Policy", "no-referrer");
+  // same-origin, not no-referrer: with no-referrer browsers send "Origin: null" on form posts, which breaks the
+  // CSRF origin check. Other sites still get no referrer.
+  h.set("Referrer-Policy", "same-origin");
   h.set("X-Frame-Options", "DENY");
   h.set("Cross-Origin-Opener-Policy", "same-origin");
   h.set("Cross-Origin-Resource-Policy", "same-origin");

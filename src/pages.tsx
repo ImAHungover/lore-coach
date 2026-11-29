@@ -1,6 +1,7 @@
 // Pages that need no sign-in (C0): start page, help, not found, error.
 import type { Context } from "hono";
-import { translator } from "./i18n";
+import { fill, translator } from "./i18n";
+import { formToken } from "./session";
 import type { AppEnv } from "./http";
 import { Layout } from "./layout";
 
@@ -9,17 +10,40 @@ function frame(c: Context<AppEnv>) {
   return { lang, t: translator(lang), path: new URL(c.req.url).pathname };
 }
 
-export function homePage(c: Context<AppEnv>) {
+const NOTICES = { cancelled: "home.notice.cancelled", declined: "home.notice.declined", silent: "home.notice.silent" } as const;
+
+export async function homePage(c: Context<AppEnv>) {
   const f = frame(c);
   const { t } = f;
+  const account = c.get("account");
+  if (account) {
+    const csrf = await formToken(c, c.get("sessionHash") as string);
+    return c.html(
+      <Layout {...f} title={t("site.name")} account={account} csrf={csrf}>
+        <h1>{fill(t("home.hello"), { name: account.name })}</h1>
+        <p>{t("home.signedin.intro")}</p>
+        <p>
+          <a class="button" href="/settings">
+            {t("home.settings")}
+          </a>
+        </p>
+      </Layout>,
+    );
+  }
+  const n = c.req.query("notice");
+  const notice = n === "cancelled" || n === "declined" || n === "silent" ? NOTICES[n] : null;
   return c.html(
     <Layout {...f} title={t("site.name")}>
+      {notice ? (
+        <p class="ok" role="status">
+          {t(notice)}
+        </p>
+      ) : null}
       <h1>{t("home.title")}</h1>
       <p class="lead">{t("site.tagline")}</p>
       <p>{t("home.intro")}</p>
       <p>{t("home.private")}</p>
       <p>
-        {/* The sign-in route arrives in C1 (plan §5). */}
         <a class="button" href="/auth/sign-in">
           {t("home.signin")}
         </a>

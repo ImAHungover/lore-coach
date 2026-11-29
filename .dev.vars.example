@@ -1,0 +1,6 @@
+# Copy to .dev.vars (gitignored) for `npm run dev`. Dev values only.
+DEV_AUTH=true
+# Any 32+ random bytes, base64. Make your own: node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+COACH_COOKIE_KEY=
+# Lore Online's local dev secret for client `coach` (dev only; production gets a real one).
+LORE_CLIENT_SECRET=lore-dev-coach-secret-not-for-production-0001

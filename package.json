@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev --port 8789",
+    "dev": "wrangler d1 migrations apply DB --local && wrangler dev --port 8789",
+    "dev:lore-online": "wrangler d1 migrations apply DB --local && wrangler dev --port 8789 --var DEV_AUTH:false --var LORE_ONLINE_URL:http://localhost:8787",
     "types": "wrangler types",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
@@ -19,6 +20,7 @@
     "wrangler": "^4.164.0"
   },
   "dependencies": {
-    "hono": "^4.13.19"
+    "hono": "^4.13.19",
+    "jose": "^6.2.18"
   }
 }

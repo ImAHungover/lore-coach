@@ -1,7 +1,7 @@
 // The one stylesheet, served by the Worker (no CDN, no inline styles: CSP style-src 'self').
 // Bump the version in the path when the CSS changes, so the year-long cache never serves old CSS.
 
-export const STYLESHEET_PATH = "/static/app.v2.css";
+export const STYLESHEET_PATH = "/static/app.v4.css";
 
 export const STYLESHEET = `
 :root{--bg:#faf8f4;--fg:#1f1d1a;--muted:#5f5a52;--accent:#2f5d50;--accent-fg:#fff;--line:#ddd6ca;--warn-bg:#fff4e0;--warn-line:#e3b866;--focus:#1f1d1a;color-scheme:light dark}
@@ -23,6 +23,20 @@ h2{font-size:1.2rem;margin:0 0 8px}
 .button{display:inline-block;background:var(--accent);color:var(--accent-fg);padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600;border:0;font:inherit;cursor:pointer}
 .button:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .note{color:var(--muted);font-size:.9rem}
+.button.secondary{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.buttons{display:flex;flex-wrap:wrap;gap:12px}
+.link{background:none;border:0;padding:0;margin:0;font:inherit;line-height:inherit;vertical-align:baseline;color:var(--accent);text-decoration:underline;cursor:pointer}
+.link:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.inline{display:inline}
+.account{display:flex;gap:12px;align-items:baseline}
+.account form{margin:0}
+.check{display:flex;gap:10px;align-items:flex-start}
+.check input{margin-top:.35rem;width:1.1rem;height:1.1rem;flex:none}
+select{font:inherit;padding:6px 8px;max-width:100%;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px}
+.error{color:#a3261b;font-weight:600}
+.ok{color:var(--accent);font-weight:600}
+@media (prefers-color-scheme:dark){.error{color:#ff8a7a}}
+.stack p{margin:0 0 16px}
 .crisis{margin:32px 0 0;padding:16px;border:1px solid var(--warn-line);background:var(--warn-bg);border-radius:8px}
 .crisis p{margin:0 0 8px}
 .bottom{display:flex;flex-wrap:wrap;gap:16px;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);margin-top:32px}

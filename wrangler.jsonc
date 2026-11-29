@@ -1,0 +1,29 @@
+// Lore Dungeon Coach (docs/plan.md).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lore-dungeon-coach",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // Workers logs keep method, path and status. The code never logs bodies, free text or email addresses (plan §2).
+  "observability": { "enabled": true },
+
+  // Top level = local development (wrangler dev, tests). Production is "env.production" (added in C11).
+  // The D1 id is a placeholder; local dev and tests use a local SQLite file. Production D1 is created with
+  // --jurisdiction eu (plan §2).
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "coach",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  "vars": {
+    // Where the browser is sent for the Lore Dungeon account (plan §5). The dev stub (C1) replaces it locally.
+    "LORE_ONLINE_URL": "https://online.loredungeon.com",
+    // "true" only on localhost: the dev sign-in stub (C1). Never on an https host.
+    "DEV_AUTH": ""
+  }
+}

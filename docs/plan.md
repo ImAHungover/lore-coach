@@ -1,6 +1,6 @@
 # Lore Dungeon Coach: plan (v1)
 
-> Status: **draft, waiting for the owner's approval** (2026-11-29). Nothing is built yet.
+> Status: **approved by the owner 2026-11-29.** Building slice by slice (§6, status in §8).
 > Sources: `CLAUDE.md`, wiki pages `projects/lore-dungeon-coach.md` and `decisions/one-lore-dungeon-account.md`,
 > Lore Online's contract v1.5 §13 (approved 2026-11-29) and `docs/account-plan.md`.
 
@@ -80,7 +80,7 @@ CREATE TABLE accounts (
   consent_version TEXT NOT NULL,             -- e.g. 'coach-consent-1'
   consent_at      INTEGER NOT NULL,          -- unix ms
   created_at      INTEGER NOT NULL,
-  sva             INTEGER NOT NULL DEFAULT 0 -- Lore Online's sessions-valid-after (Unix s)
+  sva_s           INTEGER NOT NULL DEFAULT 0 -- Lore Online's sessions-valid-after (Unix SECONDS; all other times ms)
 );
 CREATE TABLE sessions (
   id_hash      TEXT PRIMARY KEY,
@@ -132,7 +132,7 @@ CREATE TABLE reminder_email (
 CREATE TABLE reminders (
   id           TEXT PRIMARY KEY,
   account_id   TEXT NOT NULL REFERENCES accounts ON DELETE CASCADE,
-  kind         TEXT NOT NULL CHECK (kind IN ('gratitude','checkin','big5_retake','custom')),
+  kind         TEXT NOT NULL CHECK (kind IN ('gratitude','checkin','big5_retake','programme','custom')),
   label        TEXT,                         -- custom only, short, shown in the email
   days         INTEGER NOT NULL DEFAULT 127, -- bit mask Mon..Sun (daily = 127)
   every_months INTEGER,                      -- big5_retake: 3
@@ -223,7 +223,7 @@ high effort, that did not write it) against this plan and the privacy rules; fin
 | **C8** | Reminders: settings page and `.ics` download | C1 |
 | **C9** | Email reminders: confirm address, cron sender, one-click unsubscribe; programme day reminders | C8, email setup |
 | **C10** | Real Lore Online sign-in and events (switch from the stub), client secret set | Lore Online A1–A4 live |
-| **C11** | Go live: D1 `--jurisdiction eu`, `coach.loredungeon.com` route, secrets, `docs/operations.md`, `docs/dpia.md`, privacy section to Lore Online; owner test | C10 |
+| **C11** | Go live: D1 `--jurisdiction eu`, `coach.loredungeon.com` route, secrets, Workers Logs without headers/cookies, `docs/operations.md`, `docs/dpia.md`, privacy section to Lore Online; owner test | C10 |
 
 C0–C9 can be built before Lore Online's sign-in exists. The landing page at loredungeon.com stays "coming soon"
 until C11.
@@ -246,3 +246,10 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
 - 2026-11-29: §5 replaced by Lore Online's approved contract v1.5 §13 (message from the Lore Online session).
 - 2026-11-29: owner answered Q1 (Cloudflare first), Q2 (encrypt), Q3 (check-in is a reminder only), Q5 (4-week
   programme in v1); plan updated, programme texts drafted. Q4 and Q6 stay as proposed unless the owner changes them.
+- 2026-11-29: **plan approved by the owner.** C0 started.
+- 2026-11-29: **C0 done** (scaffold: Worker, Hono JSX pages, EN/HU/DE, CSP and headers, crisis box, migration 0001,
+  20 tests). Independent review (fresh agent): no blockers; fixed: light-mode focus contrast, unique indexes for the
+  unsubscribe and verify hashes, `sva_s` named in seconds, cleanup indexes, `v1:` prefix rule for `*_enc`, real
+  escaping / error-path / crisis-number tests, Accept-Language edge cases, HU/DE wording, skip-link focus.
+  Carried to C11: check in the dashboard that Workers Logs stores no headers or cookies, else turn off invocation logs.
+  Dev server port 8789 (8787/8788 belong to Lore Online).

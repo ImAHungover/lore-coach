@@ -1,0 +1,24 @@
+{
+  "name": "lore-dungeon-coach",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 8789",
+    "types": "wrangler types",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "npm run typecheck && vitest run",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "deploy": "wrangler deploy --env production",
+    "db:migrate:prod": "wrangler d1 migrations apply DB --env production --remote"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.8.4",
+    "typescript": "^7.0.2",
+    "vitest": "~4.1.12",
+    "wrangler": "^4.164.0"
+  },
+  "dependencies": {
+    "hono": "^4.13.19"
+  }
+}

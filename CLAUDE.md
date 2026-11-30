@@ -19,11 +19,24 @@ choices Q1–Q6, what Coach needs from Lore Online in §5). Content drafts for t
 (Big Five items EN/HU/DE, HU/DE marked not validated; suggestions; crisis pointers). Slices in order; each gets an independent review before it counts as done.
 Start prompt: `~/Projects/knowledge/raw/lore-dungeon/Games/promts/10-coach-session-start.md`.
 
+## How work is done here
+
+Coach only: other projects have their own sessions. Slices in the order of `docs/plan.md` §6. Use the
+project skills:
+- `coach-code`: any change to Coach, and its checks.
+- `coach-ux`: pages, forms, colours, layout and wording, and before-and-after pictures.
+- `coach-review`: the independent review (`coach-reviewer`: Opus, high effort), at the end of every
+  slice before it counts as done, and before every deploy.
+- `coach-release`: preparing and deploying on Cloudflare; Lore Online's client and contract are its own.
+- `coach-docs`: the docs and Coach's part of the wiki, with every change.
+
+Commit, push and deploy each wait for the user's word.
+
 ## Rules
 - Coach data is sensitive (GDPR special category): it lives only in Coach's own D1 database, keyed by
   account ID. Never copy it into Lore Online or logs. No third-party tracking on journal pages.
 - Coach is not therapy: journal pages show crisis pointers.
-- Every slice gets an independent review before it counts as done.
+- Every slice gets an independent review before it counts as done (`coach-review`, Opus at high effort).
 
 ## Repo
 - `npm run check` (typecheck + Vitest in the Workers runtime) must be green before each commit.

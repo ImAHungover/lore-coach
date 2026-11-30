@@ -206,9 +206,11 @@ only the base URL and key differ. The stub refuses to start on any https host. W
 production endpoint, C10 switches to it.
 
 ## 6. Slices
-Every slice: code + tests + docs, `npm run check` green, then an **independent review** (a fresh Opus subagent,
-high effort, that did not write it) against this plan and the privacy rules; findings fixed or answered, noted in
-§8, then commit.
+Every slice: code + tests + docs, `npm run check` green, then an **independent review** by the `coach-reviewer`
+agent (Opus, high effort, report-only; started by the `coach-review` skill in `.claude/`) against this plan, the
+contract and the privacy rules; valid findings fixed in the slice, the review noted in §8. Commit, push and
+deploy each wait for the owner's word (skills `coach-code`, `coach-ux`, `coach-review`, `coach-release`,
+`coach-docs` in `.claude/skills/`, the same flow as Lore Bomber).
 
 | Slice | Content | Needs |
 |---|---|---|
@@ -276,3 +278,7 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   (a failed delete answers 500 and is retried, chunked bodies, the cron wiring). Left for C5/C6: the printable page
   shows English field names, UTC times and day masks; it gets translated labels and local times when real content
   arrives. Events not yet tried against Lore Online (its A4 is not built).
+- 2026-11-30: workflow taken over from Lore Bomber (owner's request): skills `coach-code`, `coach-ux`,
+  `coach-review`, `coach-release`, `coach-docs`; commit, push and deploy wait for the owner's word. Review stage: `.claude/agents/coach-reviewer.md` (Opus,
+  high effort, report-only) and `.claude/skills/coach-review/`. C0–C2 were reviewed by fresh general-purpose
+  subagents on the session's model (Opus) at default effort, not yet with this definition.

@@ -10,7 +10,12 @@ function frame(c: Context<AppEnv>) {
   return { lang, t: translator(lang), path: new URL(c.req.url).pathname };
 }
 
-const NOTICES = { cancelled: "home.notice.cancelled", declined: "home.notice.declined", silent: "home.notice.silent" } as const;
+const NOTICES = {
+  cancelled: "home.notice.cancelled",
+  declined: "home.notice.declined",
+  silent: "home.notice.silent",
+  deleted: "home.notice.deleted",
+} as const;
 
 export async function homePage(c: Context<AppEnv>) {
   const f = frame(c);
@@ -31,7 +36,7 @@ export async function homePage(c: Context<AppEnv>) {
     );
   }
   const n = c.req.query("notice");
-  const notice = n === "cancelled" || n === "declined" || n === "silent" ? NOTICES[n] : null;
+  const notice = n && Object.hasOwn(NOTICES, n) ? NOTICES[n as keyof typeof NOTICES] : null;
   return c.html(
     <Layout {...f} title={t("site.name")}>
       {notice ? (

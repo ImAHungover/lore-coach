@@ -63,7 +63,7 @@ Rel(worker, mail, "Send reminder", "HTTPS")
   "Coach is not therapy" box with crisis lines for the user's language (texts in `content/`).
 - **Time:** the user's IANA time zone (taken from the browser on first use, changeable); reminders stored as
   local rules plus the next send time in UTC.
-- **Reminder cron:** every 15 minutes, sends what is due (capped per run), then computes the next time.
+- **Cron:** one trigger every 15 minutes: the clean-up once an hour (C2), reminders every run (C9), capped per run.
   Free plan check before C7: Coach needs 1 cron trigger; Lore Online already uses 2 of the account's limit.
 
 ## 3. D1 schema (first migration)
@@ -214,7 +214,7 @@ high effort, that did not write it) against this plan and the privacy rules; fin
 |---|---|---|
 | **C0** | Repo scaffold: Worker, Hono, D1 migration, layout, i18n (EN/HU/DE), CSP and headers, crisis box, `npm run check` | — |
 | **C1** | Sign-in with the dev stub, token checks, sessions, sign out; first-use consent page; settings (language, time zone) | C0 |
-| **C2** | My data: export (JSON + printable page) and delete Coach data; `/api/lore-events` (tested with stub-signed events); hourly cleanup cron (expired sessions, old `lore_events` rows) | C1 |
+| **C2** | My data: export (JSON + printable page) and delete Coach data; `/api/lore-events` (tested with stub-signed events); clean-up once an hour in the 15-minute cron (expired sessions, old `lore_events` rows) | C1 |
 | **C3** | Big Five test, scoring, results page, history, "not validated" note for HU/DE | C1, items checked |
 | **C4** | Suggestions on the results page, from `content/` | C3, texts checked |
 | **C5** | Gratitude journal (today, past days, edit, delete), encryption helper | C1 |
@@ -266,3 +266,13 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   against Lore Online's local A2** (`npm run dev:lore-online`): sign-in, consent, sign-out, silent sign-in after it.
   Lore Online's issuer is its base address (locally `http://localhost:8787`). Carried: hourly cleanup cron (C2),
   `APP_ORIGIN` and log settings (C11); the consent text promises export/delete (C2) and encryption (C5) before C11.
+- 2026-11-30: **C2 done** (My data page: JSON download, printable page, delete Coach data; `/api/lore-events` for
+  `app.data_delete`, `account.deleted`, `account.signed_out`; dev stub's "send test event" form; clean-up once an
+  hour in the single 15-minute cron; migration 0002 index; 82 tests). Independent review: nothing serious; fixed:
+  the export's decryption is now a required argument and the interim one refuses `v1:` ciphertext (C5 must pass the
+  real one and test plaintext in the export), a test ties `ACCOUNT_TABLES` to every table with `account_id`, one cron
+  trigger instead of two, event bodies need a Content-Length and are read as bytes, jtis kept 15 minutes, the export
+  also has sva, next reminder time and confirm-link expiry, a11y of the delete confirmation, cron awaited, more tests
+  (a failed delete answers 500 and is retried, chunked bodies, the cron wiring). Left for C5/C6: the printable page
+  shows English field names, UTC times and day masks; it gets translated labels and local times when real content
+  arrives. Events not yet tried against Lore Online (its A4 is not built).

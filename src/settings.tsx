@@ -59,6 +59,9 @@ async function page(c: Context<AppEnv>, notice: "saved" | "invalid" | null) {
           </button>
         </p>
       </form>
+      <p>
+        <a href="/my-data">{t("settings.mydata")}</a>
+      </p>
       <SignOutForm t={t} csrf={token} />
     </Layout>,
     notice === "invalid" ? 400 : 200,

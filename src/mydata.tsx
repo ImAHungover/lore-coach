@@ -1,0 +1,141 @@
+// My data (plan §1, C2): download everything (JSON, printable page) and delete Coach data.
+import { Hono, type Context } from "hono";
+import { deleteCoachData, exportData, noDecryptionYet, type Export } from "./data";
+import type { AppEnv } from "./http";
+import { translator, type MsgKey } from "./i18n";
+import { Layout } from "./layout";
+import { checkFormToken, clearHostCookie, formToken, requireAccount, sameOrigin, type Account } from "./session";
+
+export const myData = new Hono<AppEnv>();
+myData.use("*", requireAccount);
+
+async function page(c: Context<AppEnv>, showError: boolean) {
+  const account = c.get("account") as Account;
+  const lang = c.get("lang");
+  const t = translator(lang);
+  const csrf = await formToken(c, c.get("sessionHash") as string);
+  return c.html(
+    <Layout lang={lang} t={t} title={t("mydata.title")} path="/my-data" account={account} csrf={csrf}>
+      <h1>{t("mydata.title")}</h1>
+      <p class="lead">{t("mydata.intro")}</p>
+      <h2>{t("mydata.export.title")}</h2>
+      <p>{t("mydata.export.body")}</p>
+      <p class="buttons">
+        <a class="button" href="/my-data/export.json" download>
+          {t("mydata.export.json")}
+        </a>
+        <a class="button secondary" href="/my-data/print">
+          {t("mydata.export.print")}
+        </a>
+      </p>
+      <h2 id="delete">{t("mydata.delete.title")}</h2>
+      <p>{t("mydata.delete.body")}</p>
+      <form method="post" action="/my-data/delete" class="stack">
+        <input type="hidden" name="_csrf" value={csrf} />
+        {showError ? (
+          <p class="error" role="alert" id="confirm-error">
+            {t("mydata.delete.required")}
+          </p>
+        ) : null}
+        <p>
+          <label class="check">
+            <input
+              type="checkbox"
+              name="confirm"
+              value="yes"
+              required
+              aria-invalid={showError ? "true" : undefined}
+              aria-describedby={showError ? "confirm-error" : undefined}
+            />
+            <span>{t("mydata.delete.check")}</span>
+          </label>
+        </p>
+        <p>
+          <button class="button danger" type="submit">
+            {t("mydata.delete.button")}
+          </button>
+        </p>
+      </form>
+    </Layout>,
+    showError ? 400 : 200,
+  );
+}
+
+myData.get("/", (c) => page(c, false));
+
+myData.get("/export.json", async (c) => {
+  const account = c.get("account") as Account;
+  const data = await exportData(c.env.DB, account.account_id, noDecryptionYet);
+  const day = new Date().toISOString().slice(0, 10);
+  c.header("Content-Disposition", `attachment; filename="lore-dungeon-coach-${day}.json"`);
+  return c.body(JSON.stringify(data, null, 2), 200, { "Content-Type": "application/json; charset=utf-8" });
+});
+
+const SECTIONS: [keyof Export, MsgKey][] = [
+  ["account", "print.account"],
+  ["big5Results", "print.big5"],
+  ["gratitudeEntries", "print.gratitude"],
+  ["thoughtRecords", "print.thoughts"],
+  ["programme", "print.programme"],
+  ["reminders", "print.reminders"],
+  ["reminderEmail", "print.email"],
+  ["sessions", "print.sessions"],
+];
+
+function show(v: unknown): string {
+  if (v === null || v === undefined) return "–";
+  if (typeof v === "object") return JSON.stringify(v);
+  return String(v);
+}
+
+function RecordTable({ row }: { row: Record<string, unknown> }) {
+  return (
+    <table class="record">
+      <tbody>
+        {Object.entries(row).map(([k, v]) => (
+          <tr>
+            <th scope="row">{k}</th>
+            <td>{show(v)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+myData.get("/print", async (c) => {
+  const account = c.get("account") as Account;
+  const lang = c.get("lang");
+  const t = translator(lang);
+  const data = await exportData(c.env.DB, account.account_id, noDecryptionYet);
+  const csrf = await formToken(c, c.get("sessionHash") as string);
+  return c.html(
+    <Layout lang={lang} t={t} title={t("print.title")} path="/my-data/print" account={account} csrf={csrf}>
+      <h1>{t("print.title")}</h1>
+      <p class="note">
+        {t("print.exported")}: {data.exportedAt}
+      </p>
+      {SECTIONS.map(([key, label]) => {
+        const v = data[key];
+        const rows = Array.isArray(v) ? (v as Record<string, unknown>[]) : v ? [v as Record<string, unknown>] : [];
+        return (
+          <section>
+            <h2>{t(label)}</h2>
+            {rows.length === 0 ? <p class="note">{t("print.none")}</p> : rows.map((r) => <RecordTable row={r} />)}
+          </section>
+        );
+      })}
+    </Layout>,
+  );
+});
+
+myData.post("/delete", async (c) => {
+  if (!sameOrigin(c)) return c.text("Forbidden", 403);
+  const form = await c.req.formData();
+  if (!(await checkFormToken(c, c.get("sessionHash") as string, form.get("_csrf")))) return c.text("Forbidden", 403);
+  if (form.get("confirm") !== "yes") return page(c, true);
+  const account = c.get("account") as Account;
+  await deleteCoachData(c.env.DB, account.account_id); // throws (error page) unless everything is gone
+  clearHostCookie(c, "coach");
+  return c.redirect("/?notice=deleted", 303);
+});

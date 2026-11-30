@@ -1,7 +1,7 @@
 // The one stylesheet, served by the Worker (no CDN, no inline styles: CSP style-src 'self').
 // Bump the version in the path when the CSS changes, so the year-long cache never serves old CSS.
 
-export const STYLESHEET_PATH = "/static/app.v4.css";
+export const STYLESHEET_PATH = "/static/app.v6.css";
 
 export const STYLESHEET = `
 :root{--bg:#faf8f4;--fg:#1f1d1a;--muted:#5f5a52;--accent:#2f5d50;--accent-fg:#fff;--line:#ddd6ca;--warn-bg:#fff4e0;--warn-line:#e3b866;--focus:#1f1d1a;color-scheme:light dark}
@@ -37,6 +37,13 @@ select{font:inherit;padding:6px 8px;max-width:100%;background:var(--bg);color:va
 .ok{color:var(--accent);font-weight:600}
 @media (prefers-color-scheme:dark){.error{color:#ff8a7a}}
 .stack p{margin:0 0 16px}
+.button.danger{background:#a3261b;color:#fff}
+.button:hover{filter:brightness(1.1)}
+@media (prefers-color-scheme:dark){.button.danger{background:#ff8a7a;color:#2a0b07}}
+.record{border-collapse:collapse;margin:0 0 16px;width:100%;font-size:.9rem}
+.record th,.record td{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.record th{width:30%;font-weight:600}
+@media print{.top,.bottom,.skip,.crisis{display:none}body{background:#fff;color:#000}}
 .crisis{margin:32px 0 0;padding:16px;border:1px solid var(--warn-line);background:var(--warn-bg);border-radius:8px}
 .crisis p{margin:0 0 8px}
 .bottom{display:flex;flex-wrap:wrap;gap:16px;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);margin-top:32px}

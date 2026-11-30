@@ -20,6 +20,9 @@
     }
   ],
 
+  // Coach's one cron trigger (plan §2): every 15 minutes. Hourly clean-up now (src/cron.ts); reminders in C9.
+  "triggers": { "crons": ["*/15 * * * *"] },
+
   "vars": {
     // Lore Online's base address = the token issuer (plan §5). Locally against Lore Online's own dev server:
     // --var LORE_ONLINE_URL:http://localhost:8787 with DEV_AUTH off. The dev stub ignores it.

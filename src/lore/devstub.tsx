@@ -9,6 +9,7 @@ import type { AppEnv } from "../http";
 import { sameOrigin } from "../session";
 import { STYLESHEET_PATH } from "../static";
 import { devAuthAllowed } from "./client";
+import { processLoreEvent } from "./events";
 import { CLIENT_ID, ISSUER, type KeySource } from "./tokens";
 
 /** Lore Online's local dev secret for client `coach` (dev only; production gets a real secret). */
@@ -249,3 +250,57 @@ devStub.get("/oauth/logout", (c) => {
 });
 
 devStub.get("/jwks.json", async (c) => c.json(await devJwks()));
+
+// "Send test event" (plan §5): what Lore Online's §13.5 events will do, signed with the stub's key and handled by
+// the real code (processLoreEvent). account.signed_out also raises the stub's sva, like "sign out everywhere".
+const EVENTS = ["app.data_delete", "account.deleted", "account.signed_out"] as const;
+
+devStub.get("/events", (c) =>
+  c.html(
+    <StubPage title="Send a test event to Coach">
+      <form method="post" action="/dev/events">
+        {DEV_ACCOUNTS.map((a, i) => (
+          <p>
+            <label>
+              <input type="radio" name="sub" value={a.sub} checked={i === 0} /> {a.name}
+            </label>
+          </p>
+        ))}
+        {EVENTS.map((e, i) => (
+          <p>
+            <label>
+              <input type="radio" name="event" value={e} checked={i === 0} /> {e}
+            </label>
+          </p>
+        ))}
+        <p>
+          <button class="button" type="submit">
+            Send
+          </button>
+        </p>
+      </form>
+    </StubPage>,
+  ),
+);
+
+devStub.post("/events", async (c) => {
+  if (!sameOrigin(c)) return c.text("forbidden", 403);
+  const form = await c.req.formData();
+  const acc = account(String(form.get("sub")));
+  const event = String(form.get("event"));
+  if (!acc || !(EVENTS as readonly string[]).includes(event)) return c.html(<StubPage title="Pick an account and an event" />, 400);
+  const iat = Math.floor(Date.now() / 1000);
+  const claims: Record<string, unknown> = { iss: ISSUER, aud: CLIENT_ID, sub: acc.sub, iat, exp: iat + 600, jti: devUlid(), eid: devUlid(), event };
+  if (event === "account.signed_out") {
+    devSva.set(acc.sub, iat);
+    claims.sva = iat;
+  }
+  const r = await processLoreEvent(c.env.DB, await devSign(claims, "lore-event+jwt"), devKeys, ISSUER);
+  return c.html(
+    <StubPage title={`${event} for ${acc.name}: ${r.status}`}>
+      <p>
+        <a href="/dev/events">Send another</a> · <a href="/">Coach</a>
+      </p>
+    </StubPage>,
+  );
+});

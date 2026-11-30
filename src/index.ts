@@ -9,6 +9,9 @@ import { devStub } from "./lore/devstub";
 import { errorPage, helpPage, homePage, notFoundPage } from "./pages";
 import { loadSession } from "./session";
 import { settings } from "./settings";
+import { myData } from "./mydata";
+import { loreEvents } from "./lore/events";
+import { runCleanup } from "./cron";
 import { TZ_SCRIPT, TZ_SCRIPT_PATH } from "./timezones";
 import { STYLESHEET, STYLESHEET_PATH } from "./static";
 
@@ -27,6 +30,8 @@ app.get("/help", helpPage);
 app.route("/auth", auth);
 app.route("/consent", consent);
 app.route("/settings", settings);
+app.route("/my-data", myData);
+app.route("/api/lore-events", loreEvents);
 app.route("/dev", devStub);
 
 app.get("/health", async (c) => {
@@ -78,4 +83,9 @@ app.onError(onAppError);
 
 export default {
   fetch: app.fetch,
+  // One cron trigger every 15 minutes (plan §2: Coach has one). The clean-up runs once an hour, in the run at
+  // minutes 0–14; C9 adds the reminder sender to every run.
+  async scheduled(controller, env) {
+    if (new Date(controller.scheduledTime).getUTCMinutes() < 15) await runCleanup(env.DB, controller.scheduledTime);
+  },
 } satisfies ExportedHandler<Env>;

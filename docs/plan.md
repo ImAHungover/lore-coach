@@ -282,3 +282,9 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   `coach-review`, `coach-release`, `coach-docs`; commit, push and deploy wait for the owner's word. Review stage: `.claude/agents/coach-reviewer.md` (Opus,
   high effort, report-only) and `.claude/skills/coach-review/`. C0–C2 were reviewed by fresh general-purpose
   subagents on the session's model (Opus) at default effort, not yet with this definition.
+- 2026-11-30: **C2 events tested against Lore Online's local A4** (`810dee2`, `npm run dev:lore-online`): a test account
+  signed in through Lore Online, gave Coach consent, then was deleted on Lore Online's local admin page. Its
+  `account.deleted` reached `/api/lore-events` on the first attempt (Lore Online: done, no error), Coach answered 200
+  and kept no row for that account; other accounts untouched. The event went out with Lore Online's hourly job, not at
+  the moment of the delete (reported; Lore Online fixed its admin delete to send at once, after `810dee2`). Not tried yet: `account.signed_out` (needs a game's "sign out
+  everywhere") and `app.data_delete` (Lore Online's account page, A3).

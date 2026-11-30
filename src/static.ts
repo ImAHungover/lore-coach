@@ -1,7 +1,7 @@
 // The one stylesheet, served by the Worker (no CDN, no inline styles: CSP style-src 'self').
 // Bump the version in the path when the CSS changes, so the year-long cache never serves old CSS.
 
-export const STYLESHEET_PATH = "/static/app.v6.css";
+export const STYLESHEET_PATH = "/static/app.v9.css";
 
 export const STYLESHEET = `
 :root{--bg:#faf8f4;--fg:#1f1d1a;--muted:#5f5a52;--accent:#2f5d50;--accent-fg:#fff;--line:#ddd6ca;--warn-bg:#fff4e0;--warn-line:#e3b866;--focus:#1f1d1a;color-scheme:light dark}
@@ -43,6 +43,30 @@ select{font:inherit;padding:6px 8px;max-width:100%;background:var(--bg);color:va
 .record{border-collapse:collapse;margin:0 0 16px;width:100%;font-size:.9rem}
 .record th,.record td{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
 .record th{width:30%;font-weight:600}
+.notice{padding:12px 16px;border-left:4px solid var(--warn-line);background:var(--warn-bg);border-radius:4px}
+progress{width:100%;height:8px;accent-color:var(--accent)}
+.item{border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:0 0 16px}
+.item.missing{border-color:#a3261b;border-width:2px}
+.item .error{margin:4px 0 0;font-size:.9rem}
+@media (prefers-color-scheme:dark){.item.missing{border-color:#ff8a7a}}
+.item legend{font-weight:600;padding:0 4px}
+.item .num{color:var(--muted);font-weight:400}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:8px}
+.scale label{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:.85rem;padding:6px 2px;border-radius:6px;cursor:pointer}
+.scale label:hover{background:var(--warn-bg)}
+.scale input{width:1.2rem;height:1.2rem;margin:0;accent-color:var(--accent)}
+@media (max-width:560px){.scale{grid-template-columns:1fr}.scale label{flex-direction:row;text-align:left;justify-content:flex-start;gap:10px}}
+.trait{margin:24px 0}
+.trait h2{margin-bottom:2px}
+.trait p{margin:0 0 6px}
+meter{width:100%;height:20px}
+.score{font-weight:600}
+.scroll{overflow-x:auto;margin:0 0 16px}
+.history{border-collapse:collapse;width:100%;font-size:.9rem}
+.history th,.history td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+.history td{text-align:right}
+.history td.lang{text-align:left}
+.history tbody th{white-space:nowrap}
 @media print{.top,.bottom,.skip,.crisis{display:none}body{background:#fff;color:#000}}
 .crisis{margin:32px 0 0;padding:16px;border:1px solid var(--warn-line);background:var(--warn-bg);border-radius:8px}
 .crisis p{margin:0 0 8px}

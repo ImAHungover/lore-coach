@@ -288,3 +288,21 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   and kept no row for that account; other accounts untouched. The event went out with Lore Online's hourly job, not at
   the moment of the delete (reported; Lore Online fixed its admin delete to send at once, after `810dee2`). Not tried yet: `account.signed_out` (needs a game's "sign out
   everywhere") and `app.data_delete` (Lore Online's account page, A3).
+- 2026-11-30: **C3 done** (Big Five test: intro, 5 pages of 10 items, nothing stored until the last page, one row
+  per finished test; results page with five bars (no colour judging a score), bands and the "not a diagnosis" note;
+  history with each result's language; HU/DE "not scientifically validated" on intro, test, results and history;
+  crisis box on test, results and history; English dates as en-GB; 100 tests). Started with the HU/DE items as the
+  owner's unchecked drafts (owner's choice). Review by `coach-reviewer` (Opus, high effort): fix first, then ready.
+  Fixed: the history mixed HU/DE and EN results with no language or note (major); a double submit stored a test twice
+  (now one id per test from a hidden `tid`); a language switch or a session end mid-test lost answers silently (now
+  warned and explained); dark-mode contrast of unanswered items; screen-reader text per unanswered item; the history
+  table keeps table semantics. Left (minor): a long chain of Back + resubmit can bring an old `tid` back and show the
+  old result; a session renewed in another tab gives a plain 403 on the next test page (answers stay in the browser).
+  For the owner: HU item 40 "Választékos, nehéz szavakat használok" shifts the meaning a little; the English
+  instructions say "gender" where IPIP says "same sex". Not tested: real phones, Safari/Firefox, screen readers.
+- 2026-11-30: **All three Lore Online events tested end to end** against Lore Online's local A3 (`a48a351`, its
+  account page at http://localhost:8787/account): "Sign out everywhere" → `account.signed_out` with `sva`; Coach
+  stored it, ended the session, the next page tried a silent sign-in, got `login_required` and showed "Please sign in
+  again" (no loop); signing in again worked at once. "Delete my data in Lore Dungeon Coach" → `app.data_delete`;
+  Coach kept no row for that account, other accounts untouched. Lore Online: every event done on its first attempt,
+  no error.

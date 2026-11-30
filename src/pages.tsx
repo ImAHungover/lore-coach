@@ -26,11 +26,18 @@ export async function homePage(c: Context<AppEnv>) {
     return c.html(
       <Layout {...f} title={t("site.name")} account={account} csrf={csrf}>
         <h1>{fill(t("home.hello"), { name: account.name })}</h1>
+        <p>{t("home.test.body")}</p>
+        <p class="buttons">
+          <a class="button" href="/test">
+            {t("nav.test")}
+          </a>
+          <a class="button secondary" href="/results">
+            {t("nav.results")}
+          </a>
+        </p>
         <p>{t("home.signedin.intro")}</p>
         <p>
-          <a class="button" href="/settings">
-            {t("home.settings")}
-          </a>
+          <a href="/settings">{t("home.settings")}</a>
         </p>
       </Layout>,
     );

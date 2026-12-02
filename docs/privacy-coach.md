@@ -1,0 +1,73 @@
+# Coach section for the Lore Dungeon privacy policy
+
+> Written by the Coach session, 2026-12-02, for Lore Online's shared policy (its slice A6). **Approved by the owner
+> 2026-12-02**; the ⚠ facts below still need confirming before the policy is published with them. Written from what Coach's code does today (slices C0–C3) and what the approved plan adds before Coach
+> goes live (C5 encryption, C9 email reminders, C11 go-live). Lines marked ⚠ are facts the owner must confirm before
+> publishing. Only the English text lives here; Lore Online translates to HU/DE and Coach checks the translations.
+
+---
+
+## Lore Dungeon Coach (coach.loredungeon.com)
+
+Coach is a free self-development app: a Big Five personality test, a gratitude journal, a thought record, a 4-week
+start programme and reminders. You sign in with your Lore Dungeon account. Coach keeps its own data, separate from
+the games and from your Lore Dungeon account.
+
+### What Coach stores
+Only after you agree on Coach's own consent page (see below), and only what you enter:
+- **From your Lore Dungeon account:** a Coach-only ID (different from your game player ID, so Coach data can't be
+  linked to your games) and your display name. Coach does not receive your email address or your Google or Discord
+  details.
+- **Your settings:** language, time zone, and when you gave consent (and to which version of the consent text).
+- **Personality test:** your 50 answers, your five scores, the date and the language of each test.
+- **Gratitude journal and thought records:** what you write, including mood ratings, with dates.
+- **Programme:** which days of the 4-week programme you have ticked off.
+- **Reminders:** the days and times you choose, and an email address only if you add one for reminders (you confirm it
+  by a link; every reminder email has a one-click unsubscribe). Reminder emails never contain your entries.
+- **Sign-in:** a sign-in record for your browser (a scrambled code, when it started and was last used). It ends after
+  one day and is deleted within the next hour.
+- **Technical:** the IDs of messages Lore Online sends Coach (for example "delete this account's Coach data"), without
+  any account data, kept for up to 30 days so a message is never acted on twice.
+
+### Sensitive data and your consent
+Test results, journal entries and thought records can say a lot about your mental well-being. Under the GDPR they can
+be **health data, a special category** (Art. 9). Coach therefore relies on your **explicit consent** (Art. 9(2)(a) and
+Art. 6(1)(a)). Coach asks for it on its own page the first time you use it, separately from your Lore Dungeon account,
+with a tick box that is never pre-ticked; nothing is stored before you agree. You can withdraw your consent at any time
+by deleting your Coach data (below). Withdrawing does not affect what happened before.
+
+### Where it is stored and who can read it
+- In Coach's own database on **Cloudflare D1, stored in the EU** ⚠ (created with Cloudflare's EU jurisdiction at go-live).
+- Cloudflare encrypts the database at rest. In addition, Coach **encrypts your journal entries, thought records and
+  reminder email address** itself, so they are not readable even in a database view ⚠ (built in Coach's encryption step
+  before go-live).
+- **Only you** can see your Coach data in the app. Nobody reads your entries in normal operation. The operator can reach
+  the database only for maintenance or when the law requires it.
+- Coach's server logs keep only the page address and the result of each request (no entries, no form contents, no
+  email addresses), for a few days ⚠ (Cloudflare Workers Logs retention).
+
+### Who else processes it
+- **Cloudflare** (hosting, database, logs), as for the rest of Lore Dungeon.
+- **For reminder emails only:** Cloudflare's email sending, or, if that is not available on our plan, Resend ⚠ (decided
+  before reminders by email are built). It receives your email address and the reminder text, never your entries.
+- **No AI** is used on your answers or entries, there are **no ads, no analytics and no tracking**, and Coach pages load
+  nothing from other websites.
+
+### How long, download, delete
+- Coach keeps your data while you use it, until you delete it.
+- **Download:** Coach → Settings → My data gives you everything Coach stores about you, as a file (JSON) or a printable
+  page.
+- **Delete:** Coach → Settings → My data → "Delete my Coach data", or on your Lore Dungeon account page "Delete my data
+  in Lore Dungeon Coach". Either one deletes all your Coach data at once; your Lore Dungeon account and games stay.
+- **When your Lore Dungeon account is deleted** (by you, or after 24 months without any sign-in), Coach deletes all your
+  Coach data too.
+- Deleted data can stay in Cloudflare's database recovery history for up to 30 days before it is gone for good ⚠ (D1
+  Time Travel: check the period on our plan).
+
+### Coach is not therapy
+Coach is a self-help tool, not therapy or medical care, and it does not diagnose. Its journal, thought-record,
+programme and results pages show where to get help in a crisis (in English, Hungarian and German).
+
+### Data protection impact assessment
+Coach processes special-category data, so it has its own data protection impact assessment. **Status: not started**;
+it will be written before Coach goes live (Coach's step C11) and this section will be updated if it changes anything.

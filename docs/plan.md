@@ -306,3 +306,6 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   again" (no loop); signing in again worked at once. "Delete my data in Lore Dungeon Coach" → `app.data_delete`;
   Coach kept no row for that account, other accounts untouched. Lore Online: every event done on its first attempt,
   no error.
+- 2026-12-02: **Coach's privacy section drafted** for Lore Online's shared policy (its A6): `docs/privacy-coach.md`,
+  sent to the Lore Online session; **approved by the owner 2026-12-02**. ⚠ lines wait for C5/C9/C11 facts. DPIA
+  (`docs/dpia.md`) not started.

@@ -1,7 +1,7 @@
 # Coach section for the Lore Dungeon privacy policy
 
 > Written by the Coach session, 2026-12-02, for Lore Online's shared policy (its slice A6). **Approved by the owner
-> 2026-12-02**; the ⚠ facts below still need confirming before the policy is published with them. Written from what Coach's code does today (slices C0–C3) and what the approved plan adds before Coach
+> 2026-12-02** (the full version, chosen over a short table version the same day); the ⚠ facts below still need confirming before the policy is published with them. Written from what Coach's code does today (slices C0–C3) and what the approved plan adds before Coach
 > goes live (C5 encryption, C9 email reminders, C11 go-live). Lines marked ⚠ are facts the owner must confirm before
 > publishing. Only the English text lives here; Lore Online translates to HU/DE and Coach checks the translations.
 
@@ -16,8 +16,8 @@ the games and from your Lore Dungeon account.
 ### What Coach stores
 Only after you agree on Coach's own consent page (see below), and only what you enter:
 - **From your Lore Dungeon account:** a Coach-only ID (different from your game player ID, so Coach data can't be
-  linked to your games) and your display name. Coach does not receive your email address or your Google or Discord
-  details.
+  linked to your games), your display name, your language, and which of Google or Discord you signed in with (Coach
+  doesn't keep the last one). Coach does not receive your email address or anything else from Google or Discord.
 - **Your settings:** language, time zone, and when you gave consent (and to which version of the consent text).
 - **Personality test:** your 50 answers, your five scores, the date and the language of each test.
 - **Gratitude journal and thought records:** what you write, including mood ratings, with dates.
@@ -59,8 +59,8 @@ by deleting your Coach data (below). Withdrawing does not affect what happened b
   page.
 - **Delete:** Coach → Settings → My data → "Delete my Coach data", or on your Lore Dungeon account page "Delete my data
   in Lore Dungeon Coach". Either one deletes all your Coach data at once; your Lore Dungeon account and games stay.
-- **When your Lore Dungeon account is deleted** (by you, or after 24 months without any sign-in), Coach deletes all your
-  Coach data too.
+- **When your Lore Dungeon account is deleted** (by you, or after 24 months without signing in anywhere with
+  it; signing in to Coach counts), Coach deletes all your Coach data too.
 - Deleted data can stay in Cloudflare's database recovery history for up to 30 days before it is gone for good ⚠ (D1
   Time Travel: check the period on our plan).
 
@@ -69,5 +69,5 @@ Coach is a self-help tool, not therapy or medical care, and it does not diagnose
 programme and results pages show where to get help in a crisis (in English, Hungarian and German).
 
 ### Data protection impact assessment
-Coach processes special-category data, so it has its own data protection impact assessment. **Status: not started**;
+Coach processes special-category data, so it needs its own data protection impact assessment. **Status: not started**;
 it will be written before Coach goes live (Coach's step C11) and this section will be updated if it changes anything.

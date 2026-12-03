@@ -1,7 +1,7 @@
 // The one stylesheet, served by the Worker (no CDN, no inline styles: CSP style-src 'self').
 // Bump the version in the path when the CSS changes, so the year-long cache never serves old CSS.
 
-export const STYLESHEET_PATH = "/static/app.v12.css";
+export const STYLESHEET_PATH = "/static/app.v14.css";
 
 export const STYLESHEET = `
 :root{--bg:#faf8f4;--fg:#1f1d1a;--muted:#5f5a52;--accent:#2f5d50;--accent-fg:#fff;--line:#ddd6ca;--warn-bg:#fff4e0;--warn-line:#e3b866;--focus:#1f1d1a;color-scheme:light dark}
@@ -46,6 +46,18 @@ textarea{resize:vertical}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .journal-entry{margin:0 0 12px;padding:8px 12px;border:1px solid var(--line);border-radius:6px}
 .journal-entry ul{margin:4px 0}
+.column{border:1px solid var(--line);border-radius:8px;padding:8px 16px 12px;margin:0 0 16px}
+.column legend{font-weight:600;padding:0 4px}
+.column .num{color:var(--muted);font-weight:400}
+.column .note{margin:0 0 8px}
+.moods{display:grid;gap:8px}
+.mood{display:grid;grid-template-columns:auto 1fr auto 5rem;gap:6px 10px;align-items:center}
+.mood input[type=number]{font:inherit;width:100%;padding:8px 10px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px}
+@media (max-width:560px){.mood{grid-template-columns:auto 1fr}}
+.trend{font-weight:600}
+.thought-print{margin:4px 0 0;display:grid;grid-template-columns:max-content 1fr;gap:2px 12px}
+.thought-print dt{font-weight:600}
+.thought-print dd{margin:0}
 .entries li{padding:6px 0;border-bottom:1px solid var(--line)}
 .button.danger{background:#a3261b;color:#fff}
 .button:hover{filter:brightness(1.1)}

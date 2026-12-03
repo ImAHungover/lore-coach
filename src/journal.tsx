@@ -4,28 +4,25 @@
 // Journal addresses carry the date (/journal/2026-12-03), never any text (plan §2 note).
 import { Hono, type Context } from "hono";
 import { randomToken } from "./crypto";
-import { decryptJson, DecryptError, encryptJson } from "./crypt";
+import { encryptJson } from "./crypt";
+import { field, openBody, requireAccountForWriting } from "./forms";
 import type { AppEnv } from "./http";
 import { fill, translator, type Lang } from "./i18n";
 import { Layout } from "./layout";
-import { checkFormToken, formToken, requireAccount, sameOrigin, type Account } from "./session";
+import { checkFormToken, formToken, sameOrigin, type Account } from "./session";
 
 export const journal = new Hono<AppEnv>();
 
 // A save sent after the session ended goes to sign-in; afterwards the page says the text was not saved (as for the
-// Big Five test in C3), instead of an empty form with no word about it.
-journal.use("*", async (c, next) => {
-  if (!c.get("account") && c.req.method === "POST") {
-    // Only a save loses typed text; an interrupted delete just comes back to the page.
-    const path = new URL(c.req.url).pathname;
+// Big Five test in C3). Only a save loses typed text; an interrupted delete just comes back to the page.
+journal.use(
+  "*",
+  requireAccountForWriting((path) => {
     const save = /^\/journal\/(\d{4}-\d{2}-\d{2})$/.exec(path)?.[1];
     const del = /^\/journal\/(\d{4}-\d{2}-\d{2})\/delete$/.exec(path)?.[1];
-    const q = new URLSearchParams({ next: save ? `/journal/${save}?interrupted=1` : del ? `/journal/${del}` : "/journal" });
-    if (c.get("sessionExpired")) q.set("silent", "1");
-    return c.redirect(`/auth/sign-in?${q}`, 303);
-  }
-  return requireAccount(c, next);
-});
+    return save ? `/journal/${save}?interrupted=1` : del ? `/journal/${del}` : "/journal";
+  }),
+);
 
 export const MAX_ITEM = 300;
 export const MAX_NOTE = 2000;
@@ -66,24 +63,11 @@ function dateLabel(d: string, lang: Lang): string {
   );
 }
 
-async function open(c: Context<AppEnv>, account: Account, bodyEnc: string): Promise<GratitudeBody | "unreadable"> {
-  try {
-    return await decryptJson<GratitudeBody>(c.env.COACH_DATA_KEY, account.account_id, "gratitude", bodyEnc);
-  } catch (e) {
-    if (e instanceof DecryptError || e instanceof SyntaxError) {
-      // A fixed line, no ids or text: many of these at once mean a wrong COACH_DATA_KEY (restore, mistaken secret).
-      console.error("decrypt failed", "gratitude");
-      return "unreadable";
-    }
-    throw e; // a missing key is a setup error, not one entry's problem
-  }
-}
-
 async function load(c: Context<AppEnv>, account: Account, date: string): Promise<Stored> {
   const row = await c.env.DB.prepare("SELECT body_enc FROM gratitude_entries WHERE account_id = ? AND entry_date = ?")
     .bind(account.account_id, date)
     .first<{ body_enc: string }>();
-  return row ? open(c, account, row.body_enc) : null;
+  return row ? openBody<GratitudeBody>(c, account, "gratitude", row.body_enc) : null;
 }
 
 type Notice = "saved" | "deleted" | "invalid" | "interrupted" | "stale";
@@ -111,7 +95,7 @@ async function page(c: Context<AppEnv>, date: string, form: GratitudeBody | null
   const more = rows.length > LIST_LIMIT;
   const earlier = await Promise.all(
     rows.slice(0, LIST_LIMIT).map(async (r) => {
-      const b = await open(c, account, r.body_enc);
+      const b = await openBody<GratitudeBody>(c, account, "gratitude", r.body_enc);
       return { date: r.entry_date, first: b === "unreadable" ? null : (b.items[0] ?? b.note) };
     }),
   );
@@ -122,7 +106,7 @@ async function page(c: Context<AppEnv>, date: string, form: GratitudeBody | null
     deleted: { cls: "ok", text: t("journal.deleted") },
     invalid: { cls: "error", text: fill(t("journal.toolong"), { item: String(MAX_ITEM), note: String(MAX_NOTE) }) },
     interrupted: { cls: "error", text: t("journal.interrupted") },
-    stale: { cls: "error", text: t("journal.stale") },
+    stale: { cls: "error", text: fill(t("journal.stale"), { name: account.name }) },
   };
   const n = notice ? messages[notice] : null;
   return c.html(
@@ -247,12 +231,6 @@ journal.get("/:date", (c) => {
   if (!validDate(date, todayIn(account.time_zone))) return c.notFound();
   return page(c, date, null, noticeFrom(c));
 });
-
-/** Browsers send textarea line breaks as CRLF but maxlength counts each as one character: count them the same way. */
-function field(form: FormData, k: string): string {
-  const v = form.get(k);
-  return typeof v === "string" ? v.replace(/\r\n?/g, "\n").trim() : "";
-}
 
 /** The form's fields; null when something is too long (the page shows the limits). */
 function readBody(form: FormData): GratitudeBody | null {

@@ -2,7 +2,7 @@
 import { Hono, type Context } from "hono";
 import { decryptWith, deleteCoachData, exportData, type Export } from "./data";
 import type { AppEnv } from "./http";
-import { translator, type MsgKey } from "./i18n";
+import { translator, type Lang, type MsgKey } from "./i18n";
 import { Layout } from "./layout";
 import { checkFormToken, clearHostCookie, formToken, requireAccount, sameOrigin, type Account } from "./session";
 
@@ -114,6 +114,55 @@ function GratitudeEntry({ row, t }: { row: Record<string, unknown>; t: (k: MsgKe
   );
 }
 
+/** A thought record as written: its date, then the seven columns with their names. */
+/** An ISO time from the export as the user's local date and time (the printable page is for people, not machines). */
+function localTime(iso: string, lang: Lang, tz: string): string {
+  const ms = Date.parse(iso);
+  if (Number.isNaN(ms)) return iso;
+  try {
+    return new Intl.DateTimeFormat(lang === "en" ? "en-GB" : lang, { dateStyle: "medium", timeStyle: "short", timeZone: tz }).format(ms);
+  } catch {
+    return iso.slice(0, 16).replace("T", " ");
+  }
+}
+
+function ThoughtEntry({ row, t, when }: { row: Record<string, unknown>; t: (k: MsgKey) => string; when: string }) {
+  const r = row.record as Record<string, unknown> | undefined;
+  const text = (k: string) => (typeof r?.[k] === "string" ? (r[k] as string) : "");
+  const moods = (k: string) =>
+    Array.isArray(r?.[k])
+      ? (r[k] as { name?: unknown; rate?: unknown }[]).map((m) => `${String(m.name ?? "")} ${String(m.rate ?? "")}`).join(", ")
+      : "";
+  const cols: [MsgKey, string][] = [
+    ["thoughts.c1", text("situation")],
+    ["thoughts.c2", moods("moodsBefore")],
+    ["thoughts.c3", text("thoughts")],
+    ["thoughts.c4", text("evidenceFor")],
+    ["thoughts.c5", text("evidenceAgainst")],
+    ["thoughts.c6", text("balanced")],
+    ["thoughts.c7", moods("moodsAfter")],
+  ];
+  return (
+    <div class="journal-entry">
+      <strong>{when}</strong>
+      {r?.unreadable ? (
+        <p class="note">{t("print.unreadable")}</p>
+      ) : (
+        <dl class="thought-print">
+          {cols
+            .filter(([, v]) => v)
+            .map(([k, v]) => (
+              <>
+                <dt>{t(k)}</dt>
+                <dd>{v}</dd>
+              </>
+            ))}
+        </dl>
+      )}
+    </div>
+  );
+}
+
 function RecordTable({ row }: { row: Record<string, unknown> }) {
   return (
     <table class="record">
@@ -151,6 +200,8 @@ myData.get("/print", async (c) => {
               <p class="note">{t("print.none")}</p>
             ) : key === "gratitudeEntries" ? (
               rows.map((r) => <GratitudeEntry row={r} t={t} />)
+            ) : key === "thoughtRecords" ? (
+              rows.map((r) => <ThoughtEntry row={r} t={t} when={localTime(String(r.createdAt ?? ""), lang, account.time_zone)} />)
             ) : (
               rows.map((r) => <RecordTable row={r} />)
             )}

@@ -334,3 +334,14 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   the date (accepted, §2). Browser: Hungarian journal saved and stored as ciphertext, phone width light, day
   navigation. Not tested: real phones, Safari/Firefox, screen readers, the production key. The privacy section's ⚠
   on Coach's own encryption is now built; confirm it at C11 with the production key.
+- 2026-12-03: **C6 done** (thought record: the 7 CBT columns with hints, up to three feelings rated 0–100 before and
+  after, encrypted like the journal with only the strongest feeling before/after plain; list 30 per page with each
+  record's "strongest feeling 85 → 40" and, from two rated records up, the average change; edit, delete; linked from
+  home and the results page's thought-record exercise; printable page column by column in local time; journal helpers
+  moved to `src/forms.ts`; 147 tests). Review by `coach-reviewer` (Opus, high effort): fix first, then ready. Fixed: a
+  double save stored a record twice (now one record per form; a resubmit updates it only while never edited, else it
+  becomes a new record); "eased by 0 points" (now "about the same"); editing a record deleted elsewhere lost the text
+  (now offered as a new record); rating labels and hints for screen readers; paging could skip records of the same
+  millisecond; print times in UTC; the stale-token note now names the signed-in account (journal too); HU rating label
+  grammar; DE intro wording. Browser: a record saved, the list and trend, phone width light. Not tested: real phones,
+  Safari/Firefox (back/forward cache), screen readers.

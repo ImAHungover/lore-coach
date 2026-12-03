@@ -257,7 +257,15 @@ function Suggestions({ trait, lang, t, b }: { trait: Trait; lang: Lang; t: T; b:
         <dd>{s.strengths}</dd>
         <dt>{t("results.try")}</dt>
         <dd>{s.try}</dd>
-        <dt>{s.exercise.kind === "gratitude" ? <a href="/journal">{s.exercise.label}</a> : s.exercise.label}</dt>
+        <dt>
+          {s.exercise.kind === "gratitude" ? (
+            <a href="/journal">{s.exercise.label}</a>
+          ) : s.exercise.kind === "thoughts" ? (
+            <a href="/thoughts/new">{s.exercise.label}</a>
+          ) : (
+            s.exercise.label
+          )}
+        </dt>
         <dd>{s.exercise.text}</dd>
       </dl>
       {/* Extra notes (e.g. "talk to a doctor… Coach is not therapy") stand out, never the quietest line. */}

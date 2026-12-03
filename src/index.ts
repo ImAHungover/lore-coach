@@ -12,6 +12,7 @@ import { settings } from "./settings";
 import { myData } from "./mydata";
 import { results, test } from "./test";
 import { journal } from "./journal";
+import { thoughts } from "./thoughts";
 import { loreEvents } from "./lore/events";
 import { runCleanup } from "./cron";
 import { TZ_SCRIPT, TZ_SCRIPT_PATH } from "./timezones";
@@ -36,6 +37,7 @@ app.route("/my-data", myData);
 app.route("/test", test);
 app.route("/results", results);
 app.route("/journal", journal);
+app.route("/thoughts", thoughts);
 app.route("/api/lore-events", loreEvents);
 app.route("/dev", devStub);
 

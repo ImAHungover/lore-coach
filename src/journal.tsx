@@ -47,17 +47,17 @@ export function todayIn(tz: string, now = Date.now()): string {
 }
 
 /** A real calendar date from 2000-01-01 up to today (no future entries). */
-function validDate(d: string, today: string): boolean {
+export function validDate(d: string, today: string): boolean {
   if (!DATE.test(d) || d < "2000-01-01" || d > today) return false;
   const t = new Date(`${d}T12:00:00Z`);
   return !Number.isNaN(t.getTime()) && t.toISOString().slice(0, 10) === d;
 }
 
-function shiftDay(d: string, days: number): string {
+export function shiftDay(d: string, days: number): string {
   return new Date(Date.parse(`${d}T12:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
 }
 
-function dateLabel(d: string, lang: Lang): string {
+export function dateLabel(d: string, lang: Lang): string {
   return new Intl.DateTimeFormat(lang === "en" ? "en-GB" : lang, { dateStyle: "full", timeZone: "UTC" }).format(
     new Date(`${d}T12:00:00Z`),
   );

@@ -42,11 +42,11 @@ Gefühle folgen Gedanken, und Gedanken sind nicht immer Tatsachen. Das Gedankenp
 Du hast drei Werkzeuge ausprobiert. Diese Woche entscheidest du, was du behältst.
 1. Lies deine Big-Five-Ergebnisse noch einmal. Siehst du sie jetzt anders?
 2. Welches Werkzeug hat am meisten geholfen: Dankbarkeit, Gedankenprotokoll oder das Nachdenken über deine Ergebnisse?
-3. Stell eine Erinnerung für das Werkzeug ein, das du behalten willst (Erinnerungen).
+3. Wähle das Werkzeug, das du behalten willst, und eine Tageszeit, zu der du es nutzt.
 4. Schreib eine kleine Gewohnheit auf, die du im nächsten Monat beibehältst.
 5. Notiere eine Situation, in der die neue Gewohnheit schwer werden könnte, und was du dann tust.
 6. Dankbarkeit: drei Dinge, die dir dieses Programm gegeben hat.
-7. Fertig. Deine Erinnerung für den neuen Big-Five-Test kommt drei Monate nach deinem Test.
+7. Fertig. Mach den Big-Five-Test in etwa drei Monaten noch einmal, um zu sehen, was sich verändert hat.
 
 ## Abgeschlossen
 Gut gemacht, dass du durchgehalten hast. Behalte die Werkzeuge, die dir gefallen; der Rest bleibt hier, wenn du ihn brauchst.

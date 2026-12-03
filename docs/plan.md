@@ -345,3 +345,15 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   millisecond; print times in UTC; the stale-token note now names the signed-in account (journal too); HU rating label
   grammar; DE intro wording. Browser: a record saved, the list and trend, phone width light. Not tested: real phones,
   Safari/Firefox (back/forward cache), screen readers.
+- 2026-12-03: **C7 done** (4-week programme: start from today, day and week from the calendar in the account's zone,
+  today's task with the week's tool, tick today or earlier days, stop and start again, finished text after 28 days;
+  only start date and a 28-bit mask stored. "Your week": Monday–Sunday in the account's zone, that week's journal,
+  thought records, tests and programme days, plus three look-back questions; stores nothing (Q3). Texts from
+  `content/<lang>/programme.md` (owner's drafts, owner's choice) built by a strict parser with a fingerprint test;
+  168 tests). Review by `coach-reviewer` (Opus, high effort): fix first, then ready. Fixed: a double click or second
+  tab could untick a day (major; ticks now set or clear, never toggle); impossible dates in `/week?start=` gave a 500;
+  a start date in the future (time zone moved west) couldn't tick day 1; days after a stop counted as missed;
+  aria-pressed and markup on the programme page. Week 4 tasks 3 and 7 reworded (EN/HU/DE): they promised a Reminders
+  page and a retake reminder that "is set", neither of which exists; C8 may point task 3 at reminders again (owner's
+  call). Left: "your week" caps thought records at 100 without a note. Not tested: real phones, Safari/Firefox,
+  screen readers, a DST week.

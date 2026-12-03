@@ -13,6 +13,8 @@ import { myData } from "./mydata";
 import { results, test } from "./test";
 import { journal } from "./journal";
 import { thoughts } from "./thoughts";
+import { programme } from "./programme";
+import { week } from "./week";
 import { loreEvents } from "./lore/events";
 import { runCleanup } from "./cron";
 import { TZ_SCRIPT, TZ_SCRIPT_PATH } from "./timezones";
@@ -38,6 +40,8 @@ app.route("/test", test);
 app.route("/results", results);
 app.route("/journal", journal);
 app.route("/thoughts", thoughts);
+app.route("/programme", programme);
+app.route("/week", week);
 app.route("/api/lore-events", loreEvents);
 app.route("/dev", devStub);
 

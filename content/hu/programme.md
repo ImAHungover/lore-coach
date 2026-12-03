@@ -41,11 +41,11 @@ Az érzések a gondolatokat követik, és a gondolatok nem mindig tények. A gon
 Kipróbáltál három eszközt. Ezen a héten eldöntöd, mit tartasz meg.
 1. Olvasd el újra a Big Five eredményeidet. Változott valami abban, ahogy látod őket?
 2. Melyik eszköz segített a legtöbbet: a hála, a gondolatnapló vagy az eredményeid átgondolása?
-3. Állíts be emlékeztetőt arra az eszközre, amit megtartanál (Emlékeztetők).
+3. Válaszd ki az eszközt, amit megtartanál, és egy napszakot, amikor használni fogod.
 4. Írj le egy kis szokást, amit a következő hónapban megtartasz.
 5. Írj fel egy helyzetet, amikor az új szokásod nehéz lehet, és hogy mit teszel akkor.
 6. Hála: három dolog, amit ez a program adott neked.
-7. Kész. A Big Five újrakitöltésére szóló emlékeztető a teszted után három hónappal szól.
+7. Kész. Nagyjából három hónap múlva töltsd ki újra a Big Five tesztet, és nézd meg, mi változott.
 
 ## Befejezve
 Szép munka, hogy végigcsináltad. Tartsd meg az eszközöket, amelyek tetszettek; a többi itt marad, ha kell.

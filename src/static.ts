@@ -1,7 +1,7 @@
 // The one stylesheet, served by the Worker (no CDN, no inline styles: CSP style-src 'self').
 // Bump the version in the path when the CSS changes, so the year-long cache never serves old CSS.
 
-export const STYLESHEET_PATH = "/static/app.v14.css";
+export const STYLESHEET_PATH = "/static/app.v15.css";
 
 export const STYLESHEET = `
 :root{--bg:#faf8f4;--fg:#1f1d1a;--muted:#5f5a52;--accent:#2f5d50;--accent-fg:#fff;--line:#ddd6ca;--warn-bg:#fff4e0;--warn-line:#e3b866;--focus:#1f1d1a;color-scheme:light dark}
@@ -55,6 +55,16 @@ textarea{resize:vertical}
 .mood input[type=number]{font:inherit;width:100%;padding:8px 10px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px}
 @media (max-width:560px){.mood{grid-template-columns:auto 1fr}}
 .trend{font-weight:600}
+.today-task{margin:16px 0;padding:12px 16px;border-left:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent);border-radius:4px}
+.today-task h3{margin:0 0 6px}
+.today-task p{margin:0 0 8px}
+.tasks{padding-left:0;list-style:none;margin:0 0 16px}
+.task{padding:8px 0;border-bottom:1px solid var(--line)}
+.task .day{font-weight:600;color:var(--muted);margin-right:4px}
+.task.today{font-weight:600}
+.task.later{color:var(--muted)}
+details{margin:0 0 12px}
+details summary{cursor:pointer;font-weight:600}
 .thought-print{margin:4px 0 0;display:grid;grid-template-columns:max-content 1fr;gap:2px 12px}
 .thought-print dt{font-weight:600}
 .thought-print dd{margin:0}

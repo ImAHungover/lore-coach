@@ -41,11 +41,11 @@ Feelings follow thoughts, and thoughts are not always facts. The thought record 
 You have tried three tools. This week you choose what to keep.
 1. Read your Big Five results again. Has anything changed in how you see them?
 2. Which tool helped most: gratitude, thought record, or reflecting on your results?
-3. Set a reminder for the tool you want to keep (Reminders).
+3. Choose the tool you want to keep, and a time of day when you will use it.
 4. Write down one small habit you will keep for the next month.
 5. Note one situation where your new habit could be hard, and what you will do then.
 6. Gratitude: three things this programme gave you.
-7. Done. Your Big Five retake reminder is set for three months from your test.
+7. Done. Take the Big Five test again in about three months to see what has changed.
 
 ## Finished
 Well done for finishing. Keep the tools you liked; the rest stays here when you need it.

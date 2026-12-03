@@ -2,7 +2,7 @@
 // browsers count them, opening encrypted bodies without one bad row taking a page down, and not losing typed text
 // silently when the session ends before a save.
 import type { Context, MiddlewareHandler } from "hono";
-import { decryptJson, DecryptError, type Purpose } from "./crypt";
+import { decryptJson, decryptText, DecryptError, type Purpose } from "./crypt";
 import type { AppEnv } from "./http";
 import { requireAccount, type Account } from "./session";
 
@@ -21,6 +21,19 @@ export async function openBody<T>(c: Context<AppEnv>, account: Account, purpose:
     return await decryptJson<T>(c.env.COACH_DATA_KEY, account.account_id, purpose, bodyEnc);
   } catch (e) {
     if (e instanceof DecryptError || e instanceof SyntaxError) {
+      console.error("decrypt failed", purpose);
+      return "unreadable";
+    }
+    throw e;
+  }
+}
+
+/** Like openBody, for a value stored as plain encrypted text (the reminder email address). */
+export async function openText(c: Context<AppEnv>, account: Account, purpose: Purpose, enc: string): Promise<string | "unreadable"> {
+  try {
+    return await decryptText(c.env.COACH_DATA_KEY, account.account_id, purpose, enc);
+  } catch (e) {
+    if (e instanceof DecryptError) {
       console.error("decrypt failed", purpose);
       return "unreadable";
     }

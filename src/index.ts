@@ -16,6 +16,8 @@ import { thoughts } from "./thoughts";
 import { programme } from "./programme";
 import { week } from "./week";
 import { reminders } from "./reminders";
+import { emailLinks, reminderEmail } from "./reminder-email";
+import { runReminders } from "./mail-cron";
 import { loreEvents } from "./lore/events";
 import { runCleanup } from "./cron";
 import { TZ_SCRIPT, TZ_SCRIPT_PATH } from "./timezones";
@@ -43,7 +45,9 @@ app.route("/journal", journal);
 app.route("/thoughts", thoughts);
 app.route("/programme", programme);
 app.route("/week", week);
+app.route("/reminders/email", reminderEmail);
 app.route("/reminders", reminders);
+app.route("/email", emailLinks);
 app.route("/api/lore-events", loreEvents);
 app.route("/dev", devStub);
 
@@ -96,9 +100,17 @@ app.onError(onAppError);
 
 export default {
   fetch: app.fetch,
-  // One cron trigger every 15 minutes (plan §2: Coach has one). The clean-up runs once an hour, in the run at
-  // minutes 0–14; C9 adds the reminder sender to every run.
+  // One cron trigger every 15 minutes (plan §2: Coach has one). Reminder emails every run (C9); the clean-up once an
+  // hour, in the run at minutes 0–14. The clock is the real one: a late run still sends what is due by now.
   async scheduled(controller, env) {
-    if (new Date(controller.scheduledTime).getUTCMinutes() < 15) await runCleanup(env.DB, controller.scheduledTime);
+    // The clean-up runs even when sending fails (it deletes personal data on time).
+    const sending = runReminders(env).catch((e) => {
+      console.error("reminders run failed", e instanceof Error ? e.name : "unknown");
+    });
+    try {
+      if (new Date(controller.scheduledTime).getUTCMinutes() < 15) await runCleanup(env.DB, controller.scheduledTime);
+    } finally {
+      await sending; // claimed reminders finish sending even if the clean-up fails
+    }
   },
 } satisfies ExportedHandler<Env>;

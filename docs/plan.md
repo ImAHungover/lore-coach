@@ -234,7 +234,7 @@ until C11.
 ## 7. Choices
 | # | Choice | Answer |
 |---|---|---|
-| Q1 | Email sender for reminders | **Decided 2026-11-29:** Cloudflare's own Email Sending if it works on our plan (checked before C9); else Resend's free tier (3,000/month) |
+| Q1 | Email sender for reminders | **Decided 2026-12-03 (owner):** Cloudflare Email Sending; it sends to any address only on Workers Paid ($5/month), so the owner upgrades before C11. No new processor (Resend not used) |
 | Q2 | Encrypt free text in the app (§2) | **Decided:** yes |
 | Q3 | Weekly check-in | **Decided:** reminder only; it opens the "your week" page, nothing new is stored |
 | Q4 | Keep the 50 raw answers, or only the five scores | Proposed: keep the answers (lets us fix a scoring mistake; shown in the export) |
@@ -374,3 +374,26 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   check the first `.ics` request's CPU on the free plan after deploy. Not tested: importing into real Google, Apple
   and Outlook calendars (Google uses its own default alerts on import), phones, Safari/Firefox, screen readers.
   Week 4 task 3 of the programme can point at reminders again (owner's call).
+- 2026-12-03: **C9 done** (email reminders. An address per account, encrypted (purpose `email`), confirmed by a link
+  (double opt-in: token SHA-256 stored, 24 hours, the link opens a page with a button); at most one confirmation email
+  per 10 minutes and 5 a day (`confirm_sends`, migration 0003); never-confirmed addresses shown as expired, deleted a
+  day after the link expired. "Also send by email" per reminder, only with a confirmed address; new kind `programme`
+  (today's task at 08:00 while the programme runs, also in the `.ics`). The 15-minute cron sends what is due (claim by
+  compare-and-set, nothing sent more than 3 hours late, at most 100 per run, 10 at a time); plain-text emails in the
+  account's language with the Coach link, how to change reminders, the not-therapy line and a one-click unsubscribe
+  (RFC 8058, an HMAC token; `List-Unsubscribe` headers only on https). Send times: `next_at` from the local rule and
+  zone, recomputed after a reminder, the address, the zone or a test changes. Sent with Cloudflare Email Sending
+  (`send_email` binding `EMAIL`, from `MAIL_FROM`); `APP_ORIGIN` is https in `wrangler.jsonc`, the npm dev scripts and
+  tests set localhost, and nothing is sent from a non-https origin outside local development. Printable My data shows
+  next/last email and confirmation sends; 224 tests). Review by `coach-reviewer` (Opus, high effort): fix first, then
+  ready. Fixed: the confirmation limit reset by removing the address or by parallel requests (major); unsubscribe links
+  broken after a `COACH_COOKIE_KEY` change (major; the cron now stores the current hash); a retake emailed twice on one
+  day, or 3 months late when overdue; times in clock-change gaps west of UTC (checked over all 418 zones); "by email"
+  lost when saving while a new address waits; one broken reminder stopping the cron run, and the clean-up depending on
+  it; `APP_ORIGIN` defaulting to localhost; unconfirmed addresses kept forever; `last_sent_at` set on failed sends.
+  Accepted: deleting Coach data also resets the confirmation counter (GDPR delete wins; a cycle needs a new sign-in
+  and consent). Carried to C11: upgrade to Workers Paid and onboard loredungeon.com for Email Sending; confirm
+  `MAIL_FROM`; logs must not keep query strings of `/email/confirm` and `/email/unsubscribe` (tokens) either; update
+  Lore Online's staged privacy copy (processor line: Cloudflare Email Service only, as in `docs/privacy-coach.md`);
+  check D1's per-invocation query limit against `MAX_PER_RUN`. Not tested: real sending through Cloudflare, Gmail and
+  Outlook one-click unsubscribe, phones, Safari/Firefox, screen readers.

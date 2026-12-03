@@ -1,4 +1,5 @@
 // Settings (C1): language and time zone. Export and delete arrive in C2.
+import { recomputeAccount } from "./schedule";
 import { Hono, type Context } from "hono";
 import { setCookie } from "hono/cookie";
 import { isHttps, LANG_COOKIE, type AppEnv } from "./http";
@@ -81,6 +82,8 @@ settings.post("/", async (c) => {
   await c.env.DB.prepare("UPDATE accounts SET lang = ?, time_zone = ? WHERE account_id = ?")
     .bind(lang, tz, account.account_id)
     .run();
+  // Reminder emails follow the new zone's clock (C9).
+  if (tz !== account.time_zone) await recomputeAccount(c.env.DB, account.account_id);
   setCookie(c, LANG_COOKIE, lang, { path: "/", httpOnly: true, secure: isHttps(c), sameSite: "Lax", maxAge: 365 * 24 * 3600 });
   return c.redirect("/settings?saved=1", 303);
 });

@@ -1,17 +1,26 @@
-// Reminders (plan §1, slice C8): what and when (daily gratitude, weekly check-in, Big Five again every 3 months,
-// own reminders on chosen days), kept as local rules in the account's time zone, and a calendar file (.ics) so the
-// user's calendar app does the reminding. Email reminders, and with them next_at, come in C9; until then email = 0
-// and next_at stays empty. A custom reminder's label is the user's own text, so it is encrypted (purpose "reminder").
+// Reminders (plan §1, slices C8 and C9): what and when (daily gratitude, weekly check-in, Big Five again every 3
+// months, programme days, own reminders on chosen days), kept as local rules in the account's time zone. Each can go
+// into the user's calendar app as a calendar file (.ics), and by email to a confirmed address (src/reminder-email.tsx,
+// sent by src/mail-cron.ts). next_at is set only for reminders that go by email (src/schedule.ts). A custom
+// reminder's label is the user's own text, so it is encrypted (purpose "reminder").
 import { Hono, type Context } from "hono";
 import { hmac, randomToken } from "./crypto";
 import { encryptJson } from "./crypt";
 import { field, openBody, requireAccountForWriting } from "./forms";
 import type { AppEnv } from "./http";
 import { calendar, type CalendarEvent } from "./ics";
-import { fill, translator, type Lang, type MsgKey, type T } from "./i18n";
-import { shiftDay, todayIn } from "./journal";
+import { fill, translator, type Lang, type T } from "./i18n";
+import { todayIn } from "./journal";
 import { Layout } from "./layout";
+import { dayOf } from "./programme";
+import { DAYS, PROGRAMME_ID } from "./programme-data";
+import { emailState, MAX_EMAIL, type EmailState } from "./reminder-email";
+import { FIXED_DAYS, isKind, KINDS, REMINDER_META as META, type Kind } from "./reminder-kinds";
+import { ALL_DAYS, firstDate, recomputeAccount, retakeDate, RETAKE_MONTHS, weeklyRule } from "./schedule";
 import { checkFormToken, cookieKey, formToken, sameOrigin, type Account } from "./session";
+
+export { addMonths, firstDate, retakeDate, weeklyRule, RETAKE_MONTHS } from "./schedule";
+export { KINDS, type Kind } from "./reminder-kinds";
 
 export const reminders = new Hono<AppEnv>();
 
@@ -20,66 +29,14 @@ reminders.use(
   requireAccountForWriting(() => "/reminders?interrupted=1"),
 );
 
-export const KINDS = ["gratitude", "checkin", "big5_retake", "custom"] as const;
-export type Kind = (typeof KINDS)[number];
 export const MAX_REMINDERS = 20;
 export const MAX_LABEL = 60;
-export const RETAKE_MONTHS = 3;
-const ALL_DAYS = 127;
-const SUNDAY = 64; // bit 0 = Monday … bit 6 = Sunday
 
 const ID = /^[A-Za-z0-9_-]{22}$/;
 const TIME = /^([01]\d|2[0-3]):(00|15|30|45)$/;
 
-const META: Record<Kind, { name: MsgKey; days: number; time: string; path: string; what: MsgKey }> = {
-  gratitude: { name: "reminders.kind.gratitude", days: ALL_DAYS, time: "20:00", path: "/journal", what: "reminders.what.gratitude" },
-  checkin: { name: "reminders.kind.checkin", days: SUNDAY, time: "18:00", path: "/week", what: "reminders.what.checkin" },
-  big5_retake: { name: "reminders.kind.big5_retake", days: ALL_DAYS, time: "18:00", path: "/test", what: "reminders.what.big5_retake" },
-  custom: { name: "reminders.kind.custom", days: ALL_DAYS, time: "09:00", path: "/reminders", what: "reminders.what.custom" },
-};
-
-const isKind = (k: unknown): k is Kind => typeof k === "string" && (KINDS as readonly string[]).includes(k);
-
-type Row = { id: string; kind: string; label: string | null; days: number; every_months: number | null; time_local: string };
-type Reminder = { id: string; kind: Kind; label: string | "unreadable" | null; days: number; time: string };
-
-// ---- rules ----
-
-const dayIndex = (d: string) => (new Date(`${d}T12:00:00Z`).getUTCDay() + 6) % 7; // 0 Monday … 6 Sunday
-
-/** The first date from `today` on whose weekday is in the mask. */
-export function firstDate(mask: number, today: string): string {
-  for (let i = 0; i < 7; i++) {
-    const d = shiftDay(today, i);
-    if ((mask >> dayIndex(d)) & 1) return d;
-  }
-  return today;
-}
-
-const BYDAY = ["MO", "TU", "WE", "TH", "FR", "SA", "SU"];
-export function weeklyRule(mask: number): string {
-  if (mask === ALL_DAYS) return "FREQ=DAILY";
-  return `FREQ=WEEKLY;BYDAY=${BYDAY.filter((_, i) => (mask >> i) & 1).join(",")}`;
-}
-
-/** Date d plus n months, on day 28 at most (a monthly rule skips months that lack the day). */
-export function addMonths(d: string, n: number): string {
-  const [y, m, day] = d.split("-").map(Number) as [number, number, number];
-  const total = y * 12 + (m - 1) + n;
-  return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, "0")}-${String(Math.min(day, 28)).padStart(2, "0")}`;
-}
-
-/** The next Big Five retake: n months after the last test; from today if that has passed or there was no test. */
-export function retakeDate(lastTest: string | null, today: string, n = RETAKE_MONTHS): string {
-  if (!lastTest) return retakeFrom(today);
-  const due = addMonths(lastTest, n);
-  return due >= today ? due : retakeFrom(today);
-}
-
-/** From today, or the 1st of next month when today is the 29th–31st (a monthly rule skips months without the day). */
-function retakeFrom(today: string): string {
-  return Number(today.slice(8)) <= 28 ? today : addMonths(`${today.slice(0, 8)}01`, 1);
-}
+type Row = { id: string; kind: string; label: string | null; days: number; every_months: number | null; time_local: string; email: number };
+type Reminder = { id: string; kind: Kind; label: string | "unreadable" | null; days: number; time: string; email: boolean };
 
 // ---- texts ----
 
@@ -97,6 +54,7 @@ function nameOf(r: Reminder, t: T): string {
 }
 
 function whenText(r: Reminder, t: T, lang: Lang): string {
+  if (r.kind === "programme") return fill(t("reminders.when.programme"), { time: r.time });
   if (r.kind === "big5_retake") return fill(t("reminders.when.months"), { n: String(RETAKE_MONTHS), time: r.time });
   if (r.days === ALL_DAYS) return fill(t("reminders.when.daily"), { time: r.time });
   const names = weekdays(lang, "short").filter((_, i) => (r.days >> i) & 1);
@@ -110,21 +68,21 @@ export function describeExported(row: Record<string, unknown>, t: T, lang: Lang)
   const days = typeof row.daysMask === "number" ? row.daysMask : ALL_DAYS;
   if (!kind) return { name: String(row.kind ?? ""), when: time };
   const label = typeof row.label === "string" ? row.label : row.label ? "unreadable" : null;
-  const r: Reminder = { id: "", kind, label, days, time };
-  return { name: nameOf(r, t), when: whenText(r, t, lang) };
+  const r: Reminder = { id: "", kind, label, days, time, email: row.byEmail === true };
+  return { name: nameOf(r, t), when: whenText(r, t, lang) + (r.email ? ` · ${t("reminders.byEmail")}` : "") };
 }
 
 // ---- data ----
 
 async function load(c: Context<AppEnv>, account: Account, row: Row): Promise<Reminder | null> {
-  if (!isKind(row.kind)) return null; // 'programme' arrives with C9
+  if (!isKind(row.kind)) return null;
   const label = row.kind === "custom" && row.label ? await openBody<string>(c, account, "reminder", row.label) : null;
-  return { id: row.id, kind: row.kind, label, days: row.days, time: row.time_local };
+  return { id: row.id, kind: row.kind, label, days: row.days, time: row.time_local, email: row.email === 1 };
 }
 
 async function list(c: Context<AppEnv>, account: Account): Promise<Reminder[]> {
   const rows = (
-    await c.env.DB.prepare("SELECT id, kind, label, days, every_months, time_local FROM reminders WHERE account_id = ? ORDER BY rowid LIMIT ?")
+    await c.env.DB.prepare("SELECT id, kind, label, days, every_months, time_local, email FROM reminders WHERE account_id = ? ORDER BY rowid LIMIT ?")
       .bind(account.account_id, MAX_REMINDERS + 5)
       .all<Row>()
   ).results;
@@ -133,7 +91,7 @@ async function list(c: Context<AppEnv>, account: Account): Promise<Reminder[]> {
 
 async function one(c: Context<AppEnv>, account: Account, id: string): Promise<Reminder | null> {
   if (!ID.test(id)) return null;
-  const row = await c.env.DB.prepare("SELECT id, kind, label, days, every_months, time_local FROM reminders WHERE id = ? AND account_id = ?")
+  const row = await c.env.DB.prepare("SELECT id, kind, label, days, every_months, time_local, email FROM reminders WHERE id = ? AND account_id = ?")
     .bind(id, account.account_id)
     .first<Row>();
   return row ? load(c, account, row) : null;
@@ -148,7 +106,7 @@ reminders.get("/", async (c) => {
   const lang = c.get("lang");
   const t = translator(lang);
   const csrf = await formToken(c, c.get("sessionHash") as string);
-  const items = await list(c, account);
+  const [items, mail] = await Promise.all([list(c, account), emailState(c, account)]);
   const q = c.req.query();
   const notice: ListNotice | null = q.added === "1" ? "added" : q.deleted === "1" ? "deleted" : q.full === "1" ? "full" : q.interrupted === "1" ? "interrupted" : null;
   const messages: Record<ListNotice, { cls: "ok" | "error"; text: string }> = {
@@ -176,7 +134,10 @@ reminders.get("/", async (c) => {
               <li>
                 <strong>{nameOf(r, t)}</strong>
                 <br />
-                <span class="note">{whenText(r, t, lang)}</span>
+                <span class="note">
+                  {whenText(r, t, lang)}
+                  {r.email ? ` · ${t("reminders.byEmail")}` : ""}
+                </span>
                 <br />
                 <a href={`/reminders/${r.id}`}>
                   {t("reminders.edit")}
@@ -209,13 +170,73 @@ reminders.get("/", async (c) => {
           ))}
         </p>
       )}
+      <EmailSection mail={mail} notice={q.email} csrf={csrf} t={t} />
       <h2>{t("reminders.howTitle")}</h2>
       <p>{fill(t("reminders.how"), { tz: account.time_zone })}</p>
       <p class="note">{t("reminders.privacy")}</p>
-      <p class="note">{t("reminders.emailLater")}</p>
     </Layout>,
   );
 });
+
+const EMAIL_NOTICES: Record<string, { cls: "ok" | "error"; key: Parameters<T>[0] }> = {
+  sent: { cls: "ok", key: "email.notice.sent" },
+  same: { cls: "ok", key: "email.notice.same" },
+  removed: { cls: "ok", key: "email.notice.removed" },
+  invalid: { cls: "error", key: "email.notice.invalid" },
+  wait: { cls: "error", key: "email.notice.wait" },
+  failed: { cls: "error", key: "email.notice.failed" },
+  stale: { cls: "error", key: "email.notice.stale" },
+};
+
+/** The address for reminder emails: add one, see whether it is confirmed, send the link again, change or remove it. */
+function EmailSection({ mail, notice, csrf, t }: { mail: EmailState; notice: string | undefined; csrf: string; t: T }) {
+  const n = notice && Object.hasOwn(EMAIL_NOTICES, notice) ? EMAIL_NOTICES[notice]! : null;
+  return (
+    <section aria-labelledby="email">
+      <h2 id="email">{t("email.title")}</h2>
+      {n ? (
+        <p class={n.cls} role={n.cls === "ok" ? "status" : "alert"}>
+          {t(n.key)}
+        </p>
+      ) : null}
+      {mail.state === "verified" ? <p>{fill(t("email.verified"), { email: mail.email })}</p> : null}
+      {mail.state === "pending" ? <p>{fill(t("email.pending"), { email: mail.email })}</p> : null}
+      {mail.state === "expired" ? <p class="notice">{fill(t("email.expired"), { email: mail.email })}</p> : null}
+      {mail.state === "unreadable" ? <p class="notice">{t("email.unreadable")}</p> : null}
+      {mail.state === "none" ? <p>{t("email.intro")}</p> : null}
+      <form method="post" action="/reminders/email" class="stack">
+        <input type="hidden" name="_csrf" value={csrf} />
+        <p>
+          <label for="email-address">{mail.state === "none" ? t("email.address") : t("email.newAddress")}</label>
+          <input
+            type="email"
+            id="email-address"
+            name="email"
+            value={mail.state === "pending" || mail.state === "expired" ? mail.email : ""}
+            maxlength={MAX_EMAIL}
+            autocomplete="email"
+            required
+            aria-invalid={notice === "invalid" ? "true" : undefined}
+          />
+        </p>
+        <p>
+          <button class="button secondary" type="submit">
+            {mail.state === "pending" || mail.state === "expired" ? t("email.resend") : t("email.send")}
+          </button>
+        </p>
+      </form>
+      {mail.state !== "none" ? (
+        <form method="post" action="/reminders/email/delete">
+          <input type="hidden" name="_csrf" value={csrf} />
+          <button class="link" type="submit">
+            {t("email.remove")}
+          </button>
+        </form>
+      ) : null}
+      <p class="note">{t("email.privacy")}</p>
+    </section>
+  );
+}
 
 // ---- calendar files (before /:id) ----
 
@@ -226,12 +247,24 @@ async function events(c: Context<AppEnv>, account: Account, items: Reminder[]): 
   const origin = new URL(c.req.url).origin;
   const host = new URL(c.req.url).hostname;
   let lastTest: string | null | undefined;
+  let prog: { programme: string; started_on: string; stopped_at: number | null; finished_at: number | null } | null | undefined;
   const out: CalendarEvent[] = [];
   for (const r of items) {
     if (r.kind === "custom" && r.label === "unreadable") continue;
     let date: string;
     let rrule: string;
-    if (r.kind === "big5_retake") {
+    if (r.kind === "programme") {
+      // Every day from today to the programme's last day; nothing while no programme runs.
+      prog ??= await c.env.DB.prepare("SELECT programme, started_on, stopped_at, finished_at FROM programmes WHERE account_id = ?")
+        .bind(account.account_id)
+        .first();
+      if (!prog || prog.programme !== PROGRAMME_ID || prog.stopped_at || prog.finished_at) continue;
+      // From today, or the first day when the programme starts later; up to its last day.
+      date = prog.started_on > today ? prog.started_on : today;
+      const left = DAYS - dayOf(prog.started_on, date) + 1;
+      if (left < 1) continue;
+      rrule = `FREQ=DAILY;COUNT=${left}`;
+    } else if (r.kind === "big5_retake") {
       if (lastTest === undefined) {
         const row = await c.env.DB.prepare("SELECT MAX(taken_at) AS at FROM big5_results WHERE account_id = ?")
           .bind(account.account_id)
@@ -279,7 +312,7 @@ reminders.get("/:id/calendar.ics", async (c) => {
 
 // ---- form ----
 
-type Draft = { kind: Kind; label: string; days: number; time: string };
+type Draft = { kind: Kind; label: string; days: number; time: string; email: boolean };
 type FormNotice = "saved" | "stale" | "gone" | "days" | "label" | "time" | "full";
 
 function times(): string[] {
@@ -304,6 +337,7 @@ async function formPage(c: Context<AppEnv>, id: string | null, d: Draft, notice:
   };
   const n = notice ? messages[notice] : null;
   const days = weekdays(lang, "long");
+  const mail = await emailState(c, account);
   const isError = n?.cls === "error";
   return c.html(
     <Layout lang={lang} t={t} title={t("nav.reminders")} path={id ? `/reminders/${id}` : `/reminders/new?kind=${d.kind}`} account={account} csrf={csrf}>
@@ -342,6 +376,8 @@ async function formPage(c: Context<AppEnv>, id: string | null, d: Draft, notice:
         ) : null}
         {d.kind === "big5_retake" ? (
           <p>{fill(t("reminders.retakeHow"), { n: String(RETAKE_MONTHS) })}</p>
+        ) : d.kind === "programme" ? (
+          <p>{fill(t("reminders.programmeHow"), { n: String(DAYS) })}</p>
         ) : (
           <fieldset class="column" aria-invalid={notice === "days" ? "true" : undefined}>
             <legend>{t("reminders.days")}</legend>
@@ -363,6 +399,22 @@ async function formPage(c: Context<AppEnv>, id: string | null, d: Draft, notice:
               </option>
             ))}
           </select>
+        </p>
+        <p class="check">
+          <input
+            type="checkbox"
+            id="by-email"
+            name="email"
+            value="1"
+            checked={d.email && mail.state === "verified"}
+            disabled={mail.state !== "verified"}
+            aria-describedby="by-email-note"
+          />
+          <label for="by-email">{t("reminders.alsoEmail")}</label>
+        </p>
+        <p class="note" id="by-email-note">
+          {mail.state === "verified" ? fill(t("reminders.emailTo"), { email: mail.email }) : t("reminders.emailNeedsAddress")}{" "}
+          {mail.state === "verified" ? null : <a href="/reminders#email">{t("email.title")}</a>}
         </p>
         <p class="buttons">
           <button class="button" type="submit">
@@ -386,7 +438,7 @@ async function formPage(c: Context<AppEnv>, id: string | null, d: Draft, notice:
   );
 }
 
-const defaults = (kind: Kind): Draft => ({ kind, label: "", days: META[kind].days, time: META[kind].time });
+const defaults = (kind: Kind): Draft => ({ kind, label: "", days: META[kind].days, time: META[kind].time, email: false });
 
 reminders.get("/new", async (c) => {
   const kind = c.req.query("kind");
@@ -399,7 +451,7 @@ reminders.get("/:id", async (c) => {
   const r = await one(c, account, c.req.param("id"));
   if (!r) return c.notFound();
   const unreadable = r.label === "unreadable";
-  const draft: Draft = { kind: r.kind, label: unreadable ? "" : (r.label ?? ""), days: r.days, time: r.time };
+  const draft: Draft = { kind: r.kind, label: unreadable ? "" : (r.label ?? ""), days: r.days, time: r.time, email: r.email };
   return formPage(c, r.id, draft, c.req.query("saved") === "1" ? "saved" : null, undefined, unreadable);
 });
 
@@ -408,10 +460,17 @@ function readForm(form: FormData, kind: Kind): { draft: Draft; problem: FormNoti
   for (const v of form.getAll("day")) if (typeof v === "string" && /^[0-6]$/.test(v)) days |= 1 << Number(v);
   const label = field(form, "label");
   const time = field(form, "time");
-  const draft: Draft = { kind, label: label.slice(0, MAX_LABEL), days: kind === "big5_retake" ? ALL_DAYS : days, time: TIME.test(time) ? time : META[kind].time };
+  const fixed = FIXED_DAYS.includes(kind);
+  const draft: Draft = {
+    kind,
+    label: label.slice(0, MAX_LABEL),
+    days: fixed ? ALL_DAYS : days,
+    time: TIME.test(time) ? time : META[kind].time,
+    email: form.get("email") === "1",
+  };
   let problem: FormNotice | null = null;
   if (kind === "custom" && (!label || label.length > MAX_LABEL)) problem = "label";
-  else if (kind !== "big5_retake" && days === 0) problem = "days";
+  else if (!fixed && days === 0) problem = "days";
   else if (!TIME.test(time)) problem = "time";
   return { draft, problem };
 }
@@ -443,12 +502,18 @@ async function save(c: Context<AppEnv>, id: string | null) {
   if (problem) return formPage(c, id, draft, problem, rid);
   const label = kind === "custom" ? await encryptJson(c.env.COACH_DATA_KEY, account.account_id, "reminder", draft.label) : null;
   const months = kind === "big5_retake" ? RETAKE_MONTHS : null;
+  // The checkbox is disabled (so not sent) while no readable address is confirmed, e.g. a new one waiting for its link:
+  // the reminder keeps what it had then, rather than losing "by email".
+  // Same test as the form: a confirmed address that can't be opened also shows the checkbox disabled.
+  const mail = await emailState(c, account);
+  const email = mail.state === "verified" ? (draft.email ? 1 : 0) : existing?.email ? 1 : 0;
   if (existing) {
-    const res = await c.env.DB.prepare("UPDATE reminders SET label = ?, days = ?, every_months = ?, time_local = ? WHERE id = ? AND account_id = ?")
-      .bind(label, draft.days, months, draft.time, existing.id, account.account_id)
+    const res = await c.env.DB.prepare("UPDATE reminders SET label = ?, days = ?, every_months = ?, time_local = ?, email = ? WHERE id = ? AND account_id = ?")
+      .bind(label, draft.days, months, draft.time, email, existing.id, account.account_id)
       .run();
     // Deleted in another tab between reading and saving: offered as a new reminder, as above.
     if (res.meta.changes === 0) return formPage(c, null, draft, "gone", randomToken(16));
+    await recomputeAccount(c.env.DB, account.account_id);
     return c.redirect(`/reminders/${existing.id}?saved=1`, 303);
   }
   const newId = await newRowId(c, account, rid);
@@ -456,14 +521,14 @@ async function save(c: Context<AppEnv>, id: string | null) {
   // time and text win, so what the user last saved is what the calendar file has. A new reminder needs room under
   // MAX_REMINDERS, checked in the same statement as the insert.
   const update = c.env.DB.prepare(
-    "UPDATE reminders SET label = ?, days = ?, every_months = ?, time_local = ? WHERE id = ? AND account_id = ? AND kind = ?",
-  ).bind(label, draft.days, months, draft.time, newId, account.account_id, kind);
+    "UPDATE reminders SET label = ?, days = ?, every_months = ?, time_local = ?, email = ? WHERE id = ? AND account_id = ? AND kind = ?",
+  ).bind(label, draft.days, months, draft.time, email, newId, account.account_id, kind);
   const insert = c.env.DB.prepare(
     `INSERT INTO reminders (id, account_id, kind, label, days, every_months, time_local, email, enabled)
-     SELECT ?, ?, ?, ?, ?, ?, ?, 0, 1
+     SELECT ?, ?, ?, ?, ?, ?, ?, ?, 1
      WHERE (SELECT COUNT(*) FROM reminders WHERE account_id = ?) < ?
      ON CONFLICT (id) DO NOTHING`,
-  ).bind(newId, account.account_id, kind, label, draft.days, months, draft.time, account.account_id, MAX_REMINDERS);
+  ).bind(newId, account.account_id, kind, label, draft.days, months, draft.time, email, account.account_id, MAX_REMINDERS);
   const [updated, inserted] = await c.env.DB.batch([update, insert]);
   if (updated!.meta.changes === 0 && inserted!.meta.changes === 0) {
     // Not there before and not inserted: full, unless a parallel send of this same form inserted it meanwhile.
@@ -471,6 +536,7 @@ async function save(c: Context<AppEnv>, id: string | null) {
     if (!exists) return formPage(c, null, draft, "full", rid);
     await update.run();
   }
+  await recomputeAccount(c.env.DB, account.account_id);
   return c.redirect("/reminders?added=1", 303);
 }
 

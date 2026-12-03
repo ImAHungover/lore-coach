@@ -20,15 +20,25 @@
     }
   ],
 
-  // Coach's one cron trigger (plan §2): every 15 minutes. Hourly clean-up now (src/cron.ts); reminders in C9.
+  // Coach's one cron trigger (plan §2): every 15 minutes. Hourly clean-up (src/cron.ts) and reminder emails
+  // (src/mail-cron.ts, C9) every run.
   "triggers": { "crons": ["*/15 * * * *"] },
+
+  // Cloudflare Email Sending (Q1, decided 2026-12-03: Workers Paid). Locally wrangler only simulates sending: it
+  // writes each message to a file and sends nothing. The sender address must be on an onboarded domain (C11).
+  "send_email": [{ "name": "EMAIL" }],
 
   "vars": {
     // Lore Online's base address = the token issuer (plan §5). Locally against Lore Online's own dev server:
     // --var LORE_ONLINE_URL:http://localhost:8787 with DEV_AUTH off. The dev stub ignores it.
     "LORE_ONLINE_URL": "https://online.loredungeon.com",
     // "true" only on localhost: the dev sign-in stub (C1). Never on an https host.
-    "DEV_AUTH": ""
+    "DEV_AUTH": "",
+    // Coach's own address, for links in emails sent by the cron (there is no request to take it from). The npm dev
+    // scripts and the tests set http://localhost:8789; nothing is sent from a non-https origin anywhere else (mail.ts).
+    "APP_ORIGIN": "https://coach.loredungeon.com",
+    // Sender of reminder emails (owner to confirm the address in C11; loredungeon.com must be onboarded).
+    "MAIL_FROM": "coach@loredungeon.com"
   }
   // Secrets (wrangler secret put / .dev.vars, never in git):
   //   COACH_COOKIE_KEY    32+ random bytes, base64: seals the sign-in cookies, form tokens

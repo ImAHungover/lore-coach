@@ -80,6 +80,7 @@ const SECTIONS: [keyof Export, MsgKey][] = [
   ["programme", "print.programme"],
   ["reminders", "print.reminders"],
   ["reminderEmail", "print.email"],
+  ["confirmationEmailsSent", "print.confirmSends"],
   ["sessions", "print.sessions"],
 ];
 
@@ -193,7 +194,7 @@ myData.get("/print", async (c) => {
       </p>
       {SECTIONS.map(([key, label]) => {
         const v = data[key];
-        const rows = Array.isArray(v) ? (v as Record<string, unknown>[]) : v ? [v as Record<string, unknown>] : [];
+        const rows = (Array.isArray(v) ? v : v ? [v] : []).map((x) => (typeof x === "string" ? { sentAt: x } : x)) as Record<string, unknown>[];
         return (
           <section>
             <h2>{t(label)}</h2>
@@ -211,6 +212,22 @@ myData.get("/print", async (c) => {
                     <strong>{d.name}</strong>
                     <br />
                     <span class="note">{d.when}</span>
+                    {typeof r.nextAt === "string" ? (
+                      <>
+                        <br />
+                        <span class="note">
+                          {t("print.nextEmail")}: {localTime(r.nextAt, lang, account.time_zone)}
+                        </span>
+                      </>
+                    ) : null}
+                    {typeof r.lastSentAt === "string" ? (
+                      <>
+                        <br />
+                        <span class="note">
+                          {t("print.lastEmail")}: {localTime(r.lastSentAt, lang, account.time_zone)}
+                        </span>
+                      </>
+                    ) : null}
                   </div>
                 );
               })

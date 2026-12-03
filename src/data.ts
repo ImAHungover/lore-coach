@@ -10,6 +10,7 @@ export const ACCOUNT_TABLES = [
   "programmes",
   "reminder_email",
   "reminders",
+  "confirm_sends",
   "accounts",
 ] as const;
 
@@ -48,6 +49,8 @@ export type Export = {
   programme: Record<string, unknown> | null;
   reminderEmail: Record<string, unknown> | null;
   reminders: Record<string, unknown>[];
+  /** When confirmation emails were sent (the last 24 hours; kept for the sending limit). */
+  confirmationEmailsSent: string[];
   /** Sign-in sessions: only how many and when, never the session hashes. */
   sessions: { createdAt: string; lastSeenAt: string }[];
 };
@@ -56,7 +59,7 @@ const iso = (ms: unknown) => (typeof ms === "number" && ms > 0 ? new Date(ms).to
 
 export async function exportData(db: D1Database, accountId: string, decrypt: Decrypt): Promise<Export> {
   const all = async (sql: string) => (await db.prepare(sql).bind(accountId).all<Record<string, unknown>>()).results;
-  const [accounts, big5, gratitude, thoughts, programmes, emails, reminders, sessions] = await Promise.all([
+  const [accounts, big5, gratitude, thoughts, programmes, emails, reminders, sessions, confirms] = await Promise.all([
     all("SELECT * FROM accounts WHERE account_id = ?"),
     all("SELECT * FROM big5_results WHERE account_id = ? ORDER BY taken_at"),
     all("SELECT * FROM gratitude_entries WHERE account_id = ? ORDER BY entry_date"),
@@ -65,6 +68,7 @@ export async function exportData(db: D1Database, accountId: string, decrypt: Dec
     all("SELECT * FROM reminder_email WHERE account_id = ?"),
     all("SELECT * FROM reminders WHERE account_id = ? ORDER BY id"),
     all("SELECT created_at, last_seen_at FROM sessions WHERE account_id = ? ORDER BY created_at"),
+    all("SELECT sent_at FROM confirm_sends WHERE account_id = ? ORDER BY sent_at"),
   ]);
   const a = accounts[0];
   const p = programmes[0];
@@ -148,6 +152,7 @@ export async function exportData(db: D1Database, accountId: string, decrypt: Dec
       lastSentAt: iso(r.last_sent_at),
       })),
     ),
+    confirmationEmailsSent: confirms.map((r) => iso(r.sent_at) ?? ""),
     sessions: sessions.map((s) => ({ createdAt: iso(s.created_at) ?? "", lastSeenAt: iso(s.last_seen_at) ?? "" })),
   };
 }

@@ -48,8 +48,8 @@ by deleting your Coach data (below). Withdrawing does not affect what happened b
 
 ### Who else processes it
 - **Cloudflare** (hosting, database, logs), as for the rest of Lore Dungeon.
-- **For reminder emails only:** Cloudflare's email sending, or, if that is not available on our plan, Resend ⚠ (decided
-  before reminders by email are built). It receives your email address and the reminder text, never your entries.
+- **For reminder emails only:** Cloudflare's email sending (Cloudflare Email Service), so no other company is
+  involved (decided 2026-12-03). It receives your email address and the reminder text, never your entries.
 - **No AI** is used on your answers or entries, there are **no ads, no analytics and no tracking**, and Coach pages load
   nothing from other websites.
 

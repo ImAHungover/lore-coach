@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "npm run build:content && wrangler d1 migrations apply DB --local && wrangler dev --port 8789",
-    "dev:lore-online": "npm run build:content && wrangler d1 migrations apply DB --local && wrangler dev --port 8789 --var DEV_AUTH:false --var LORE_ONLINE_URL:http://localhost:8787",
+    "dev": "npm run build:content && wrangler d1 migrations apply DB --local && wrangler dev --port 8789 --var APP_ORIGIN:http://localhost:8789",
+    "dev:lore-online": "npm run build:content && wrangler d1 migrations apply DB --local && wrangler dev --port 8789 --var DEV_AUTH:false --var LORE_ONLINE_URL:http://localhost:8787 --var APP_ORIGIN:http://localhost:8789",
     "types": "wrangler types",
     "typecheck": "npm run build:content && tsc --noEmit",
     "test": "npm run build:content && vitest run",

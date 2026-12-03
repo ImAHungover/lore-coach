@@ -276,7 +276,7 @@ describe("reminders page", () => {
     expect(badTime.status).toBe(400);
     expect(await badTime.text()).toContain("Choose a time from the list.");
     expect(await rows()).toHaveLength(0);
-    expect(loc(await b.post("/reminders", { _csrf: f.csrf, kind: "programme", time: "09:00" }))).toBe("/reminders");
+    expect(loc(await b.post("/reminders", { _csrf: f.csrf, kind: "nope", time: "09:00" }))).toBe("/reminders");
     expect(loc(await b.fetch("/reminders/new?kind=nope"))).toBe("/reminders");
     expect(await rows()).toHaveLength(0);
   });

@@ -1,6 +1,7 @@
 // Big Five test and results (plan §1, §4; slice C3).
 // The test is 5 pages of 10 items. Answers from earlier pages travel in hidden fields; nothing is written to D1
 // until the last page is answered (no half-finished tests stored, one write per test).
+import { recomputeAccount } from "./schedule";
 import { Hono, type Context } from "hono";
 import {
   band,
@@ -199,6 +200,8 @@ test.post("/", async (c) => {
   )
     .bind(id, account.account_id, Date.now(), itemLang, ITEM_SET, JSON.stringify(all), s.E, s.A, s.C, s.ES, s.I)
     .run();
+  // A retake reminder by email now counts its 3 months from this test (C9).
+  await recomputeAccount(c.env.DB, account.account_id);
   return c.redirect(`/results/${id}`, 303);
 });
 

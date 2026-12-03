@@ -21,7 +21,9 @@ import { runReminders } from "./mail-cron";
 import { loreEvents } from "./lore/events";
 import { runCleanup } from "./cron";
 import { TZ_SCRIPT, TZ_SCRIPT_PATH } from "./timezones";
-import { STYLESHEET, STYLESHEET_PATH } from "./static";
+import { todayPage } from "./today";
+import { views } from "./calendar";
+import { MENU_SCRIPT, MENU_SCRIPT_PATH, STYLESHEET, STYLESHEET_PATH } from "./static";
 
 export const app = new Hono<AppEnv>();
 
@@ -33,7 +35,9 @@ app.use("*", async (c, next) => {
   return loadSession(c, next);
 });
 
-app.get("/", homePage);
+// Signed in: Today (C10a); signed out: the start page.
+app.get("/", (c) => (c.get("account") ? todayPage(c) : homePage(c)));
+app.route("/", views);
 app.get("/help", helpPage);
 app.route("/auth", auth);
 app.route("/consent", consent);
@@ -60,6 +64,12 @@ app.get(STYLESHEET_PATH, (c) => {
   c.header("Content-Type", "text/css; charset=utf-8");
   c.header("Cache-Control", "public, max-age=31536000, immutable");
   return c.body(STYLESHEET);
+});
+
+app.get(MENU_SCRIPT_PATH, (c) => {
+  c.header("Content-Type", "text/javascript; charset=utf-8");
+  c.header("Cache-Control", "public, max-age=31536000, immutable");
+  return c.body(MENU_SCRIPT);
 });
 
 app.get(TZ_SCRIPT_PATH, (c) => {

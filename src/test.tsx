@@ -25,6 +25,9 @@ import { suggestion } from "./suggestions";
 import type { AppEnv } from "./http";
 import { fill, isLang, LANGS, messages, translator, type Lang, type MsgKey, type T } from "./i18n";
 import { Layout } from "./layout";
+import { dayShort } from "./activity";
+import { todayIn } from "./journal";
+import { Crumbs, PrevNext } from "./ui";
 import { checkFormToken, cookieKey, formToken, requireAccount, sameOrigin, type Account } from "./session";
 
 export const test = new Hono<AppEnv>();
@@ -355,8 +358,27 @@ results.get("/:id", async (c) => {
   const s = scoresOf(row);
   const itemLang = isLang(row.lang) ? row.lang : "en";
   const csrf = await formToken(c, c.get("sessionHash") as string);
+  // Older / Newer results in the history's order (taken_at, then id) (C10a: entry navigation).
+  type Ref = { id: string; taken_at: number };
+  const [older, newer] = await Promise.all([
+    c.env.DB.prepare(
+      "SELECT id, taken_at FROM big5_results WHERE account_id = ? AND (taken_at < ? OR (taken_at = ? AND id < ?)) ORDER BY taken_at DESC, id DESC LIMIT 1",
+    )
+      .bind(account.account_id, row.taken_at, row.taken_at, row.id)
+      .first<Ref>(),
+    c.env.DB.prepare(
+      "SELECT id, taken_at FROM big5_results WHERE account_id = ? AND (taken_at > ? OR (taken_at = ? AND id > ?)) ORDER BY taken_at ASC, id ASC LIMIT 1",
+    )
+      .bind(account.account_id, row.taken_at, row.taken_at, row.id)
+      .first<Ref>(),
+  ]);
+  const ref = (r: Ref | null) => (r ? { href: `/results/${r.id}`, label: dayShort(todayIn(account.time_zone, r.taken_at), lang) } : null);
   return c.html(
     <Layout lang={lang} t={t} title={t("results.title")} path={`/results/${id}`} account={account} csrf={csrf} crisis>
+      <div class="entry-nav">
+        <Crumbs t={t} kind="test" typeKey="test" label={dayShort(todayIn(account.time_zone, row.taken_at), lang)} />
+        <PrevNext t={t} older={ref(older)} newer={ref(newer)} />
+      </div>
       <h1>{t("results.title")}</h1>
       <p class="note">{fill(t("results.taken"), { date: dateText(row.taken_at, lang, account.time_zone) })}</p>
       <p>{t("results.note")}</p>

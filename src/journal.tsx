@@ -9,6 +9,8 @@ import { field, openBody, requireAccountForWriting } from "./forms";
 import type { AppEnv } from "./http";
 import { fill, translator, type Lang } from "./i18n";
 import { Layout } from "./layout";
+import { dayShort } from "./activity";
+import { Crumbs, PrevNext } from "./ui";
 import { checkFormToken, formToken, sameOrigin, type Account } from "./session";
 
 export const journal = new Hono<AppEnv>();
@@ -100,6 +102,16 @@ async function page(c: Context<AppEnv>, date: string, form: GratitudeBody | null
     }),
   );
   const last = earlier.at(-1)?.date;
+  // The nearest entries before and after this day (C10a: entry navigation), whatever the paging above shows.
+  const [olderEntry, newerEntry] = await Promise.all([
+    c.env.DB.prepare("SELECT entry_date FROM gratitude_entries WHERE account_id = ? AND entry_date < ? ORDER BY entry_date DESC LIMIT 1")
+      .bind(account.account_id, date)
+      .first<{ entry_date: string }>(),
+    c.env.DB.prepare("SELECT entry_date FROM gratitude_entries WHERE account_id = ? AND entry_date > ? ORDER BY entry_date ASC LIMIT 1")
+      .bind(account.account_id, date)
+      .first<{ entry_date: string }>(),
+  ]);
+  const entryRef = (r: { entry_date: string } | null) => (r ? { href: `/journal/${r.entry_date}`, label: dayShort(r.entry_date, lang) } : null);
 
   const messages: Record<Notice, { cls: "ok" | "error"; text: string }> = {
     saved: { cls: "ok", text: t("journal.saved") },
@@ -111,6 +123,10 @@ async function page(c: Context<AppEnv>, date: string, form: GratitudeBody | null
   const n = notice ? messages[notice] : null;
   return c.html(
     <Layout lang={lang} t={t} title={t("journal.title")} path={`/journal/${date}`} account={account} csrf={csrf} crisis>
+      <div class="entry-nav">
+        <Crumbs t={t} kind="journal" typeKey="journal" label={dayShort(date, lang)} />
+        <PrevNext t={t} older={entryRef(olderEntry)} newer={entryRef(newerEntry)} />
+      </div>
       <h1>{t("journal.title")}</h1>
       <p class="lead">{t("journal.intro")}</p>
       {n ? (

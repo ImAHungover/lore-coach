@@ -9,6 +9,7 @@ import { field, openBody, requireAccountForWriting } from "./forms";
 import type { AppEnv } from "./http";
 import { fill, translator, type Lang, type MsgKey, type T } from "./i18n";
 import { Layout } from "./layout";
+import { thoughtView } from "./thought-view";
 import { checkFormToken, cookieKey, formToken, sameOrigin, type Account } from "./session";
 
 export const thoughts = new Hono<AppEnv>();
@@ -39,7 +40,7 @@ thoughts.use(
   requireAccountForWriting((path) => {
     if (path === "/thoughts") return "/thoughts/new?interrupted=1";
     const save = /^\/thoughts\/([A-Za-z0-9_-]{22})$/.exec(path)?.[1];
-    return save ? `/thoughts/${save}?interrupted=1` : "/thoughts";
+    return save ? `/thoughts/${save}/edit?interrupted=1` : "/thoughts";
   }),
 );
 
@@ -170,7 +171,7 @@ async function formPage(
   const n = notice ? messages[notice] : null;
   const isError = notice !== null && n?.cls === "error" && notice !== "interrupted";
   return c.html(
-    <Layout lang={lang} t={t} title={t("thoughts.title")} path={id ? `/thoughts/${id}` : "/thoughts/new"} account={account} csrf={csrf} crisis>
+    <Layout lang={lang} t={t} title={t("thoughts.title")} path={id ? `/thoughts/${id}/edit` : "/thoughts/new"} account={account} csrf={csrf} crisis>
       <h1>{id ? t("thoughts.editTitle") : t("thoughts.newTitle")}</h1>
       {createdAt ? <p class="note">{dateText(createdAt, lang, account.time_zone)}</p> : <p class="lead">{t("thoughts.intro")}</p>}
       {n ? (
@@ -215,13 +216,19 @@ async function formPage(
           <button class="button" type="submit">
             {t("thoughts.save")}
           </button>
-          <a class="button secondary" href="/thoughts">
-            {t("thoughts.backToList")}
-          </a>
+          {id ? (
+            <a class="button secondary" href={`/thoughts/${id}`}>
+              {t("entry.cancel")}
+            </a>
+          ) : (
+            <a class="button secondary" href="/thoughts">
+              {t("thoughts.backToList")}
+            </a>
+          )}
         </p>
       </form>
       {id ? (
-        <form method="post" action={`/thoughts/${id}/delete`}>
+        <form method="post" action={`/thoughts/${id}/delete`} id="delete">
           <input type="hidden" name="_csrf" value={csrf} />
           <button class="link" type="submit">
             {t("thoughts.delete")}
@@ -333,7 +340,10 @@ async function loadRow(c: Context<AppEnv>, account: Account, id: string) {
     .first<Row>();
 }
 
-thoughts.get("/:id", async (c) => {
+// The read-only view (C10a); editing is on /:id/edit.
+thoughts.get("/:id", (c) => thoughtView(c));
+
+thoughts.get("/:id/edit", async (c) => {
   const account = c.get("account") as Account;
   const row = await loadRow(c, account, c.req.param("id"));
   if (!row) return c.notFound();

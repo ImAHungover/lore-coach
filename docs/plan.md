@@ -226,7 +226,53 @@ deploy each wait for the owner's word (skills `coach-code`, `coach-ux`, `coach-r
 | **C8** | Reminders: settings page and `.ics` download | C1 |
 | **C9** | Email reminders: confirm address, cron sender, one-click unsubscribe; programme day reminders | C8, email setup |
 | **C10** | Real Lore Online sign-in and events (switch from the stub), client secret set | Lore Online A1–A4 live |
-| **C11** | Go live: D1 `--jurisdiction eu`, `coach.loredungeon.com` route, secrets, `APP_ORIGIN` + http→https redirect, Workers Logs without headers, cookies or query strings (the callback URL carries `code`, email links carry tokens), `docs/operations.md`, `docs/dpia.md`, privacy section to Lore Online; owner test | C10 |
+| **C10a** | Home, calendar, history and entry pages (§6.1): navigation, Today dashboard, month calendar, history with filters, read-only thought-record view with previous/next; nothing new stored | C10; added 2026-12-03 (owner) |
+| **C11** | Go live: D1 `--jurisdiction eu`, `coach.loredungeon.com` route, secrets, `APP_ORIGIN` + http→https redirect, Workers Logs without headers, cookies or query strings (the callback URL carries `code`, email links carry tokens), `docs/operations.md`, `docs/dpia.md`, privacy section to Lore Online; owner test | C10, C10a |
+
+### 6.1 C10a: home, calendar, history and entry pages
+Asked by the owner on 2026-12-03 after a UX review: today's home is a row of seven buttons, with nothing about
+what is done, due or coming up, and entries can only be found through each tool's own list. Design agreed from a
+working trial (scratchpad copy of 52c5add with sample data; Figma file "Lore Dungeon Coach: Home, calendar, history
+(UX proposal)" for the first drafts). **Nothing new is stored** and there is no migration: every page reads the
+tables that exist and decrypts in memory, as "Your week" does.
+
+- **Navigation** (`Layout`): a top bar with Today · Calendar · History · Tools ▾ (journal, thought record,
+  programme, Big Five test, results, your week, reminders), "+ New" ▾ and an account menu (Settings, Reminders,
+  My data, Sign out). Menus are `<details>`, so they work without JavaScript; a small first-party script may close
+  an open menu on a click outside or Esc. Below 720px: a tab bar at the bottom (Today, Calendar, New, History,
+  More) and two plain pages, `/new` and `/more`; the language switch moves to `/more` on phones.
+- **Activity data** (`src/activity.ts`): `activities(from, to, kinds?)` (gratitude entries, thought records, Big
+  Five tests, ticked programme days, by local date in the account's time zone, newest first) and
+  `planned(from, to)` (each enabled reminder's days and time; the retake on its date; programme reminders only
+  while the programme runs). Read limits per query. Counts per type by `COUNT(*)`, without decrypting everything.
+- **Today** (`/` signed in): greeting and date; a "Today" checklist (today's programme step, gratitude, a thought
+  record written today, the Big Five test when never taken or the retake is due within 7 days) with "n of m done";
+  start buttons; this week as a strip with a dot for each kind (filled: done, ring: planned; each day links to the
+  calendar); recent entries (5); coming up (the next time of each reminder); the latest Big Five bars.
+- **Calendar** (`/calendar?month=YYYY-MM&day=YYYY-MM-DD`): a month grid (a real `<table>`; labels on desktop, dots
+  on phones; every day a link with its summary in words) and a panel for the chosen day: done, planned, "Write
+  gratitude for this day" (past days and today), "New thought record". Daily reminders show only in the panel.
+  Month · Week · List switch: Week is "Your week", List is History.
+- **History** (`/history?type=&month=&to=`): filters by type with counts and by month (plain links, so they work
+  without JS and can be bookmarked); grouped by month and day; the last 90 days, "Show older entries" for 90 more;
+  "Download my data" links to My data.
+- **Entry views:** `/thoughts/:id` becomes a read-only view: breadcrumb (History › Thought records › date), Older /
+  Newer with "n of m" (paging key `created_at, id`, as the list), each feeling's strength before and after as bars
+  (columns 2 and 7), the other columns as cards, Edit and Delete, the same day's other entries, the account's
+  thought-record average. Editing moves to `/thoughts/:id/edit`; a save returns to the view; an interrupted save
+  returns to the edit form. Gratitude days and Big Five results get the breadcrumb and Older / Newer too.
+- **Rules kept:** the crisis box on Today, Calendar, History and every entry view (they show entry text); only ids,
+  dates and the fixed filter keys in URLs; nothing new in logs; CSP unchanged (bar widths are classes in the
+  stylesheet, not inline styles); EN/HU/DE for every new string, dates through `Intl` in the page's language;
+  `STYLESHEET_PATH` bumped. New tokens `--surface`, `--accent-soft` and one colour per kind (journal, thought,
+  test, programme, reminder) in light and dark, each at least 3:1 against the surface for dots and 4.5:1 where it
+  is text.
+- **Tests:** the activity loader across time zones and midnight, unreadable rows, another account's rows never
+  shown, programme days after a stop; planned items for each reminder kind; each page signed out (sign-in
+  redirect) and signed in, with the crisis box; filter and date parameters checked (bad values fall back);
+  Older / Newer with two records in the same millisecond; the edit route move (save, interrupted save, delete).
+- **Checks:** desktop and phone (375px), light and dark, EN and DE, keyboard only; the owner checks the HU/DE
+  wording as with `content/`. Not in C10a: a week view of its own, filters on the calendar, search.
 
 C0–C9 can be built before Lore Online's sign-in exists. The landing page at loredungeon.com stays "coming soon"
 until C11.
@@ -429,3 +475,23 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   - DPIA "what stays after a delete": the `eid:` rows (30 days) and the `gone:` hash (1 hour).
   Not tested: production (only possible once Coach is deployed: Lore Online accepts only the exact
   coach.loredungeon.com addresses), real Discord and Google, phones.
+- 2026-12-03: **C10a added** (owner): home, calendar, history and entry pages (§6.1), after a UX review of the
+  signed-in pages. Design shown as Figma drafts and then as a working trial (throwaway copy, sample data, desktop
+  and phone, light and dark); the owner chose to plan it as a slice before C11. Nothing new is stored. C11 now
+  waits for C10a.
+- 2026-12-03: **C10a done** (not yet committed): signed-in home is "Today" (today's list with a done count, start
+  buttons, week strip, recent, coming up, Big Five); `/calendar` (month grid, day panel, planned reminders from today
+  on); `/history` (90 days or a month, type and month filters, "show older"); read-only thought-record view at
+  `/thoughts/:id` (form moved to `/thoughts/:id/edit`); breadcrumb and Older / Newer on thought records, gratitude days
+  and results; top bar Today · Calendar · History · Tools, "+ New", account menu, phone tab bar, `/new` and `/more`.
+  Read only: decrypts in memory, nothing new stored, no migration. 257 tests (c10a: 21). Checked in the browser as Dev
+  Alice: desktop and phone width, light and dark, DE, keyboard in the menus. Review (coach-reviewer, Opus, high):
+  ready after fixes; fixed: the thought view's tab title showed entry text (major), HU wording, today marked in the
+  calendar, menu script globals, phone month filter, reads past the 500-row limit now stop at a whole day with the
+  older link carrying on (also behind UTC), the first-entry date follows the type filter and the programme's first
+  ticked day, the language switch keeps the page's filters, missing tests. **Known limit:** at about 250+ entries of
+  one kind in one or two days, part of a day can be skipped by "show older" (a `(created_at, id)` cursor would fix
+  it); past 500 entries of one kind in a calendar month view, the earliest cells show no marks (the day panel still
+  lists them). Re-check by the same reviewer: ready. Owner follow-up the same day: My results moved into the top bar; Tools grouped as Write / Grow /
+  Know yourself with Reminders on its own (also on the phone's More page); Tools no longer sits 6px above the other
+  links (the page-wide `details` margin). HU/DE group names wait for the owner. Not tested: Safari, Firefox, screen readers, real phones. HU/DE wording waits for the owner.

@@ -68,9 +68,13 @@ describe("thought record (C6)", () => {
     });
     const page = await (await b.fetch(loc(res))).text();
     expect(page).toContain("Saved.");
-    expect(page).toContain("He may just be tired</textarea>");
-    expect(page).toContain('value="anxious"');
-    expect(page).toContain('value="80"');
+    // C10a: the record opens read only; the form is on /edit.
+    expect(page).toContain('<p class="pre">He may just be tired</p>');
+    expect(page).toContain(`href="/thoughts/${id}/edit"`);
+    const form = await (await b.fetch(`/thoughts/${id}/edit`)).text();
+    expect(form).toContain("He may just be tired</textarea>");
+    expect(form).toContain('value="anxious"');
+    expect(form).toContain('value="80"');
     const list = await (await b.fetch("/thoughts")).text();
     expect(list).toContain(`href="/thoughts/${id}"`);
     expect(list).toContain("strongest feeling 80 → 35");

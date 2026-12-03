@@ -1,7 +1,6 @@
 // Pages that need no sign-in (C0): start page, help, not found, error.
 import type { Context } from "hono";
-import { fill, translator } from "./i18n";
-import { formToken } from "./session";
+import { translator } from "./i18n";
 import type { AppEnv } from "./http";
 import { Layout } from "./layout";
 
@@ -20,43 +19,6 @@ const NOTICES = {
 export async function homePage(c: Context<AppEnv>) {
   const f = frame(c);
   const { t } = f;
-  const account = c.get("account");
-  if (account) {
-    const csrf = await formToken(c, c.get("sessionHash") as string);
-    return c.html(
-      <Layout {...f} title={t("site.name")} account={account} csrf={csrf}>
-        <h1>{fill(t("home.hello"), { name: account.name })}</h1>
-        <p>{t("home.test.body")}</p>
-        <p class="buttons">
-          <a class="button" href="/test">
-            {t("nav.test")}
-          </a>
-          <a class="button secondary" href="/results">
-            {t("nav.results")}
-          </a>
-          <a class="button secondary" href="/journal">
-            {t("nav.journal")}
-          </a>
-          <a class="button secondary" href="/thoughts">
-            {t("nav.thoughts")}
-          </a>
-          <a class="button secondary" href="/programme">
-            {t("nav.programme")}
-          </a>
-          <a class="button secondary" href="/week">
-            {t("nav.week")}
-          </a>
-          <a class="button secondary" href="/reminders">
-            {t("nav.reminders")}
-          </a>
-        </p>
-        <p>{t("home.signedin.intro")}</p>
-        <p>
-          <a href="/settings">{t("home.settings")}</a>
-        </p>
-      </Layout>,
-    );
-  }
   const n = c.req.query("notice");
   const notice = n && Object.hasOwn(NOTICES, n) ? NOTICES[n as keyof typeof NOTICES] : null;
   return c.html(

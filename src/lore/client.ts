@@ -56,7 +56,10 @@ export function loreOnline(c: Context<AppEnv> | LoreCtx): LoreOnline {
       keys: devKeys,
     };
   }
-  const base = (c.env.LORE_ONLINE_URL || ISSUER).replace(/\/+$/, "");
+  // No silent fallback: the CSP's form-action (http.ts) takes the same variable, so a missing one must stop sign-in
+  // rather than let sign-out skip Lore Online's logout (C10 review).
+  const base = String(c.env.LORE_ONLINE_URL || "").replace(/\/+$/, "");
+  if (!base) throw new MisconfiguredError("LORE_ONLINE_URL is not set");
   return {
     issuer: base,
     authorizeUrl: (p) => `${base}/v1/oauth/authorize?${authorizeQuery(p)}`,

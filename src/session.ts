@@ -52,11 +52,15 @@ const SESSION = "coach";
  * start is never earlier than it, else a clock running a second ahead at Lore Online would make the new session
  * count as signed out at once and loop through prompt=none. Ends this browser's earlier session first.
  */
-export async function startSession(c: Context<AppEnv>, accountId: string, svaS: number): Promise<void> {
+/**
+ * Starts a session. `startedAt` dates it from the sign-in rather than now (the consent page): a sign-out everywhere
+ * between the two still ends it when its event arrives late (C10 review).
+ */
+export async function startSession(c: Context<AppEnv>, accountId: string, svaS: number, startedAt = Date.now()): Promise<void> {
   const old = c.get("sessionHash");
   if (old) await c.env.DB.prepare("DELETE FROM sessions WHERE id_hash = ?").bind(old).run();
   const token = randomToken(32);
-  const now = Math.max(Date.now(), svaS * 1000);
+  const now = Math.max(Math.min(startedAt, Date.now()), svaS * 1000);
   await c.env.DB.prepare("INSERT INTO sessions (id_hash, account_id, created_at, last_seen_at) VALUES (?, ?, ?, ?)")
     .bind(await sha256Hex(token), accountId, now, now)
     .run();

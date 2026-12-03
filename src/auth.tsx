@@ -6,6 +6,7 @@ import { safeLocalPath, type AppEnv } from "./http";
 import { translator, type Lang } from "./i18n";
 import { Layout } from "./layout";
 import { loreOnline, MisconfiguredError } from "./lore/client";
+import { goneSince } from "./lore/events";
 import { CLIENT_ID, TokenError, verifyIdToken } from "./lore/tokens";
 import {
   checkFormToken,
@@ -24,7 +25,7 @@ export const CONSENT_VERSION = "coach-consent-1";
 const AUTH_COOKIE = "coach_auth";
 const PENDING_COOKIE = "coach_pending";
 const AUTH_TTL_S = 600;
-const PENDING_TTL_S = 1800;
+const PENDING_TTL_S = 600;
 
 type AuthAttempt = { state: string; verifier: string; next: string; silent: boolean; exp: number };
 type Pending = { sub: string; name: string; lang: Lang; sva: number; next: string; exp: number };
@@ -33,7 +34,7 @@ export const auth = new Hono<AppEnv>();
 
 const callbackUrl = (c: Context<AppEnv>) => `${new URL(c.req.url).origin}/auth/callback`;
 
-function failPage(c: Context<AppEnv>, status: 400 | 502 = 400) {
+function failPage(c: Context<AppEnv>, status: 400 | 429 | 502 = 400) {
   const lang = c.get("lang");
   const t = translator(lang);
   return c.html(
@@ -50,10 +51,37 @@ function failPage(c: Context<AppEnv>, status: 400 | 502 = 400) {
   );
 }
 
+/**
+ * At most 10 code exchanges a minute per visitor (the SIGNIN_LIMIT binding). IPv6 counts per /64, a block one
+ * household or server gets. On an https host a missing binding is a deploy mistake and stops sign-in rather than
+ * turning the limit off; locally (no cf-connecting-ip) there is nothing to count.
+ */
+async function withinSignInLimit(c: Context<AppEnv>): Promise<boolean> {
+  if (!c.env.SIGNIN_LIMIT) {
+    if (new URL(c.req.url).protocol === "https:") throw new MisconfiguredError("SIGNIN_LIMIT is not bound");
+    return true;
+  }
+  const ip = c.req.header("cf-connecting-ip");
+  if (!ip) return true;
+  return (await c.env.SIGNIN_LIMIT.limit({ key: limitKey(ip) })).success;
+}
+
+/** The address to count: IPv4 as is, IPv6 by its first four groups (/64). */
+export function limitKey(ip: string): string {
+  if (!ip.includes(":")) return ip;
+  const [head = "", tail = ""] = ip.toLowerCase().split("::");
+  const h = head ? head.split(":") : [];
+  const t = tail ? tail.split(":") : [];
+  const groups = ip.includes("::") ? [...h, ...Array(Math.max(0, 8 - h.length - t.length)).fill("0"), ...t] : h;
+  return groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, "")).join(":") + "::/64";
+}
+
 // 1. Start: state + PKCE verifier bound to this browser in a sealed, short-lived cookie (§13.2 checklist).
 auth.get("/sign-in", async (c) => {
   if (c.get("account")) return c.redirect(safeLocalPath(c.req.query("next")), 303);
   const lo = loreOnline(c);
+  // Found before the round trip through Lore Online, not after it has used up the code.
+  if (!c.env.LORE_CLIENT_SECRET) throw new MisconfiguredError("LORE_CLIENT_SECRET is not set");
   const attempt: AuthAttempt = {
     state: randomToken(32),
     verifier: randomToken(48),
@@ -95,6 +123,9 @@ auth.get("/callback", async (c) => {
   if (!code || code.length > 512) return failPage(c);
 
   if (!c.env.LORE_CLIENT_SECRET) throw new MisconfiguredError("LORE_CLIENT_SECRET is not set");
+  // Every exchange counts against Lore Online's /token limit, shared by all Coach users (Coach calls it from
+  // Cloudflare's addresses): at most 10 a minute per visitor address here, so one visitor can't use it up.
+  if (!(await withinSignInLimit(c))) return failPage(c, 429);
   const answer = await lo.exchangeCode(
     new URLSearchParams({
       grant_type: "authorization_code",
@@ -224,6 +255,13 @@ consent.post("/", async (c) => {
     return c.redirect("/?notice=declined", 303);
   }
   if (form.get("action") !== "agree" || form.get("agree") !== "yes") return consentPage(c, p.raw, true);
+  // Deleted or signed out everywhere on Lore Online after this sign-in (another tab, the next person at a shared
+  // computer): the consent from before doesn't count (C10 review). goneSince is in ms.
+  const gone = await goneSince(c.env.DB, p.pending.sub);
+  if (gone !== null && gone >= p.pending.exp - PENDING_TTL_S * 1000) {
+    clearHostCookie(c, PENDING_COOKIE);
+    return c.redirect("/?notice=silent", 303);
+  }
   const tzIn = form.get("time_zone");
   const tz = isTimeZone(tzIn) ? tzIn : defaultTimeZone(p.pending.lang);
   const now = Date.now();
@@ -237,7 +275,7 @@ consent.post("/", async (c) => {
   const row = await c.env.DB.prepare("SELECT sva_s FROM accounts WHERE account_id = ?")
     .bind(p.pending.sub)
     .first<{ sva_s: number }>();
-  await startSession(c, p.pending.sub, Math.max(row?.sva_s ?? 0, p.pending.sva));
+  await startSession(c, p.pending.sub, Math.max(row?.sva_s ?? 0, p.pending.sva), p.pending.exp - PENDING_TTL_S * 1000);
   return c.redirect(safeLocalPath(p.pending.next), 303);
 });
 

@@ -28,6 +28,9 @@
   // writes each message to a file and sends nothing. The sender address must be on an onboarded domain (C11).
   "send_email": [{ "name": "EMAIL" }],
 
+  // Sign-in code exchanges per visitor address (C10 review): every Coach exchange reaches Lore Online's /token from
+  // Cloudflare's addresses, which share its per-address limit, so Coach limits its own callers first.
+  "ratelimits": [{ "name": "SIGNIN_LIMIT", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }],
   "vars": {
     // Lore Online's base address = the token issuer (plan §5). Locally against Lore Online's own dev server:
     // --var LORE_ONLINE_URL:http://localhost:8787 with DEV_AUTH off. The dev stub ignores it.

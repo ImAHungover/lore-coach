@@ -168,8 +168,8 @@ CREATE TABLE lore_events (                  -- idempotency (eid) and replay guar
   results pages. Results from different languages are not compared.
 
 ## 5. Sign-in with the Lore Dungeon account (Lore Online contract v1.5 §13, approved 2026-11-29)
-Lore Online owns the contract: `../lore-online/docs/protocol.md` §13 and `schemas/account/*.json`. Not live yet
-(Lore Online slices A1–A4); Coach builds against it with the dev stub below. Coach's side:
+Lore Online owns the contract: `../lore-online/docs/protocol.md` §13 and `schemas/account/*.json`. Live since
+2026-12-02 (Lore Online A1–A4 deployed); Coach's production client secret exists since 2026-12-03 (C10). Coach's side:
 
 1. **Client `coach`, confidential.** Redirect `https://coach.loredungeon.com/auth/callback` (exact); events to
    `https://coach.loredungeon.com/api/lore-events`. The client secret comes from Lore Online later and is set by the
@@ -226,7 +226,7 @@ deploy each wait for the owner's word (skills `coach-code`, `coach-ux`, `coach-r
 | **C8** | Reminders: settings page and `.ics` download | C1 |
 | **C9** | Email reminders: confirm address, cron sender, one-click unsubscribe; programme day reminders | C8, email setup |
 | **C10** | Real Lore Online sign-in and events (switch from the stub), client secret set | Lore Online A1–A4 live |
-| **C11** | Go live: D1 `--jurisdiction eu`, `coach.loredungeon.com` route, secrets, `APP_ORIGIN` + http→https redirect, Workers Logs without headers, cookies or query strings (the callback URL carries `code`), `docs/operations.md`, `docs/dpia.md`, privacy section to Lore Online; owner test | C10 |
+| **C11** | Go live: D1 `--jurisdiction eu`, `coach.loredungeon.com` route, secrets, `APP_ORIGIN` + http→https redirect, Workers Logs without headers, cookies or query strings (the callback URL carries `code`, email links carry tokens), `docs/operations.md`, `docs/dpia.md`, privacy section to Lore Online; owner test | C10 |
 
 C0–C9 can be built before Lore Online's sign-in exists. The landing page at loredungeon.com stays "coming soon"
 until C11.
@@ -397,3 +397,35 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   Lore Online's staged privacy copy (processor line: Cloudflare Email Service only, as in `docs/privacy-coach.md`);
   check D1's per-invocation query limit against `MAX_PER_RUN`. Not tested: real sending through Cloudflare, Gmail and
   Outlook one-click unsubscribe, phones, Safari/Firefox, screen readers.
+- 2026-12-03: **C10 done** (real Lore Online sign-in and events). Lore Online's A1–A4 have been live since 2026-12-02;
+  the contract's later §13 edits (303 from `/authorize`, 429 `rate_limited`, bans raise `sva` without an event,
+  redirects count as failed events) needed no Coach change. Tested with `npm run dev:lore-online` against Lore
+  Online's current main on 8787 (fake providers): new account, name, Lore Online consent, Coach consent, journal
+  entry; sign-out through `/v1/oauth/logout`, then silent sign-in → `login_required` → "Please sign in again";
+  "Sign out everywhere" → `account.signed_out` → 200, sessions ended, data kept; "Delete my data in Coach" →
+  `app.data_delete` → 200, every row gone, Lore Online shows "deleted" (`account.deleted` tested in C2). Production
+  client secret made by the Lore Online session (hash in its `env.production`, Worker `b89297c9`; file
+  `~/.lore-online/coach-client-secret.txt`, never printed); its live check: right secret → `invalid_grant`, wrong →
+  `invalid_client`. Review by `coach-reviewer` (Opus, high effort): ready, minors fixed, re-checked ready, its last
+  minors fixed too. Fixed: anyone could use up Lore Online's shared `/token` limit through Coach's callback (now
+  10 exchanges a minute per visitor, IPv6 per /64, `ratelimits` binding `SIGNIN_LIMIT`, namespace_id 1001; on https
+  a missing binding stops sign-in); a consent page opened before a deletion or "sign out everywhere" could still
+  create the account (events now leave a 1-hour `gone:<sha256(sub)>` record, written before the work, that refuses
+  such a consent; consent pages last 10 minutes; a session is dated from the sign-in, so a late sign-out event ends
+  it); a missing `LORE_ONLINE_URL` fell back silently while the CSP dropped Lore Online (now fails closed); a
+  missing client secret was found only after the round trip. `test/c10.test.ts`: the https production path with
+  `DEV_AUTH` off (`__Host-` cookies, `sva` ahead, consent, CSP, events without redirects, replay 409, 429 from
+  `/token`, missing config); 236 tests. Left: Lore Online's `/token` limit is per address (shared by Coach's
+  Worker); asked the Lore Online session to key it by `client_id` for confidential clients (their call). Carried
+  to C11:
+  - Repeat `vars` and `ratelimits` in `env.production` (Wrangler doesn't inherit them); check `LORE_ONLINE_URL`,
+    `DEV_AUTH` (empty), `APP_ORIGIN`, `MAIL_FROM`.
+  - `wrangler secret put LORE_CLIENT_SECRET --env production < ~/.lore-online/coach-client-secret.txt` (owner), then
+    delete the file.
+  - Coach on a custom domain (`custom_domain: true`, like Lore Online) so its events arrive; `workers_dev: false`;
+    no Access, Bot Fight Mode or challenge on `/api/lore-events` (a redirect or challenge counts as a failure).
+  - Smoke test: a real sign-in with Discord and Google, an event arriving with `Content-Length`, and whether
+    Worker-to-Worker calls share `cf-connecting-ip`.
+  - DPIA "what stays after a delete": the `eid:` rows (30 days) and the `gone:` hash (1 hour).
+  Not tested: production (only possible once Coach is deployed: Lore Online accepts only the exact
+  coach.loredungeon.com addresses), real Discord and Google, phones.

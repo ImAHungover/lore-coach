@@ -3,6 +3,7 @@
 // - account.signed_out → raise the account's sva and end its sessions started before it.
 // Repeated eid → 2xx at once (idempotent). Seen jti kept 15 minutes → a replay is refused.
 import { Hono } from "hono";
+import { sha256Hex } from "../crypto";
 import { deleteCoachData } from "../data";
 import type { AppEnv } from "../http";
 import { loreOnline } from "./client";
@@ -12,6 +13,20 @@ import { TokenError, verifyEvent, type KeySource } from "./tokens";
 // keep seen jtis 15 minutes, longer than any token can live after we first see it (§13.5 asks for at least 10).
 export const JTI_KEEP_MS = 15 * 60_000;
 export const EID_KEEP_MS = 30 * 24 * 3600_000;
+/** How long Coach remembers that an account was deleted or signed out everywhere: longer than a consent page lasts. */
+export const GONE_KEEP_MS = 3600_000;
+
+const goneKey = async (sub: string) => `gone:${await sha256Hex(sub)}`;
+
+/**
+ * When the account was last deleted or signed out everywhere (ms), from the events of the last hour; null if not.
+ * The consent page checks it: an account with no Coach rows yet gets these events too, and a consent given in a
+ * page opened before them must not create the account (C10 review). Only a hash of the ID is kept, for an hour.
+ */
+export async function goneSince(db: D1Database, sub: string): Promise<number | null> {
+  const row = await db.prepare("SELECT received_at FROM lore_events WHERE id = ?").bind(await goneKey(sub)).first<{ received_at: number }>();
+  return row ? row.received_at : null;
+}
 const MAX_BODY = 8192;
 
 export type EventResult = { status: 200 | 400 | 401 | 409 | 500; body: { ok: boolean; error?: string } };
@@ -48,6 +63,14 @@ export async function processLoreEvent(
   }
 
   try {
+    // Deleted: from now. Signed out everywhere: from its sva (sessions and pending consents begun before it).
+    // Written before the work, so a consent submitted while it runs is already refused; if the work then fails,
+    // the record only refuses a consent Lore Online has withdrawn anyway.
+    const goneAt = ev.event === "account.signed_out" ? (ev.sva ?? ev.iat) * 1000 : nowMs;
+    await db
+      .prepare("INSERT INTO lore_events (id, received_at) VALUES (?, ?) ON CONFLICT (id) DO UPDATE SET received_at = MAX(received_at, excluded.received_at)")
+      .bind(await goneKey(ev.sub), goneAt)
+      .run();
     if (ev.event === "app.data_delete" || ev.event === "account.deleted") {
       await deleteCoachData(db, ev.sub); // throws unless every row is gone
     } else {

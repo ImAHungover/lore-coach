@@ -13,7 +13,7 @@ circumstances, so take the test again in three months.
 You probably recharge on your own and prefer a few close conversations to big groups.
 - **Strengths:** listening, focus, thinking before you speak.
 - **Try:** plan one social contact a week that you choose; give yourself quiet time after busy days without guilt.
-- → Gratitude journal, note: note which contacts gave you energy and which took it.
+- → Gratitude journal, note: write down which contacts gave you energy and which took it.
 ### middle
 You can enjoy company and also time alone, depending on the day.
 - **Strengths:** you adapt to people and situations.

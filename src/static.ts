@@ -1,7 +1,7 @@
 // The one stylesheet, served by the Worker (no CDN, no inline styles: CSP style-src 'self').
 // Bump the version in the path when the CSS changes, so the year-long cache never serves old CSS.
 
-export const STYLESHEET_PATH = "/static/app.v9.css";
+export const STYLESHEET_PATH = "/static/app.v10.css";
 
 export const STYLESHEET = `
 :root{--bg:#faf8f4;--fg:#1f1d1a;--muted:#5f5a52;--accent:#2f5d50;--accent-fg:#fff;--line:#ddd6ca;--warn-bg:#fff4e0;--warn-line:#e3b866;--focus:#1f1d1a;color-scheme:light dark}
@@ -61,6 +61,12 @@ progress{width:100%;height:8px;accent-color:var(--accent)}
 .trait p{margin:0 0 6px}
 meter{width:100%;height:20px}
 .score{font-weight:600}
+.suggestion{margin:8px 0 0;padding:12px 16px;border-left:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 6%,transparent);border-radius:4px}
+.suggestion p{margin:0 0 8px}
+.suggestion dl{margin:0;display:grid;grid-template-columns:max-content 1fr;gap:4px 12px}
+.suggestion dt{font-weight:600}
+.suggestion dd{margin:0}
+@media (max-width:560px){.suggestion dl{grid-template-columns:1fr}.suggestion dd{margin:0 0 6px}}
 .scroll{overflow-x:auto;margin:0 0 16px}
 .history{border-collapse:collapse;width:100%;font-size:.9rem}
 .history th,.history td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}

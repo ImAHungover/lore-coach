@@ -14,7 +14,7 @@ The wiki's own rules come first: its schema and the "Several sessions write here
 @~/Projects/knowledge/wiki/projects/lore-online.md
 
 ## Current step
-**Plan approved 2026-11-29. C0–C3 done; next C4** (suggestions on the results page from `content/`; texts are the owner's to check): `docs/plan.md` (slices C0–C11, open
+**Plan approved 2026-11-29. C0–C4 done; next C5** (gratitude journal and the encryption helper): `docs/plan.md` (slices C0–C11, open
 choices Q1–Q6, what Coach needs from Lore Online in §5). Content drafts for the owner to check: `content/`
 (Big Five items EN/HU/DE, HU/DE marked not validated; suggestions; crisis pointers). Slices in order; each gets an independent review before it counts as done.
 Start prompt: `~/Projects/knowledge/raw/lore-dungeon/Games/promts/10-coach-session-start.md`.
@@ -45,3 +45,5 @@ Commit, push and deploy each wait for the user's word.
   on 8787 instead (its own setup: its CLAUDE.md). Run `npx wrangler types` after changing `wrangler.jsonc`.
 - GitHub: https://github.com/ImAHungover/lore-coach (public).
 - `src/` Worker (Hono, `hono/jsx` pages), `migrations/` D1 schema, `content/` texts the owner checks, `test/`.
+- `content/<lang>/big5-suggestions.md` is built into `src/generated/suggestions.json` (gitignored) by
+  `npm run build:content`, which every npm script runs first; a test fails if the build is stale.

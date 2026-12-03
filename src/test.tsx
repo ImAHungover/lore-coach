@@ -20,6 +20,7 @@ import {
   type Trait,
 } from "./big5";
 import { hmac, randomToken } from "./crypto";
+import { suggestion } from "./suggestions";
 import type { AppEnv } from "./http";
 import { fill, isLang, LANGS, messages, translator, type Lang, type MsgKey, type T } from "./i18n";
 import { Layout } from "./layout";
@@ -241,7 +242,29 @@ function TraitScore({ trait, value, lang, t }: { trait: Trait; value: number; la
         {value}
       </meter>
       <p class="score">{fill(t("results.score"), { score: String(value), band: t(`results.band.${b}` as MsgKey) })}</p>
+      <Suggestions trait={trait} lang={lang} t={t} b={b} />
     </section>
+  );
+}
+
+function Suggestions({ trait, lang, t, b }: { trait: Trait; lang: Lang; t: T; b: ReturnType<typeof band> }) {
+  const s = suggestion(lang, trait, b);
+  return (
+    <div class="suggestion">
+      <p>{s.summary}</p>
+      <dl>
+        <dt>{t("results.strengths")}</dt>
+        <dd>{s.strengths}</dd>
+        <dt>{t("results.try")}</dt>
+        <dd>{s.try}</dd>
+        <dt>{s.exercise.label}</dt>
+        <dd>{s.exercise.text}</dd>
+      </dl>
+      {/* Extra notes (e.g. "talk to a doctor… Coach is not therapy") stand out, never the quietest line. */}
+      {s.extra.map((x) => (
+        <p class="notice">{x}</p>
+      ))}
+    </div>
   );
 }
 
@@ -328,7 +351,6 @@ results.get("/:id", async (c) => {
       {TRAITS.map((tr) => (
         <TraitScore trait={tr} value={s[tr]} lang={lang} t={t} />
       ))}
-      <p class="note">{t("results.soon")}</p>
       <p class="buttons">
         <a class="button secondary" href="/results">
           {t("results.history")}

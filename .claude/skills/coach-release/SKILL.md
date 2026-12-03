@@ -59,6 +59,9 @@ npm run db:migrate:prod
 npm run deploy
 ```
 
+Only through `npm run deploy`: it rebuilds the texts from `content/` first. A bare `npx wrangler deploy` would ship
+whatever `src/generated/` holds.
+
 Then check, in this order, and stop at the first failure:
 
 1. `curl -sI https://coach.loredungeon.com/` → 200, the CSP and HSTS headers, `no-store`.

@@ -218,7 +218,7 @@ deploy each wait for the owner's word (skills `coach-code`, `coach-ux`, `coach-r
 | **C1** | Sign-in with the dev stub, token checks, sessions, sign out; first-use consent page; settings (language, time zone) | C0 |
 | **C2** | My data: export (JSON + printable page) and delete Coach data; `/api/lore-events` (tested with stub-signed events); clean-up once an hour in the 15-minute cron (expired sessions, old `lore_events` rows) | C1 |
 | **C3** | Big Five test, scoring, results page, history, "not validated" note for HU/DE | C1, items checked |
-| **C4** | Suggestions on the results page, from `content/` | C3, texts checked |
+| **C4** | Suggestions on the results page, from `content/` (built by `tools/build-content.mjs`) | C3; the owner's check of the texts is a gate before C11, not before C4 (owner's choice) |
 | **C5** | Gratitude journal (today, past days, edit, delete), encryption helper | C1 |
 | **C6** | Thought record (7 columns, list, edit, delete, mood trend) | C5 |
 | **C7** | "Your week" page (the check-in reminder's target) and the 4-week programme (start, today's task, tick off, stop), from `content/` | C3–C6, texts checked |
@@ -309,3 +309,15 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
 - 2026-12-02: **Coach's privacy section drafted** for Lore Online's shared policy (its A6): `docs/privacy-coach.md`,
   sent to the Lore Online session; **approved by the owner 2026-12-02**. ⚠ lines wait for C5/C9/C11 facts. DPIA
   (`docs/dpia.md`) not started.
+- 2026-12-03: **C4 done** (suggestions under each trait on the results page, in the page language: summary,
+  strengths, something to try, a Coach exercise as text until C5/C6/C8 add the pages, and extra notes such as low
+  emotional stability's "talk to a doctor… not therapy", shown as a notice; texts stay Markdown in `content/`, built
+  into `src/generated/suggestions.json` by a strict parser with line-numbered errors and a fingerprint test against
+  stale builds; 110 tests). Started with the owner's draft texts (owner's choice); two awkward phrases fixed (EN, DE).
+  Also fixed a C2 cron test that used fixed dates. Review by `coach-reviewer` (Opus, high effort; resumed after a
+  usage-limit stop): fix first. Fixed: the parser put wrapped or stray lines into the summary instead of failing
+  (major), repeated labels and near-miss exercise names were accepted, the "talk to a doctor" note was the quietest
+  line, a stale generated file could ship. Re-check: ready; its last minor gaps (a `*` bullet, a nested bullet, an
+  indented `#` line) were closed too. Left for the owner: the German label "Probier" (in `src/i18n.ts` and the
+  DE Markdown) may read better as "Probier mal" or "Zum Ausprobieren". Not tested: a fresh clone, real phones,
+  Safari/Firefox, screen readers.

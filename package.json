@@ -3,15 +3,16 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler d1 migrations apply DB --local && wrangler dev --port 8789",
-    "dev:lore-online": "wrangler d1 migrations apply DB --local && wrangler dev --port 8789 --var DEV_AUTH:false --var LORE_ONLINE_URL:http://localhost:8787",
+    "dev": "npm run build:content && wrangler d1 migrations apply DB --local && wrangler dev --port 8789",
+    "dev:lore-online": "npm run build:content && wrangler d1 migrations apply DB --local && wrangler dev --port 8789 --var DEV_AUTH:false --var LORE_ONLINE_URL:http://localhost:8787",
     "types": "wrangler types",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "typecheck": "npm run build:content && tsc --noEmit",
+    "test": "npm run build:content && vitest run",
     "check": "npm run typecheck && vitest run",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
-    "deploy": "wrangler deploy --env production",
-    "db:migrate:prod": "wrangler d1 migrations apply DB --env production --remote"
+    "deploy": "npm run build:content && wrangler deploy --env production",
+    "db:migrate:prod": "wrangler d1 migrations apply DB --env production --remote",
+    "build:content": "node tools/build-content.mjs"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.8.4",

@@ -262,12 +262,14 @@ describe("C2 review fixes", () => {
 
   it("the 15-minute cron runs the clean-up once an hour", async () => {
     await seed(ALICE.sub);
-    const old = Date.now() - 86_400_001;
+    // Times from the clock, not fixed dates: the next full hour and the half hour after it.
+    const hour = Math.ceil(Date.now() / 3_600_000) * 3_600_000;
+    const old = hour - 86_400_001; // older than a day at that hour
     await db.prepare("INSERT INTO sessions VALUES ('old2', ?, ?, ?)").bind(ALICE.sub, old, old).run();
-    const at = (iso: string) => ({ scheduledTime: Date.parse(iso), cron: "*/15 * * * *", noRetry() {} }) as ScheduledController;
-    await worker.scheduled!(at("2026-11-30T10:30:00Z"), env);
+    const at = (ms: number) => ({ scheduledTime: ms, cron: "*/15 * * * *", noRetry() {} }) as ScheduledController;
+    await worker.scheduled!(at(hour + 30 * 60_000), env); // minute 30: no clean-up
     expect(await db.prepare("SELECT 1 FROM sessions WHERE id_hash = 'old2'").first()).not.toBeNull();
-    await worker.scheduled!(at("2026-11-30T11:00:00Z"), env);
+    await worker.scheduled!(at(hour), env); // minute 0: clean-up
     expect(await db.prepare("SELECT 1 FROM sessions WHERE id_hash = 'old2'").first()).toBeNull();
   });
 

@@ -14,7 +14,7 @@ Die deutschen Fragen sind eine Übersetzung und wissenschaftlich nicht validiert
 Du tankst wahrscheinlich allein auf und ziehst wenige tiefe Gespräche großen Runden vor.
 - **Stärken:** Zuhören, Konzentration, erst denken, dann sprechen.
 - **Probier:** plane pro Woche einen sozialen Kontakt, den du selbst wählst; gönn dir nach vollen Tagen Ruhe, ohne schlechtes Gewissen.
-- → Dankbarkeitstagebuch, Notiz: notiere, welche Kontakte dir Energie gegeben und welche sie genommen haben.
+- → Dankbarkeitstagebuch, Notiz: schreib auf, welche Kontakte dir Energie gegeben und welche sie genommen haben.
 ### mittel
 Du kannst Gesellschaft genießen und auch Zeit allein, je nach Tag.
 - **Stärken:** du stellst dich gut auf Menschen und Situationen ein.

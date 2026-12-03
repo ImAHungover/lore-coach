@@ -1,4 +1,5 @@
 // Coach data rights (plan §1 "My data", GDPR Art. 15/17/20): everything Coach holds for one account, and deleting it.
+import { decryptJson, decryptText, DecryptError, type Purpose } from "./crypt";
 
 /** Every table that holds account data, child tables first. accounts is last (its delete cascades to the rest). */
 export const ACCOUNT_TABLES = [
@@ -13,15 +14,28 @@ export const ACCOUNT_TABLES = [
 ] as const;
 
 /**
- * Turns an encrypted column back into text for the export. C5 brings the encryption (plan §2); until then no
- * page writes *_enc columns. Callers must pass a Decrypt on purpose (no default), and the interim one refuses real
- * ciphertext ("v1:…"), so an export can never hand out ciphertext as if it were the user's text.
+ * Turns an encrypted column back into the user's text for the export (src/crypt.ts). Required, so an export can
+ * never hand out ciphertext as if it were the user's text. A single value that does not decrypt (wrong key after a
+ * restore, corruption) becomes { unreadable: true } so the rest of the export still works; a missing key still fails.
  */
-export type Decrypt = (accountId: string, value: string) => Promise<unknown>;
-export const noDecryptionYet: Decrypt = async (_id, value) => {
-  if (value.startsWith("v1:")) throw new Error("encrypted data needs the C5 decryption");
-  return value;
-};
+export type Decrypt = (accountId: string, purpose: Purpose, value: string) => Promise<unknown>;
+
+/** The real one: journal and thought bodies are JSON, the email is text. */
+export function decryptWith(secret: string | undefined): Decrypt {
+  return async (accountId, purpose, value) => {
+    try {
+      return purpose === "email" ? await decryptText(secret, accountId, purpose, value) : await decryptJson(secret, accountId, purpose, value);
+    } catch (e) {
+      if (e instanceof DecryptError || e instanceof SyntaxError) {
+        console.error("decrypt failed", purpose); // fixed text, no ids: many at once mean a wrong COACH_DATA_KEY
+        return UNREADABLE;
+      }
+      throw e;
+    }
+  };
+}
+
+export const UNREADABLE = { unreadable: true } as const;
 
 export type Export = {
   format: "lore-dungeon-coach-export";
@@ -89,7 +103,7 @@ export async function exportData(db: D1Database, accountId: string, decrypt: Dec
       gratitude.map(async (r) => ({
         id: r.id,
         date: r.entry_date,
-        entry: await decrypt(accountId, String(r.body_enc)),
+        entry: await decrypt(accountId, "gratitude", String(r.body_enc)),
         createdAt: iso(r.created_at),
         updatedAt: iso(r.updated_at),
       })),
@@ -97,7 +111,7 @@ export async function exportData(db: D1Database, accountId: string, decrypt: Dec
     thoughtRecords: await Promise.all(
       thoughts.map(async (r) => ({
         id: r.id,
-        record: await decrypt(accountId, String(r.body_enc)),
+        record: await decrypt(accountId, "thought", String(r.body_enc)),
         moodBefore: r.mood_before,
         moodAfter: r.mood_after,
         createdAt: iso(r.created_at),
@@ -115,7 +129,7 @@ export async function exportData(db: D1Database, accountId: string, decrypt: Dec
       : null,
     reminderEmail: e
       ? {
-          email: await decrypt(accountId, String(e.email_enc)),
+          email: await decrypt(accountId, "email", String(e.email_enc)),
           verifiedAt: iso(e.verified_at),
           confirmLinkExpiresAt: iso(e.verify_expires_at),
         }

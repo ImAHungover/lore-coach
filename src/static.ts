@@ -1,7 +1,7 @@
 // The one stylesheet, served by the Worker (no CDN, no inline styles: CSP style-src 'self').
 // Bump the version in the path when the CSS changes, so the year-long cache never serves old CSS.
 
-export const STYLESHEET_PATH = "/static/app.v10.css";
+export const STYLESHEET_PATH = "/static/app.v12.css";
 
 export const STYLESHEET = `
 :root{--bg:#faf8f4;--fg:#1f1d1a;--muted:#5f5a52;--accent:#2f5d50;--accent-fg:#fff;--line:#ddd6ca;--warn-bg:#fff4e0;--warn-line:#e3b866;--focus:#1f1d1a;color-scheme:light dark}
@@ -37,6 +37,16 @@ select{font:inherit;padding:6px 8px;max-width:100%;background:var(--bg);color:va
 .ok{color:var(--accent);font-weight:600}
 @media (prefers-color-scheme:dark){.error{color:#ff8a7a}}
 .stack p{margin:0 0 16px}
+input[type=text],textarea{font:inherit;width:100%;padding:8px 10px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px}
+textarea{resize:vertical}
+.entries{list-style:none;padding:0;margin:0}
+.days{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:0 0 16px}
+.days input[type=date]{font:inherit;padding:4px 6px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px}
+.button.small{padding:4px 10px;font-size:.9rem}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.journal-entry{margin:0 0 12px;padding:8px 12px;border:1px solid var(--line);border-radius:6px}
+.journal-entry ul{margin:4px 0}
+.entries li{padding:6px 0;border-bottom:1px solid var(--line)}
 .button.danger{background:#a3261b;color:#fff}
 .button:hover{filter:brightness(1.1)}
 @media (prefers-color-scheme:dark){.button.danger{background:#ff8a7a;color:#2a0b07}}

@@ -32,12 +32,8 @@ export function devAuthAllowed(c: { env: Pick<Env, "DEV_AUTH">; req: { url: stri
   return u.protocol === "http:" && u.hostname === "localhost";
 }
 
-export class MisconfiguredError extends Error {
-  constructor(msg: string) {
-    super(msg);
-    this.name = "MisconfiguredError";
-  }
-}
+import { MisconfiguredError } from "../errors";
+export { MisconfiguredError };
 
 /** Outgoing fetch; tests replace it to exercise the production path. */
 let httpFetch: typeof fetch = (input, init) => fetch(input, init);

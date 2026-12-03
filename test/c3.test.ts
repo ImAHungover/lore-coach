@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers";
 import { beforeEach, describe, expect, it } from "vitest";
 import { band, ITEMS, ITEM_SET, pageItems, PAGES, PER_PAGE, score, TRAITS } from "../src/big5";
-import { exportData, noDecryptionYet } from "../src/data";
+import { decryptWith, exportData } from "../src/data";
 import { ALICE, BOB, Browser, csrfOf, firstSignIn, loc, signInAt } from "./helpers";
 
 const db = env.DB;
@@ -105,7 +105,7 @@ describe("the test (C3)", () => {
     expect(page).toContain(`value="${s.E}"`);
     expect(page).toContain('class="crisis"');
     expect(page).not.toContain("not scientifically validated");
-    expect((await exportData(db, ALICE.sub, noDecryptionYet)).big5Results).toHaveLength(1);
+    expect((await exportData(db, ALICE.sub, decryptWith(env.COACH_DATA_KEY))).big5Results).toHaveLength(1);
   });
 
   it("each page shows 10 statements with 5 choices and carries the earlier answers", async () => {

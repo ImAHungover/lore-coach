@@ -34,6 +34,9 @@ export async function homePage(c: Context<AppEnv>) {
           <a class="button secondary" href="/results">
             {t("nav.results")}
           </a>
+          <a class="button secondary" href="/journal">
+            {t("nav.journal")}
+          </a>
         </p>
         <p>{t("home.signedin.intro")}</p>
         <p>

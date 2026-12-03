@@ -51,7 +51,8 @@ Rel(worker, mail, "Send reminder", "HTTPS")
   (`default-src 'self'`, no inline script, `frame-ancestors 'none'`), `Referrer-Policy: same-origin` (no referrer to other sites; `no-referrer` makes browsers send `Origin: null` on form posts),
   `Cache-Control: no-store` on every signed-in page.
 - **Logs:** Workers logs keep only method, path and status. No request bodies, no free text, no email addresses
-  in logs; URLs never carry personal data (entries use random IDs).
+  in logs; URLs never carry entry text (results use random IDs; journal pages carry only the date, e.g.
+  `/journal/2026-12-03`, accepted in the C5 review).
 - **Encryption of free text (Q2, decided yes):** journal and thought-record text and the email address stored
   with AES-GCM in the app, key from a Worker secret, one key per account derived with HKDF. D1 is already
   encrypted at rest by Cloudflare; this adds "a database export or console view shows only ciphertext".
@@ -321,3 +322,15 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   indented `#` line) were closed too. Left for the owner: the German label "Probier" (in `src/i18n.ts` and the
   DE Markdown) may read better as "Probier mal" or "Zum Ausprobieren". Not tested: a fresh clone, real phones,
   Safari/Firefox, screen readers.
+- 2026-12-03: **C5 done** (gratitude journal: one entry per day, today or earlier, up to three good things and a note,
+  edit, clear, delete, previous/next day, a date picker, "older entries" paging; crisis box; linked from home and from
+  the results page's gratitude exercise. Coach's own encryption in `src/crypt.ts`: HKDF per account from the secret
+  `COACH_DATA_KEY`, AES-GCM-256, a fresh nonce per value, additional data `purpose|account`, stored `v1:…`; the export
+  and printable page decrypt; 129 tests). Review by `coach-reviewer` (Opus, high effort): fix first, then ready.
+  Fixed: one entry that didn't decrypt broke the journal and the whole export (major; now "can't be opened", deletable,
+  `{unreadable:true}` in the export, a fixed log line `decrypt failed` to spot a wrong key); CRLF made notes at the
+  browser's limit "too long"; past days had no way in; typed text was lost silently on an ended or renewed sign-in;
+  a missing key now fails as a setup error; the printable page shows journal entries as entries; journal URLs carry
+  the date (accepted, §2). Browser: Hungarian journal saved and stored as ciphertext, phone width light, day
+  navigation. Not tested: real phones, Safari/Firefox, screen readers, the production key. The privacy section's ⚠
+  on Coach's own encryption is now built; confirm it at C11 with the production key.

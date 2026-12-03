@@ -1,6 +1,6 @@
 // My data (plan §1, C2): download everything (JSON, printable page) and delete Coach data.
 import { Hono, type Context } from "hono";
-import { deleteCoachData, exportData, noDecryptionYet, type Export } from "./data";
+import { decryptWith, deleteCoachData, exportData, type Export } from "./data";
 import type { AppEnv } from "./http";
 import { translator, type MsgKey } from "./i18n";
 import { Layout } from "./layout";
@@ -65,7 +65,7 @@ myData.get("/", (c) => page(c, false));
 
 myData.get("/export.json", async (c) => {
   const account = c.get("account") as Account;
-  const data = await exportData(c.env.DB, account.account_id, noDecryptionYet);
+  const data = await exportData(c.env.DB, account.account_id, decryptWith(c.env.COACH_DATA_KEY));
   const day = new Date().toISOString().slice(0, 10);
   c.header("Content-Disposition", `attachment; filename="lore-dungeon-coach-${day}.json"`);
   return c.body(JSON.stringify(data, null, 2), 200, { "Content-Type": "application/json; charset=utf-8" });
@@ -88,6 +88,32 @@ function show(v: unknown): string {
   return String(v);
 }
 
+/** A journal entry as the user wrote it: the date, the good things as a list, the note. */
+function GratitudeEntry({ row, t }: { row: Record<string, unknown>; t: (k: MsgKey) => string }) {
+  const entry = row.entry as { items?: unknown; note?: unknown; unreadable?: boolean } | undefined;
+  const items = Array.isArray(entry?.items) ? entry.items.filter((x): x is string => typeof x === "string") : [];
+  const note = typeof entry?.note === "string" ? entry.note : "";
+  return (
+    <div class="journal-entry">
+      <strong>{String(row.date ?? "")}</strong>
+      {entry?.unreadable ? (
+        <p class="note">{t("print.unreadable")}</p>
+      ) : (
+        <>
+          {items.length ? (
+            <ul>
+              {items.map((x) => (
+                <li>{x}</li>
+              ))}
+            </ul>
+          ) : null}
+          {note ? <p>{note}</p> : null}
+        </>
+      )}
+    </div>
+  );
+}
+
 function RecordTable({ row }: { row: Record<string, unknown> }) {
   return (
     <table class="record">
@@ -107,7 +133,7 @@ myData.get("/print", async (c) => {
   const account = c.get("account") as Account;
   const lang = c.get("lang");
   const t = translator(lang);
-  const data = await exportData(c.env.DB, account.account_id, noDecryptionYet);
+  const data = await exportData(c.env.DB, account.account_id, decryptWith(c.env.COACH_DATA_KEY));
   const csrf = await formToken(c, c.get("sessionHash") as string);
   return c.html(
     <Layout lang={lang} t={t} title={t("print.title")} path="/my-data/print" account={account} csrf={csrf}>
@@ -121,7 +147,13 @@ myData.get("/print", async (c) => {
         return (
           <section>
             <h2>{t(label)}</h2>
-            {rows.length === 0 ? <p class="note">{t("print.none")}</p> : rows.map((r) => <RecordTable row={r} />)}
+            {rows.length === 0 ? (
+              <p class="note">{t("print.none")}</p>
+            ) : key === "gratitudeEntries" ? (
+              rows.map((r) => <GratitudeEntry row={r} t={t} />)
+            ) : (
+              rows.map((r) => <RecordTable row={r} />)
+            )}
           </section>
         );
       })}

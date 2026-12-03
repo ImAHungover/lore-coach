@@ -34,8 +34,11 @@ The user sets secrets (`npx wrangler secret put NAME --env production` prompts f
    - `env.production` in `wrangler.jsonc`: the D1 id of the production database (created with
      `--jurisdiction eu`), `DEV_AUTH` empty, `LORE_ONLINE_URL` = `https://online.loredungeon.com`,
      the route `coach.loredungeon.com/*`, the one cron trigger.
-   - Secrets listed (names only): `COACH_COOKIE_KEY`, `LORE_CLIENT_SECRET`, and from C5 on the
-     encryption key. `npx wrangler secret list --env production`.
+   - Secrets listed (names only): `COACH_COOKIE_KEY`, `LORE_CLIENT_SECRET`, `COACH_DATA_KEY`.
+     `npx wrangler secret list --env production`. `COACH_DATA_KEY` is set once and never changed without a planned
+     re-encryption; the user keeps a copy somewhere safe (losing it makes every journal entry unreadable). After a
+     deploy, many `decrypt failed` lines in Workers Logs mean the wrong key: roll back the secret, don't let users
+     delete entries.
    - Workers Logs keep no headers, cookies or query strings (plan §2, C11 note); http goes to https.
    - Lore Online: production client `coach` with `https://coach.loredungeon.com/auth/callback`,
      `/auth/signed-out` and events to `/api/lore-events`; its secret handed to the user.

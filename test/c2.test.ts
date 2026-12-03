@@ -1,7 +1,8 @@
 import { env, exports } from "cloudflare:workers";
 import { beforeEach, describe, expect, it } from "vitest";
 import { runCleanup } from "../src/cron";
-import { ACCOUNT_TABLES, exportData, noDecryptionYet, remainingRows } from "../src/data";
+import { ACCOUNT_TABLES, decryptWith, exportData, remainingRows } from "../src/data";
+import { encryptJson, encryptText } from "../src/crypt";
 import worker from "../src/index";
 import { devSign, devUlid } from "../src/lore/devstub";
 import { ISSUER } from "../src/lore/tokens";
@@ -13,13 +14,17 @@ const db = env.DB;
 async function seed(sub: string) {
   const now = Date.now();
   const tag = sub.slice(-1);
+  const key = env.COACH_DATA_KEY;
+  const gratitude = await encryptJson(key, sub, "gratitude", { items: [`<script>alert(${tag})</script>`], note: "" });
+  const thought = await encryptJson(key, sub, "thought", { situation: "thought" });
+  const mail = await encryptText(key, sub, "email", "mail");
   await db.batch([
     db.prepare("INSERT OR IGNORE INTO accounts (account_id, name, consent_version, consent_at, created_at) VALUES (?, 'Seed', 'coach-consent-1', ?, ?)").bind(sub, now, now),
     db.prepare("INSERT INTO big5_results VALUES (?, ?, ?, 'en', 'ipip-bfm-50@1', '[1,2,3]', 10, 20, 30, 40, 50)").bind(`b${tag}`, sub, now),
-    db.prepare("INSERT INTO gratitude_entries VALUES (?, ?, '2026-11-30', ?, ?, ?)").bind(`g${tag}`, sub, `<script>alert(${tag})</script>`, now, now),
-    db.prepare("INSERT INTO thought_records VALUES (?, ?, 'thought', 60, 30, ?, ?)").bind(`t${tag}`, sub, now, now),
+    db.prepare("INSERT INTO gratitude_entries VALUES (?, ?, '2026-11-30', ?, ?, ?)").bind(`g${tag}`, sub, gratitude, now, now),
+    db.prepare("INSERT INTO thought_records VALUES (?, ?, ?, 60, 30, ?, ?)").bind(`t${tag}`, sub, thought, now, now),
     db.prepare("INSERT INTO programmes (account_id, started_on) VALUES (?, '2026-11-30')").bind(sub),
-    db.prepare("INSERT INTO reminder_email (account_id, email_enc, unsubscribe_hash) VALUES (?, 'mail', ?)").bind(sub, `u${tag}`),
+    db.prepare("INSERT INTO reminder_email (account_id, email_enc, unsubscribe_hash) VALUES (?, ?, ?)").bind(sub, mail, `u${tag}`),
     db.prepare("INSERT INTO reminders (id, account_id, kind, time_local) VALUES (?, ?, 'gratitude', '20:00')").bind(`r${tag}`, sub),
   ]);
 }
@@ -67,7 +72,7 @@ describe("export (plan §1 My data)", () => {
     await seed(ALICE.sub);
     const html = await (await b.fetch("/my-data/print")).text();
     expect(html).toContain("Personality tests");
-    expect(html).toContain("gA");
+    expect(html).toContain("<strong>2026-11-30</strong>");
     expect(html).not.toContain("<script>alert");
     expect(html).toContain("&lt;script&gt;");
   });
@@ -213,10 +218,14 @@ describe("C2 review fixes", () => {
     expect(withAccount.sort()).toEqual([...ACCOUNT_TABLES].sort());
   });
 
-  it("the interim export refuses real ciphertext instead of handing it out", async () => {
+  it("an export marks a value that does not decrypt as unreadable, never hands out ciphertext, and goes on", async () => {
     await seed(ALICE.sub);
     await db.prepare("UPDATE gratitude_entries SET body_enc = 'v1:abc' WHERE account_id = ?").bind(ALICE.sub).run();
-    await expect(exportData(db, ALICE.sub, noDecryptionYet)).rejects.toThrow();
+    const data = await exportData(db, ALICE.sub, decryptWith(env.COACH_DATA_KEY));
+    expect(data.gratitudeEntries).toMatchObject([{ entry: { unreadable: true } }]);
+    expect(JSON.stringify(data)).not.toContain("v1:");
+    expect(data.big5Results).toHaveLength(1);
+    expect(data.reminderEmail).toMatchObject({ email: "mail" });
   });
 
   it("when rows are left after a delete: the web delete and the event answer 500, the eid stays unseen, a retry works", async () => {

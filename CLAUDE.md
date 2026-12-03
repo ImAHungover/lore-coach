@@ -14,7 +14,7 @@ The wiki's own rules come first: its schema and the "Several sessions write here
 @~/Projects/knowledge/wiki/projects/lore-online.md
 
 ## Current step
-**Plan approved 2026-11-29. C0–C10a done** (C10a: home dashboard, calendar, history and entry pages, plan §6.1; not yet committed); **next C11** (go-live on Cloudflare: Workers Paid, D1 in the EU, coach.loredungeon.com, secrets, email sending; checklist in plan §8 C9/C10 lines): `docs/plan.md` (slices C0–C11 and C10a, open
+**Plan approved 2026-11-29. C0–C10a done** (C10a: home dashboard, calendar, history and entry pages, plan §6.1; committed aa734cd); **next C11** (go-live on Cloudflare: Workers Paid, D1 in the EU, coach.loredungeon.com, secrets, email sending; checklist in plan §8 C9/C10 lines): `docs/plan.md` (slices C0–C11 and C10a, open
 choices Q1–Q6, what Coach needs from Lore Online in §5). Content drafts for the owner to check: `content/`
 (Big Five items EN/HU/DE, HU/DE marked not validated; suggestions; crisis pointers). Slices in order; each gets an independent review before it counts as done.
 Start prompt: `~/Projects/knowledge/raw/lore-dungeon/Games/promts/10-coach-session-start.md`.

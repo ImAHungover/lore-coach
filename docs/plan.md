@@ -479,7 +479,7 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   signed-in pages. Design shown as Figma drafts and then as a working trial (throwaway copy, sample data, desktop
   and phone, light and dark); the owner chose to plan it as a slice before C11. Nothing new is stored. C11 now
   waits for C10a.
-- 2026-12-03: **C10a done** (not yet committed): signed-in home is "Today" (today's list with a done count, start
+- 2026-12-03: **C10a done** (committed aa734cd, pushed): signed-in home is "Today" (today's list with a done count, start
   buttons, week strip, recent, coming up, Big Five); `/calendar` (month grid, day panel, planned reminders from today
   on); `/history` (90 days or a month, type and month filters, "show older"); read-only thought-record view at
   `/thoughts/:id` (form moved to `/thoughts/:id/edit`); breadcrumb and Older / Newer on thought records, gratitude days

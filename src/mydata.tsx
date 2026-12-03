@@ -1,6 +1,7 @@
 // My data (plan §1, C2): download everything (JSON, printable page) and delete Coach data.
 import { Hono, type Context } from "hono";
 import { decryptWith, deleteCoachData, exportData, type Export } from "./data";
+import { describeExported } from "./reminders";
 import type { AppEnv } from "./http";
 import { translator, type Lang, type MsgKey } from "./i18n";
 import { Layout } from "./layout";
@@ -202,6 +203,17 @@ myData.get("/print", async (c) => {
               rows.map((r) => <GratitudeEntry row={r} t={t} />)
             ) : key === "thoughtRecords" ? (
               rows.map((r) => <ThoughtEntry row={r} t={t} when={localTime(String(r.createdAt ?? ""), lang, account.time_zone)} />)
+            ) : key === "reminders" ? (
+              rows.map((r) => {
+                const d = describeExported(r, t, lang);
+                return (
+                  <div class="journal-entry">
+                    <strong>{d.name}</strong>
+                    <br />
+                    <span class="note">{d.when}</span>
+                  </div>
+                );
+              })
             ) : (
               rows.map((r) => <RecordTable row={r} />)
             )}

@@ -262,6 +262,8 @@ function Suggestions({ trait, lang, t, b }: { trait: Trait; lang: Lang; t: T; b:
             <a href="/journal">{s.exercise.label}</a>
           ) : s.exercise.kind === "thoughts" ? (
             <a href="/thoughts/new">{s.exercise.label}</a>
+          ) : s.exercise.kind === "reminders" ? (
+            <a href="/reminders/new?kind=custom">{s.exercise.label}</a>
           ) : (
             s.exercise.label
           )}

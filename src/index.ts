@@ -15,6 +15,7 @@ import { journal } from "./journal";
 import { thoughts } from "./thoughts";
 import { programme } from "./programme";
 import { week } from "./week";
+import { reminders } from "./reminders";
 import { loreEvents } from "./lore/events";
 import { runCleanup } from "./cron";
 import { TZ_SCRIPT, TZ_SCRIPT_PATH } from "./timezones";
@@ -42,6 +43,7 @@ app.route("/journal", journal);
 app.route("/thoughts", thoughts);
 app.route("/programme", programme);
 app.route("/week", week);
+app.route("/reminders", reminders);
 app.route("/api/lore-events", loreEvents);
 app.route("/dev", devStub);
 

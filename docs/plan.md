@@ -357,3 +357,20 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   page and a retake reminder that "is set", neither of which exists; C8 may point task 3 at reminders again (owner's
   call). Left: "your week" caps thought records at 100 without a note. Not tested: real phones, Safari/Firefox,
   screen readers, a DST week.
+- 2026-12-03: **C8 done** (Reminders page `/reminders`: daily gratitude, weekly check-in, Big Five again every 3
+  months, own reminders with a label on chosen days; 15-minute times; at most 20 per account; kind fixed once made.
+  Own labels encrypted (purpose `reminder`). Calendar file per reminder and for all (`.ics`, RFC 5545): one repeating
+  event with an alarm each, in the account's zone, with a VTIMEZONE computed from Intl (yearly rules checked against
+  last year and the next six, else the changes listed); the retake starts 3 months after the last test, or today.
+  No `programme` reminders and no email yet: `email` stays 0 and `next_at` empty until C9 computes them. Printable
+  My data shows reminders in words; 193 tests). Review by `coach-reviewer` (Opus, high effort): fix first (all minor),
+  then ready. Fixed: resubmitting a new form dropped later changes; zone rules wrong in some future years for 9 zones
+  (Jerusalem, Santiago, Nuuk, Cairo, Casablanca …; now 0 wrong hours in all 418 zones through 2032); the retake
+  without a test; raw fields on the printable page; the `download` attribute (iPhone "Add to Calendar"); edit of a
+  reminder deleted meanwhile; language switch on the new form. Left: a Back-and-resubmit of the new form can
+  overwrite a later edit of that reminder (narrow, own data; the table has no `updated_at`); five zones with irregular
+  changes (Cairo, Casablanca, El_Aaiun, Gaza, Hebron) are exact only for about six years per download; no SEQUENCE,
+  so re-importing may add a copy (the page says so). C9: show email/enabled/next send on the printable page again;
+  check the first `.ics` request's CPU on the free plan after deploy. Not tested: importing into real Google, Apple
+  and Outlook calendars (Google uses its own default alerts on import), phones, Safari/Firefox, screen readers.
+  Week 4 task 3 of the programme can point at reminders again (owner's call).

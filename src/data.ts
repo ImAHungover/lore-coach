@@ -134,10 +134,11 @@ export async function exportData(db: D1Database, accountId: string, decrypt: Dec
           confirmLinkExpiresAt: iso(e.verify_expires_at),
         }
       : null,
-    reminders: reminders.map((r) => ({
+    reminders: await Promise.all(
+      reminders.map(async (r) => ({
       id: r.id,
       kind: r.kind,
-      label: r.label,
+      label: typeof r.label === "string" ? await decrypt(accountId, "reminder", r.label) : null,
       daysMask: r.days,
       everyMonths: r.every_months,
       time: r.time_local,
@@ -145,7 +146,8 @@ export async function exportData(db: D1Database, accountId: string, decrypt: Dec
       enabled: r.enabled === 1,
       nextAt: iso(r.next_at),
       lastSentAt: iso(r.last_sent_at),
-    })),
+      })),
+    ),
     sessions: sessions.map((s) => ({ createdAt: iso(s.created_at) ?? "", lastSeenAt: iso(s.last_seen_at) ?? "" })),
   };
 }

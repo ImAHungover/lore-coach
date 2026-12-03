@@ -8,7 +8,7 @@ export type Suggestion = {
   summary: string;
   strengths: string;
   try: string;
-  /** A Coach exercise; `kind` becomes a link once that page exists (C5 gratitude, C6 thoughts, C8 reminders). */
+  /** A Coach exercise; `kind` links to that page (C5 gratitude, C6 thoughts, C8 reminders). */
   exercise: { kind: "gratitude" | "thoughts" | "reminders"; label: string; text: string };
   extra: string[];
 };

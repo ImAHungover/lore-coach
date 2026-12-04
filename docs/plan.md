@@ -522,3 +522,12 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   coach.loredungeon.com.
   `wrangler secret put` created an empty Worker `lore-dungeon-coach-production` (no route, no code yet); `wrangler d1
   create` added a `remote` binding to the dev config, removed (it would have pointed local dev at production).
+- 2026-12-04: **C11 pre-deploy review** (coach-reviewer, Opus, high) of everything going live (HEAD 00e5d59, new since
+  af172c5): **ready after fixes**, no blocker or major; code and config needed no change. Fixed (all minor or nit): the
+  privacy text claimed logs keep no page addresses, but Cloudflare may attach the path (without the query) to Coach's
+  log lines (text now says so, ⚠ until a real log line is checked); the runbook said reminders over the 200-a-day email
+  quota wait for the next run (they are skipped until their next time); the privacy text now names the `gone:` hash
+  (up to 2 hours); DPIA retention rows match `src/cron.ts` (`confirm_sends` 1 day, unconfirmed address, `jti:`, `gone:`);
+  the sign-in rate limit has Coach's own `namespace_id` 26121 instead of Cloudflare's example 1001 (Lore Online uses
+  none, checked); `tools/predeploy.mjs` also checks preview URLs, query redaction, traces, the cron and the allowed
+  sender, and stops on an unclosed comment instead of looping. Not checked: real Workers Logs content, Real-time Issues.

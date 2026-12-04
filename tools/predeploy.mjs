@@ -16,7 +16,9 @@ function stripJsonc(text) {
       while (i < text.length && text[i] !== "\n") i++;
       out += "\n";
     } else if (ch === "/" && text[i + 1] === "*") {
-      i = text.indexOf("*/", i + 2) + 1;
+      const end = text.indexOf("*/", i + 2);
+      if (end < 0) throw new Error("wrangler.jsonc: unclosed /* comment");
+      i = end + 1;
     } else out += ch;
   }
   return out.replace(/,(\s*[}\]])/g, "$1");
@@ -36,8 +38,14 @@ else {
   if (!/@loredungeon\.com$/.test(v.MAIL_FROM ?? "")) problems.push("MAIL_FROM must be an address on loredungeon.com");
   if (!prod.ratelimits?.some((r) => r.name === "SIGNIN_LIMIT")) problems.push("SIGNIN_LIMIT rate limit missing");
   if (!prod.send_email?.some((s) => s.name === "EMAIL")) problems.push("EMAIL binding missing");
+  if (!prod.send_email?.some((s) => s.allowed_sender_addresses?.includes(v.MAIL_FROM))) problems.push("MAIL_FROM must be in the EMAIL binding's allowed_sender_addresses");
   if (prod.workers_dev !== false) problems.push("workers_dev must be false");
-  if (prod.observability?.logs?.invocation_logs !== false) problems.push("invocation logs must be off (they keep URLs and headers)");
+  if (prod.preview_urls !== false) problems.push("preview_urls must be false");
+  const obs = prod.observability ?? {};
+  if (obs.logs?.invocation_logs !== false) problems.push("invocation logs must be off (they keep URLs and headers)");
+  if (obs.redact_query_string !== true) problems.push("observability.redact_query_string must be true");
+  if (obs.traces?.enabled !== false) problems.push("traces must be off");
+  if (!prod.triggers?.crons?.includes("*/15 * * * *")) problems.push("the 15-minute cron is missing");
   if (!prod.routes?.some((r) => r.pattern === "coach.loredungeon.com" && r.custom_domain)) problems.push("custom domain coach.loredungeon.com missing");
 }
 

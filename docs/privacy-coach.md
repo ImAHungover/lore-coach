@@ -27,7 +27,9 @@ Only after you agree on Coach's own consent page (see below), and only what you 
 - **Sign-in:** a sign-in record for your browser (a scrambled code, when it started and was last used). It ends after
   one day and is deleted within the next hour.
 - **Technical:** the IDs of messages Lore Online sends Coach (for example "delete this account's Coach data"), without
-  any account data, kept for up to 30 days so a message is never acted on twice.
+  any account data, kept for up to 30 days so a message is never acted on twice. Right after your Coach data is
+  deleted, Coach keeps a scrambled form of your Coach ID for up to 2 hours, so a sign-in page opened before the deletion
+  can't create your account again.
 
 ### Sensitive data and your consent
 Test results, journal entries and thought records can say a lot about your mental well-being. Under the GDPR they can
@@ -43,8 +45,9 @@ by deleting your Coach data (below). Withdrawing does not affect what happened b
   view. Test scores, mood ratings and dates are not encrypted this way.
 - **Only you** can see your Coach data in the app. Nobody reads your entries in normal operation. The operator can reach
   the database only for maintenance or when the law requires it.
-- Coach's server logs keep no page addresses, no entries, no form contents and no email addresses: only short notes
-  that something went wrong and of what kind, for 7 days (Cloudflare Workers Logs).
+- Coach's server logs keep only short notes that something went wrong and of what kind, possibly with the page
+  address it happened on (without the part after "?"): no entries, no form contents, no email addresses, for 7 days
+  (Cloudflare Workers Logs) ⚠ (check a real log line after go-live).
 
 ### Who else processes it
 - **Cloudflare** (hosting, database, logs), as for the rest of Lore Dungeon.

@@ -41,7 +41,7 @@
 	"ratelimits": [
 		{
 			"name": "SIGNIN_LIMIT",
-			"namespace_id": "1001",
+			"namespace_id": "26121",
 			"simple": {
 				"limit": 10,
 				"period": 60
@@ -113,7 +113,7 @@
 			"ratelimits": [
 				{
 					"name": "SIGNIN_LIMIT",
-					"namespace_id": "1001",
+					"namespace_id": "26121",
 					"simple": {
 						"limit": 10,
 						"period": 60

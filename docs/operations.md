@@ -11,10 +11,10 @@ before the first deploy; update it with every change to the setup (`coach-docs`)
 | Address | `coach.loredungeon.com` (Worker custom domain) | no workers.dev or preview URLs; Lore Online accepts only this address |
 | Database `coach` | Cloudflare D1, created with `--jurisdiction eu` | binding `DB`; migrations in `migrations/`; Time Travel keeps 30 days |
 | Cron | `*/15 * * * *` | clean-up on the hour (`src/cron.ts`), reminder emails every run (`src/mail-cron.ts`, at most 100 a run) |
-| Email | Cloudflare Email Sending, binding `EMAIL` | sender `coach@loredungeon.com` only; loredungeon.com onboarded 2026-12-04 (records on `cf-bounce.loredungeon.com`, the existing DMARC `p=reject` kept). New accounts start at **200 emails a day**, raised by Cloudflare over time; past it, reminders wait for the next run |
+| Email | Cloudflare Email Sending, binding `EMAIL` | sender `coach@loredungeon.com` only; loredungeon.com onboarded 2026-12-04 (records on `cf-bounce.loredungeon.com`, the existing DMARC `p=reject` kept). New accounts start at **200 emails a day**, raised by Cloudflare over time; past it, the send fails and that reminder is skipped until its next time (`next_at` moves on before sending) |
 | Sign-in | Lore Online (`https://online.loredungeon.com`), client `coach` | contract: Lore Online `docs/protocol.md` §13 |
-| Sign-in limit | rate limit binding `SIGNIN_LIMIT` (namespace 1001) | 10 code exchanges a minute per visitor |
-| Logs | Workers Logs, 7 days | invocation logs **off**, query strings redacted, traces off: only Coach's own `console` lines |
+| Sign-in limit | rate limit binding `SIGNIN_LIMIT` (namespace 26121, Coach's own; Lore Online uses none) | 10 code exchanges a minute per visitor |
+| Logs | Workers Logs, 7 days | invocation logs **off**, query strings redacted, traces off: only Coach's own `console` lines (Cloudflare may attach the request path, without the query, to each line; check after go-live) |
 
 ### Secrets (names only; values never in git, chat or a logged command line)
 

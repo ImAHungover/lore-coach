@@ -33,9 +33,11 @@ processors or purposes.
 | Thought records (text encrypted; mood before/after as numbers) | `thought_records` | Coach's encryption for text | until deleted |
 | Programme ticks | `programmes` | at rest | until deleted |
 | Reminders (times, labels) | `reminders` | labels encrypted | until deleted |
-| Reminder email address, confirmation state | `reminder_email`, `confirm_sends` | address encrypted; tokens stored as hashes | until deleted or removed by the person |
+| Reminder email address, confirmation state | `reminder_email` | address encrypted; tokens stored as hashes | until removed by the person or Coach data deleted; never confirmed: a day after the link expires |
+| Confirmation emails sent (count for the sending limit) | `confirm_sends` | no address | 1 day |
 | Event ids from Lore Online | `lore_events` (`eid:`) | no account data | 30 days |
-| "Just deleted" marker | `lore_events` (`gone:` + SHA-256 of the account id) | hash only | 1 hour |
+| Token ids seen (replay guard) | `lore_events` (`jti:`) | no account data | 15 minutes, removed within the next hour |
+| "Just deleted" marker | `lore_events` (`gone:` + SHA-256 of the account id) | hash only | 1 hour, removed within the next hour |
 
 Coach never receives the person's email address from Lore Online, Google or Discord. Reminder emails contain no
 entries.
@@ -59,7 +61,7 @@ entries.
 |---|---|---|---|
 | Someone else reads a person's entries (stolen session, shared computer) | medium / high | 1-day sessions in `__Host-` cookies (Secure, HttpOnly, SameSite Lax); sign-out also signs out of Lore Online; "sign out everywhere" event ends sessions; CSRF: Origin check and form tokens; strict CSP, no third-party code | low |
 | Database leak or operator access | low / high | EU database; Cloudflare at-rest encryption; Coach's own encryption of all free text and email with a key kept as a Worker secret; no admin page | low (scores, dates and mood numbers are not encrypted) |
-| Data leaks into logs | medium / high | no invocation logs, query strings redacted, Coach logs only fixed texts and error names (C11 config, checked by `tools/predeploy.mjs`) | low |
+| Data leaks into logs | medium / high | no invocation logs, query strings redacted, Coach logs only fixed texts and error names (C11 config, checked by `tools/predeploy.mjs`); paths may be attached by Cloudflare but carry no tokens (tokens are in query strings) | low |
 | Data used for something else (tracking, ads, AI, games) | low / high | none of these exist; no third-party requests (CSP `default-src 'none'`); Coach-only id | low |
 | Wrong conclusions about mental health (person relies on Coach in a crisis, reads Big Five as a diagnosis) | medium / high | "not therapy" wording; crisis pointers in EN/HU/DE; results as positions on a scale; HU/DE items marked not validated | medium: accepted, Coach is a self-help tool |
 | Data lost (key lost, bad migration) | low / medium | key copy in the owner's password manager; D1 Time Travel 30 days; migrations reviewed and append-only | low |
@@ -75,7 +77,7 @@ crisis pointers and wording.
 
 To confirm at go-live ⚠:
 - the database was created with `--jurisdiction eu` (`npx wrangler d1 info coach --env production`);
-- Workers Logs show no URLs or headers after the first requests;
+- Workers Logs show no query strings, headers or cookies after the first requests (paths may appear);
 - Coach's privacy section is live in the Lore Dungeon policy;
 - crisis numbers checked against the official sites.
 

@@ -531,3 +531,17 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   the sign-in rate limit has Coach's own `namespace_id` 26121 instead of Cloudflare's example 1001 (Lore Online uses
   none, checked); `tools/predeploy.mjs` also checks preview URLs, query redaction, traces, the cron and the allowed
   sender, and stops on an unclosed comment instead of looping. Not checked: real Workers Logs content, Real-time Issues.
+- 2026-12-04: **C11 deployed** (owner's word "Deploy now"; commit 43a2fb2; Worker `lore-dungeon-coach-production`
+  version 97cfa63c). Migrations 0001–0003 applied to the EU database. Verified live: https `/` 200 with CSP, HSTS,
+  `no-store`, `X-Frame-Options: DENY`; http → 301 https (query kept); `/health` `{"ok":true}`; `/dev/oauth/authorize`
+  and `/dev/jwks.json` 404; `/api/lore-events` reaches Coach (bad token → 401 `invalid_token`, no challenge); sign-in
+  → 302 to Lore Online's authorize with `client_id=coach`, the production callback and PKCE, `__Host-` cookie Secure
+  HttpOnly; stylesheet 200; the workers.dev address 404. Lore Online session told. **Not yet verified:** what Workers
+  Logs store (dashboard), a real sign-in with Google and Discord, consent, an entry, My data download, sign-out,
+  delete, a Lore Online event for a real account, a real reminder email (Gmail, Outlook). The owner chose to go live
+  before the `content/` check, the DPIA sign-off and the OK on the privacy text; those are still open.
+- 2026-12-04: **Fix after go-live** (owner, on the live site): after switching the calendar to Week or List there was
+  no way back (the switcher was only on /calendar). Month · Week · List is now a shared `ViewSwitch` on /calendar,
+  /week and /history, the current view marked `aria-current="true"` (a view, not always this exact page); stylesheet
+  v22. Review (coach-reviewer, Opus, high): ready; its one minor (`aria-current="page"` on links that go elsewhere when
+  the URL has a query) applied. Checked locally at desktop and phone width; 262 tests.

@@ -115,3 +115,21 @@ export function PrevNext({ t, older, newer, position }: { t: T; older: Neighbour
     </nav>
   );
 }
+
+/** Month · Week · List: the same switcher on the calendar, the week look-back and history, so each can go back. */
+export function ViewSwitch({ t, current }: { t: T; current: "month" | "week" | "list" }) {
+  const views: ["month" | "week" | "list", string, "cal.month" | "cal.week" | "cal.list"][] = [
+    ["month", "/calendar", "cal.month"],
+    ["week", "/week", "cal.week"],
+    ["list", "/history", "cal.list"],
+  ];
+  return (
+    <nav class="switch" aria-label={t("cal.view")}>
+      {views.map(([key, href, label]) => (
+        <a href={href} aria-current={key === current ? "true" : undefined}>
+          {t(label)}
+        </a>
+      ))}
+    </nav>
+  );
+}

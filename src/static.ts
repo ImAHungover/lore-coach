@@ -1,7 +1,7 @@
 // The one stylesheet, served by the Worker (no CDN, no inline styles: CSP style-src 'self').
 // Bump the version in the path when the CSS changes, so the year-long cache never serves old CSS.
 
-export const STYLESHEET_PATH = "/static/app.v21.css";
+export const STYLESHEET_PATH = "/static/app.v22.css";
 
 /** Closes an open menu (Tools, New, account) on a click outside it or Esc. The menus work without it. */
 export const MENU_SCRIPT_PATH = "/static/menu.v1.js";
@@ -208,6 +208,7 @@ a.row-title:hover{text-decoration:underline}
 .month-nav{display:flex;align-items:center;gap:10px}
 .month-nav h1{margin:0 8px 0 0}
 .icon-btn{width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--surface);text-decoration:none;color:var(--fg);font-size:1.3rem}
+.head-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .switch{display:flex;gap:2px;padding:3px;background:var(--line);border-radius:10px}
 .switch a{padding:5px 14px;border-radius:8px;color:var(--muted);text-decoration:none;font-weight:500;font-size:.9rem}
 .switch [aria-current]{background:var(--surface);color:var(--fg);font-weight:600}

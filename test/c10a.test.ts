@@ -102,8 +102,21 @@ describe("navigation and the new pages", () => {
       expect(html, p).not.toMatch(/\sstyle=/);
     }
     expect(STYLESHEET).toContain(".w85{width:85%}");
-    expect(STYLESHEET_PATH).toBe("/static/app.v21.css");
+    expect(STYLESHEET_PATH).toBe("/static/app.v22.css");
     expect(STYLESHEET).toContain(".top .menu{display:grid;grid-template-rows:auto 0;margin:0}");
+  });
+
+  it("Month · Week · List is on all three views, with the current one marked, so each can switch back", async () => {
+    const b = await signedIn();
+    for (const [p, current] of [["/calendar", "/calendar"], ["/week", "/week"], ["/history", "/history"]] as const) {
+      const html = await page(b, p);
+      const nav = html.match(/<nav class="switch"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? "";
+      expect(nav, p).toContain('href="/calendar"');
+      expect(nav, p).toContain('href="/week"');
+      expect(nav, p).toContain('href="/history"');
+      expect(nav.match(/aria-current="true"/g)?.length, p).toBe(1);
+      expect(nav, p).toContain(`<a href="${current}" aria-current="true">`);
+    }
   });
 
   it("works in Hungarian and German", async () => {

@@ -25,7 +25,7 @@ import { fill, translator } from "./i18n";
 import { shiftDay, todayIn } from "./journal";
 import { AccountList, LangLinks, Layout, NewList, ToolList } from "./layout";
 import { formToken, requireAccount, type Account } from "./session";
-import { dayWords, Dots, Legend, Rows } from "./ui";
+import { dayWords, Dots, Legend, Rows, ViewSwitch } from "./ui";
 
 export const views = new Hono<AppEnv>();
 for (const p of ["/calendar", "/history", "/new", "/more"]) views.use(p, requireAccount);
@@ -85,13 +85,7 @@ views.get("/calendar", async (c) => {
           ) : null}
           {month !== today.slice(0, 7) ? <a href="/calendar">{t("nav.today")}</a> : null}
         </div>
-        <nav class="switch" aria-label={t("cal.view")}>
-          <a href="/calendar" aria-current="page">
-            {t("cal.month")}
-          </a>
-          <a href="/week">{t("cal.week")}</a>
-          <a href="/history">{t("cal.list")}</a>
-        </nav>
+        <ViewSwitch t={t} current="month" />
       </div>
       <Legend t={t} />
       <div class="cal-layout">
@@ -252,9 +246,12 @@ views.get("/history", async (c) => {
           <h1>{t("nav.history")}</h1>
           <p class="note">{t("hist.intro")}</p>
         </div>
-        <a class="button secondary" href="/my-data">
-          {t("hist.download")}
-        </a>
+        <div class="head-actions">
+          <ViewSwitch t={t} current="list" />
+          <a class="button secondary" href="/my-data">
+            {t("hist.download")}
+          </a>
+        </div>
       </div>
       <div class="hist-layout">
         <nav class="filters" aria-label={t("hist.filter")}>

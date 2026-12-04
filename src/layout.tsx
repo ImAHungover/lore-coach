@@ -187,10 +187,14 @@ export function LangLinks({ lang, next }: { lang: Lang; next: string }) {
  * `id` keeps the headings' ids apart when the menu is on a page twice (top bar and More).
  */
 export function ToolList({ t, results = false, id = "tools" }: { t: T; results?: boolean; id?: string }) {
-  const groups: [MsgKey, [string, MsgKey][]][] = [
-    ["tools.write", [["/journal", "nav.journal"], ["/thoughts", "nav.thoughts"]]],
-    ["tools.grow", [["/programme", "nav.programme"], ["/week", "nav.week"]]],
-    ["tools.know", [["/test", "nav.test"], ...(results ? [["/results", "nav.results"] as [string, MsgKey]] : [])]],
+  // Each tool: address, name, and a short hint saying what it is for (owner, 2026-12-04).
+  const groups: [MsgKey, [string, MsgKey, MsgKey][]][] = [
+    ["tools.write", [["/journal", "nav.journal", "hint.journal"], ["/thoughts", "nav.thoughts", "hint.thoughts"]]],
+    ["tools.grow", [["/programme", "nav.programme", "hint.programme"], ["/week", "nav.week", "hint.week"]]],
+    [
+      "tools.know",
+      [["/test", "nav.test", "hint.test"], ...(results ? [["/results", "nav.results", "hint.results"] as [string, MsgKey, MsgKey]] : [])],
+    ],
   ];
   return (
     <ul class="menu-list grouped">
@@ -200,16 +204,26 @@ export function ToolList({ t, results = false, id = "tools" }: { t: T; results?:
             {t(head)}
           </span>
           <ul aria-labelledby={`${id}-g${i + 1}`}>
-            {links.map(([href, label]) => (
+            {links.map(([href, label, hint]) => (
               <li>
-                <a href={href}>{t(label)}</a>
+                <a href={href}>
+                  <span class="tool">
+                    <span>{t(label)}</span>{" "}
+                    <span class="hint">{t(hint)}</span>
+                  </span>
+                </a>
               </li>
             ))}
           </ul>
         </li>
       ))}
       <li>
-        <a href="/reminders">{t("nav.reminders")}</a>
+        <a href="/reminders">
+          <span class="tool">
+            <span>{t("nav.reminders")}</span>{" "}
+            <span class="hint">{t("hint.reminders")}</span>
+          </span>
+        </a>
       </li>
     </ul>
   );

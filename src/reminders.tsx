@@ -12,6 +12,7 @@ import { calendar, type CalendarEvent } from "./ics";
 import { fill, translator, type Lang, type T } from "./i18n";
 import { todayIn } from "./journal";
 import { Layout } from "./layout";
+import { Purpose } from "./ui";
 import { dayOf } from "./programme";
 import { DAYS, PROGRAMME_ID } from "./programme-data";
 import { emailState, MAX_EMAIL, type EmailState } from "./reminder-email";
@@ -119,6 +120,7 @@ reminders.get("/", async (c) => {
   return c.html(
     <Layout lang={lang} t={t} title={t("nav.reminders")} path="/reminders" account={account} csrf={csrf}>
       <h1>{t("nav.reminders")}</h1>
+      <Purpose t={t} hint="reminders" />
       <p class="lead">{t("reminders.intro")}</p>
       {n ? (
         <p class={n.cls} role={n.cls === "ok" ? "status" : "alert"}>

@@ -1,7 +1,7 @@
 // The one stylesheet, served by the Worker (no CDN, no inline styles: CSP style-src 'self').
 // Bump the version in the path when the CSS changes, so the year-long cache never serves old CSS.
 
-export const STYLESHEET_PATH = "/static/app.v22.css";
+export const STYLESHEET_PATH = "/static/app.v23.css";
 
 /** Closes an open menu (Tools, New, account) on a click outside it or Esc. The menus work without it. */
 export const MENU_SCRIPT_PATH = "/static/menu.v1.js";
@@ -144,6 +144,10 @@ meter{width:100%;height:20px}
 .menu-list{list-style:none;padding:0;margin:0}
 .menu-list a,.menu-list .link{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:8px;color:var(--fg);text-decoration:none;min-height:44px;width:100%;text-align:left}
 .menu-list a:hover,.menu-list .link:hover{background:var(--accent-soft)}
+.menu-list .tool{display:flex;flex-direction:column;gap:1px}
+.menu-list .hint{font-size:.8rem;color:var(--muted);font-weight:400;line-height:1.3}
+.menu>.menu-list.grouped{min-width:290px}
+.purpose{display:inline-block;margin:0 0 8px;padding:4px 12px;border-radius:999px;background:var(--accent-soft);color:var(--fg);font-size:.9rem}
 .menu-list .note{margin:0;padding:6px 12px}
 .menu-list ul{list-style:none;padding:0;margin:0}
 .menu-list .group-h{display:block;font-size:.75rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:10px 12px 2px}

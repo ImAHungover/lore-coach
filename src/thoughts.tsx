@@ -9,6 +9,7 @@ import { field, openBody, requireAccountForWriting } from "./forms";
 import type { AppEnv } from "./http";
 import { fill, translator, type Lang, type MsgKey, type T } from "./i18n";
 import { Layout } from "./layout";
+import { Purpose } from "./ui";
 import { thoughtView } from "./thought-view";
 import { checkFormToken, cookieKey, formToken, sameOrigin, type Account } from "./session";
 
@@ -278,6 +279,7 @@ thoughts.get("/", async (c) => {
   return c.html(
     <Layout lang={lang} t={t} title={t("thoughts.title")} path="/thoughts" account={account} csrf={csrf} crisis>
       <h1>{t("thoughts.title")}</h1>
+      <Purpose t={t} hint="thoughts" />
       <p class="lead">{t("thoughts.intro")}</p>
       {notice ? (
         <p class="ok" role="status">

@@ -544,4 +544,14 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   no way back (the switcher was only on /calendar). Month · Week · List is now a shared `ViewSwitch` on /calendar,
   /week and /history, the current view marked `aria-current="true"` (a view, not always this exact page); stylesheet
   v22. Review (coach-reviewer, Opus, high): ready; its one minor (`aria-current="page"` on links that go elsewhere when
-  the URL has a query) applied. Checked locally at desktop and phone width; 262 tests.
+  the URL has a query) applied. Checked locally at desktop and phone width; 262 tests. Deployed (bcc3175, version
+  d01800ae).
+- 2026-12-04: **Tool hints** (owner, relayed by the Lore Online session, placement chosen "A and B" after a trial
+  with pictures): each tool says what it's for in one informal line, under its name in the Tools menu and on the
+  phone's More page (A), and as a small label under the heading of its start page (B: /journal, /thoughts,
+  /programme, /week, /test start only, /results, /reminders). Keys `hint.*` in EN/HU/DE (HU/DE wait for the owner);
+  stylesheet v23. Review (coach-reviewer, Opus, high): ready; fixed: the results hint no longer suggests scores will
+  change ("side by side over time"), HU thought-record hint "kiegyensúlyozottabban" (not "more realistically"), HU/DE
+  polish (test, reminders, journal), a space between name and hint for readers without CSS, a test that the question
+  pages have no label. Left to the owner: the label is a filled pill like the current-menu highlight; a plain line is
+  possible if it looks tappable. 263 tests. Committed and pushed; not deployed yet (owner: "Commit and push no deploy").

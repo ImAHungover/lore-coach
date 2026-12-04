@@ -80,7 +80,8 @@ describe("navigation and the new pages", () => {
     expect(more).toContain('href="/results"');
     // Tools is grouped: Write, Grow, Know yourself (each a list named by its heading), then Reminders.
     expect(html).toContain('<span class="group-h" id="tools-g1">Write</span><ul aria-labelledby="tools-g1">');
-    expect(html).toContain('aria-labelledby="tools-g3"><li><a href="/test">Personality test</a></li></ul>');
+    expect(html).toContain('aria-labelledby="tools-g3"><li><a href="/test"><span class="tool"><span>Personality test</span>');
+    expect(html).not.toMatch(/aria-labelledby="tools-g3">[\s\S]*?href="\/results"[\s\S]*?<\/ul>/); // results only on More
     expect(more).toContain('<span class="group-h" id="more-tools-g3">Know yourself</span>');
     expect(more.match(/id="tools-g1"/g)).toHaveLength(1);
     const rid1 = await big5(ALICE.sub, Date.now() - 60_000);
@@ -102,7 +103,7 @@ describe("navigation and the new pages", () => {
       expect(html, p).not.toMatch(/\sstyle=/);
     }
     expect(STYLESHEET).toContain(".w85{width:85%}");
-    expect(STYLESHEET_PATH).toBe("/static/app.v22.css");
+    expect(STYLESHEET_PATH).toBe("/static/app.v23.css");
     expect(STYLESHEET).toContain(".top .menu{display:grid;grid-template-rows:auto 0;margin:0}");
   });
 
@@ -117,6 +118,34 @@ describe("navigation and the new pages", () => {
       expect(nav.match(/aria-current="true"/g)?.length, p).toBe(1);
       expect(nav, p).toContain(`<a href="${current}" aria-current="true">`);
     }
+  });
+
+  it("each tool says what it is for: in the Tools menu, on the phone's More page and under its page heading", async () => {
+    const b = await signedIn();
+    const home = await page(b, "/");
+    for (const hint of ["Notice the good bits of your day.", "A nudge at the times you pick.", "See where you sit on five big personality traits."]) {
+      expect(home).toContain(`<span class="hint">${hint}</span>`);
+    }
+    expect(await page(b, "/more")).toContain('<span class="hint">Your test results, side by side over time.</span>');
+    const pages: [string, string][] = [
+      ["/journal", "Notice the good bits of your day."],
+      ["/thoughts", "Untangle a tough moment and see it more fairly."],
+      ["/programme", "Four weeks, one small step a day."],
+      ["/week", "Your week in one place, to look back on."],
+      ["/test", "See where you sit on five big personality traits."],
+      ["/results", "Your test results, side by side over time."],
+      ["/reminders", "A nudge at the times you pick."],
+    ];
+    for (const [p, hint] of pages) expect(await page(b, p), p).toContain(`<p class="purpose">${hint}</p>`);
+    // Only the start pages: the test's question pages don't repeat it.
+    const html = await (await b.fetch("/test")).text();
+    const start: Record<string, string> = {};
+    for (const m of html.matchAll(/<input type="hidden" name="([^"]+)" value="([^"]*)"/g)) start[m[1]!] = m[2]!;
+    const q = await b.post("/test", start);
+    expect(q.status).toBe(200);
+    const qHtml = await q.text();
+    expect(qHtml).toContain('name="a1"');
+    expect(qHtml).not.toContain('class="purpose"');
   });
 
   it("works in Hungarian and German", async () => {

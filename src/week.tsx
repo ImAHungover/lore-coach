@@ -7,7 +7,7 @@ import type { AppEnv } from "./http";
 import { fill, translator } from "./i18n";
 import { dateLabel, shiftDay, todayIn, validDate, type GratitudeBody } from "./journal";
 import { Layout } from "./layout";
-import { ViewSwitch } from "./ui";
+import { Purpose, ViewSwitch } from "./ui";
 import { daysBetween } from "./programme";
 import { DAYS, PROGRAMME_ID } from "./programme-data";
 import { formToken, requireAccount, type Account } from "./session";
@@ -90,6 +90,7 @@ week.get("/", async (c) => {
         <h1>{t("nav.week")}</h1>
         <ViewSwitch t={t} current="week" />
       </div>
+      <Purpose t={t} hint="week" />
       <p class="lead">{fill(t("week.range"), { from: dateLabel(start, lang), to: dateLabel(end, lang) })}</p>
       <nav class="days" aria-label={t("week.nav")}>
         {start > "2000-01-03" ? <a href={`/week?start=${shiftDay(start, -7)}`}>← {t("week.prev")}</a> : null}

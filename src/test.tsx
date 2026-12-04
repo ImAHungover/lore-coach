@@ -27,7 +27,7 @@ import { fill, isLang, LANGS, messages, translator, type Lang, type MsgKey, type
 import { Layout } from "./layout";
 import { dayShort } from "./activity";
 import { todayIn } from "./journal";
-import { Crumbs, PrevNext } from "./ui";
+import { Crumbs, PrevNext, Purpose } from "./ui";
 import { checkFormToken, cookieKey, formToken, requireAccount, sameOrigin, type Account } from "./session";
 
 export const test = new Hono<AppEnv>();
@@ -64,6 +64,7 @@ async function intro(c: Context<AppEnv>, restarted: boolean) {
   return c.html(
     <Layout lang={lang} t={t} title={t("test.title")} path="/test" account={account} csrf={csrf} crisis>
       <h1>{t("test.title")}</h1>
+      <Purpose t={t} hint="test" />
       {restarted ? (
         <p class="error" role="alert">
           {t("test.restart")}
@@ -297,6 +298,7 @@ results.get("/", async (c) => {
   return c.html(
     <Layout lang={lang} t={t} title={t("results.history")} path="/results" account={account} csrf={csrf} crisis>
       <h1>{t("results.history")}</h1>
+      <Purpose t={t} hint="results" />
       {rows.length === 0 ? (
         <p>{t("results.none")}</p>
       ) : (

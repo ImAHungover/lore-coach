@@ -6,6 +6,7 @@ import type { AppEnv } from "./http";
 import { fill, translator, type MsgKey } from "./i18n";
 import { todayIn } from "./journal";
 import { Layout } from "./layout";
+import { Purpose } from "./ui";
 import { DAYS, DAYS_PER_WEEK, PROGRAMME_ID, programmeText, WEEKS } from "./programme-data";
 import { checkFormToken, formToken, requireAccount, sameOrigin, type Account } from "./session";
 
@@ -174,6 +175,7 @@ programme.get("/", async (c) => {
   return c.html(
     <Layout lang={lang} t={t} title={t("programme.title")} path="/programme" account={account} csrf={csrf} crisis>
       <h1>{t("programme.title")}</h1>
+      <Purpose t={t} hint="programme" />
       {notice ? (
         <p class="ok" role="status">
           {notice}

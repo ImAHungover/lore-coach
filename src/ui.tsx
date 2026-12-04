@@ -133,3 +133,8 @@ export function ViewSwitch({ t, current }: { t: T; current: "month" | "week" | "
     </nav>
   );
 }
+
+/** A tool's one-line "what it's for", under its page heading (the same text as its hint in the Tools menu). */
+export function Purpose({ t, hint }: { t: T; hint: "journal" | "thoughts" | "programme" | "week" | "test" | "results" | "reminders" }) {
+  return <p class="purpose">{t(`hint.${hint}`)}</p>;
+}

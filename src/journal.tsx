@@ -10,7 +10,7 @@ import type { AppEnv } from "./http";
 import { fill, translator, type Lang } from "./i18n";
 import { Layout } from "./layout";
 import { dayShort } from "./activity";
-import { Crumbs, PrevNext } from "./ui";
+import { Crumbs, PrevNext, Purpose } from "./ui";
 import { checkFormToken, formToken, sameOrigin, type Account } from "./session";
 
 export const journal = new Hono<AppEnv>();
@@ -128,6 +128,7 @@ async function page(c: Context<AppEnv>, date: string, form: GratitudeBody | null
         <PrevNext t={t} older={entryRef(olderEntry)} newer={entryRef(newerEntry)} />
       </div>
       <h1>{t("journal.title")}</h1>
+      <Purpose t={t} hint="journal" />
       <p class="lead">{t("journal.intro")}</p>
       {n ? (
         <p class={n.cls} role={n.cls === "ok" ? "status" : "alert"}>

@@ -13,7 +13,7 @@ export type AuthorizeParams = {
   silent: boolean;
 };
 
-export type TokenAnswer = { ok: true; idToken: string } | { ok: false; error: string };
+export type TokenAnswer = { ok: true; idToken: string } | { ok: false; error: string; status?: number };
 
 export interface LoreOnline {
   /** The `iss` Coach expects in the redirect and in tokens: Lore Online's base address. */
@@ -114,11 +114,11 @@ async function readTokenAnswer(res: Response): Promise<TokenAnswer> {
   try {
     body = await res.json();
   } catch {
-    return { ok: false, error: `http_${res.status}` };
+    return { ok: false, error: `http_${res.status}`, status: res.status };
   }
   const b = body as { id_token?: unknown; token_type?: unknown; error?: unknown };
   if (res.status === 200 && typeof b.id_token === "string" && b.token_type === "Bearer") {
     return { ok: true, idToken: b.id_token };
   }
-  return { ok: false, error: typeof b.error === "string" ? b.error.slice(0, 40) : `http_${res.status}` };
+  return { ok: false, error: typeof b.error === "string" ? b.error.slice(0, 40) : `http_${res.status}`, status: res.status };
 }

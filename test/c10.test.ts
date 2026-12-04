@@ -16,6 +16,7 @@ const SUB = "u_01JQ7ZKX3M5N8P9R2S4T6V8W0Y";
 const penv = { ...env, DEV_AUTH: "", LORE_ONLINE_URL: LO } as unknown as Env;
 const ctx = { waitUntil() {}, passThroughOnException() {}, props: {} } as unknown as ExecutionContext;
 const db = env.DB;
+const CODE43 = "a".repeat(43);
 
 let kp: CryptoKeyPair;
 let sva = 0;
@@ -79,12 +80,12 @@ class Https {
     });
   }
   /** Sign-in up to Lore Online's answer; returns the callback's response. */
-  async callback(headers: Record<string, string> = {}) {
+  async callback(headers: Record<string, string> = {}, extra = `code=${CODE43}`) {
     const start = await this.go("/auth/sign-in?next=/settings");
     expect(start.status).toBe(302);
     const to = new URL(start.headers.get("location")!);
     expect(to.origin + to.pathname).toBe(`${LO}/v1/oauth/authorize`);
-    return this.go(`/auth/callback?code=abc&state=${to.searchParams.get("state")}&iss=${encodeURIComponent(LO)}`, { headers });
+    return this.go(`/auth/callback?${extra}&state=${to.searchParams.get("state")}&iss=${encodeURIComponent(LO)}`, { headers });
   }
   async consent() {
     const csrf = /name="_csrf" value="([^"]+)"/.exec(await (await this.go("/consent")).text())?.[1] ?? "";
@@ -132,6 +133,27 @@ describe("the production path (https, DEV_AUTH off)", () => {
 
   it("a 429 from Lore Online's /token fails cleanly", async () => {
     tokenAnswer = async () => new Response(JSON.stringify({ error: { code: "rate_limited", message: "slow down", retryAfterSec: 5 } }), { status: 429 });
+    const r = await new Https().callback();
+    expect(r.status).toBe(429);
+    expect(await r.text()).toContain("try again in a minute");
+  });
+
+  it("contract v1.6: Lore Online's code limit, a malformed code, a wrong client secret", async () => {
+    let calls = 0;
+    const real = tokenAnswer;
+    tokenAnswer = async () => (calls++, real());
+    // Over the per-account code limit Lore Online sends the browser back with temporarily_unavailable.
+    const busy = await new Https().callback({}, "error=temporarily_unavailable");
+    expect(busy.status).toBe(429);
+    expect(busy.headers.get("retry-after")).toBe("60");
+    expect(await busy.text()).toContain("try again in a minute");
+    // A code that isn't 43 base64url characters never reaches /token.
+    for (const bad of ["code=x", `code=${"a".repeat(44)}`, `code=${"a".repeat(42)}%2B`]) {
+      expect((await new Https().callback({}, bad)).status, bad).toBe(400);
+    }
+    expect(calls).toBe(0);
+    // A wrong secret is 401 invalid_client now: sign-in fails cleanly.
+    tokenAnswer = async () => new Response(JSON.stringify({ error: "invalid_client" }), { status: 401 });
     expect((await new Https().callback()).status).toBe(502);
   });
 

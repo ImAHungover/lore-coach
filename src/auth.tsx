@@ -32,15 +32,17 @@ type Pending = { sub: string; name: string; lang: Lang; sva: number; next: strin
 
 export const auth = new Hono<AppEnv>();
 
+const CODE = /^[A-Za-z0-9_-]{43}$/;
 const callbackUrl = (c: Context<AppEnv>) => `${new URL(c.req.url).origin}/auth/callback`;
 
-function failPage(c: Context<AppEnv>, status: 400 | 429 | 502 = 400) {
+/** Sign-in didn't work. `busy`: too many sign-in tries just now (this visitor, this account or Coach as a whole), so "try again in a minute". */
+function failPage(c: Context<AppEnv>, status: 400 | 429 | 502 = 400, busy = false) {
   const lang = c.get("lang");
   const t = translator(lang);
   return c.html(
     <Layout lang={lang} t={t} title={t("auth.failed.title")} path="/">
       <h1>{t("auth.failed.title")}</h1>
-      <p>{t("auth.failed.body")}</p>
+      <p>{t(busy ? "auth.busy.body" : "auth.failed.body")}</p>
       <p>
         <a class="button" href="/auth/sign-in">
           {t("auth.retry")}
@@ -48,6 +50,7 @@ function failPage(c: Context<AppEnv>, status: 400 | 429 | 502 = 400) {
       </p>
     </Layout>,
     status,
+    busy ? { "Retry-After": "60" } : undefined,
   );
 }
 
@@ -117,15 +120,18 @@ auth.get("/callback", async (c) => {
     if (attempt.silent && (error === "login_required" || error === "consent_required")) {
       return c.redirect("/?notice=silent", 303);
     }
+    // Lore Online gives an account at most 10 codes a minute (contract v1.6, §13.2).
+    if (error === "temporarily_unavailable") return failPage(c, 429, true);
     return failPage(c);
   }
+  // Lore Online's codes are 43 base64url characters: anything else is refused here, without a call to /token.
   const code = c.req.query("code");
-  if (!code || code.length > 512) return failPage(c);
+  if (!code || !CODE.test(code)) return failPage(c);
 
   if (!c.env.LORE_CLIENT_SECRET) throw new MisconfiguredError("LORE_CLIENT_SECRET is not set");
   // Every exchange counts against Lore Online's /token limit, shared by all Coach users (Coach calls it from
   // Cloudflare's addresses): at most 10 a minute per visitor address here, so one visitor can't use it up.
-  if (!(await withinSignInLimit(c))) return failPage(c, 429);
+  if (!(await withinSignInLimit(c))) return failPage(c, 429, true);
   const answer = await lo.exchangeCode(
     new URLSearchParams({
       grant_type: "authorization_code",
@@ -137,7 +143,10 @@ auth.get("/callback", async (c) => {
     }),
   );
   if (!answer.ok) {
-    console.warn("sign-in: token exchange failed", answer.error);
+    // invalid_client (401) means Coach's client secret or ID is wrong: a deploy problem, logged as such.
+    if (answer.error === "invalid_client") console.error("sign-in: Lore Online refused Coach's client ID or secret");
+    else console.warn("sign-in: token exchange failed", answer.error);
+    if (answer.status === 429) return failPage(c, 429, true);
     return failPage(c, 502);
   }
   let claims;

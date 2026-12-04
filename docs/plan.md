@@ -495,3 +495,9 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   lists them). Re-check by the same reviewer: ready. Owner follow-up the same day: My results moved into the top bar; Tools grouped as Write / Grow /
   Know yourself with Reminders on its own (also on the phone's More page); Tools no longer sits 6px above the other
   links (the page-wide `details` margin). HU/DE group names wait for the owner. Not tested: Safari, Firefox, screen readers, real phones. HU/DE wording waits for the owner.
+- 2026-12-03: **Lore Online contract v1.6** (their deploy 959a6460): the callback refuses codes that aren't 43
+  base64url characters before calling /token; `error=temporarily_unavailable` (an account's 10 codes a minute / 200 a
+  day), a 429 from /token and Coach's own sign-in limit show "Too many sign-in tries just now…" (429, Retry-After 60);
+  a 401 invalid_client is logged as an error (wrong client ID or secret). Review (coach-reviewer, Opus, high): ready
+  after a text fix (the first wording blamed "lots of people"), fixed. Not tested against the live Worker (waits for
+  C11). HU/DE text waits for the owner. Not tested: Safari, Firefox, screen readers, real phones. HU/DE wording waits for the owner.

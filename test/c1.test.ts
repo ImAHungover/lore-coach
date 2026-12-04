@@ -575,13 +575,13 @@ describe("production path (real Lore Online, fetch replaced)", () => {
       expect(await lo.exchangeCode(new URLSearchParams({ code: "x" }))).toEqual({ ok: true, idToken: "a.b.c" });
       expect(seen[0]).toMatchObject({ method: "POST", redirect: "manual" });
       answer(307, "");
-      expect(await lo.exchangeCode(new URLSearchParams())).toEqual({ ok: false, error: "http_307" });
+      expect(await lo.exchangeCode(new URLSearchParams())).toEqual({ ok: false, error: "http_307", status: 307 });
       answer(200, JSON.stringify({ id_token: "a.b.c", token_type: "MAC" }));
-      expect(await lo.exchangeCode(new URLSearchParams())).toEqual({ ok: false, error: "http_200" });
+      expect(await lo.exchangeCode(new URLSearchParams())).toEqual({ ok: false, error: "http_200", status: 200 });
       answer(400, JSON.stringify({ error: "invalid_grant" }));
-      expect(await lo.exchangeCode(new URLSearchParams())).toEqual({ ok: false, error: "invalid_grant" });
+      expect(await lo.exchangeCode(new URLSearchParams())).toEqual({ ok: false, error: "invalid_grant", status: 400 });
       answer(502, "<html>bad gateway</html>");
-      expect(await lo.exchangeCode(new URLSearchParams())).toEqual({ ok: false, error: "http_502" });
+      expect(await lo.exchangeCode(new URLSearchParams())).toEqual({ ok: false, error: "http_502", status: 502 });
       setFetchForTests(async () => {
         throw new TypeError("network");
       });

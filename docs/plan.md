@@ -494,10 +494,31 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   it); past 500 entries of one kind in a calendar month view, the earliest cells show no marks (the day panel still
   lists them). Re-check by the same reviewer: ready. Owner follow-up the same day: My results moved into the top bar; Tools grouped as Write / Grow /
   Know yourself with Reminders on its own (also on the phone's More page); Tools no longer sits 6px above the other
-  links (the page-wide `details` margin). HU/DE group names wait for the owner. Not tested: Safari, Firefox, screen readers, real phones. HU/DE wording waits for the owner.
+  links (the page-wide `details` margin). HU/DE group names wait for the owner.
 - 2026-12-03: **Lore Online contract v1.6** (their deploy 959a6460): the callback refuses codes that aren't 43
   base64url characters before calling /token; `error=temporarily_unavailable` (an account's 10 codes a minute / 200 a
   day), a 429 from /token and Coach's own sign-in limit show "Too many sign-in tries just now…" (429, Retry-After 60);
   a 401 invalid_client is logged as an error (wrong client ID or secret). Review (coach-reviewer, Opus, high): ready
   after a text fix (the first wording blamed "lots of people"), fixed. Not tested against the live Worker (waits for
   C11). HU/DE text waits for the owner. Not tested: Safari, Firefox, screen readers, real phones. HU/DE wording waits for the owner.
+- 2026-12-04: **C11 prepared (not deployed).** `env.production` in `wrangler.jsonc`: custom domain
+  `coach.loredungeon.com`, no workers.dev or preview URLs, every binding and var repeated (not inherited), sender
+  restricted to `coach@loredungeon.com`, Workers Logs with **invocation logs off** (they carry URLs and headers), query
+  strings redacted, traces off. http → https in the Worker too (GET/HEAD 301, other methods 400; loopback exempt;
+  `test/c11.test.ts`). `tools/predeploy.mjs` runs before `npm run deploy` and `npm run db:migrate:prod` and refuses the
+  placeholder database id, `DEV_AUTH`, wrong origins, invocation logs on or a missing custom domain (refuses today,
+  as expected). `wrangler deploy --env production --dry-run` builds. New: `docs/operations.md` (setup, owner steps,
+  checks, logs, rollback, Time Travel, breach steps), `docs/dpia.md` (draft for the owner's sign-off).
+  `docs/privacy-coach.md`: log, encryption, Time Travel and DPIA lines now state the built facts (Lore Online's staged
+  copy needs the same update). 261 tests. Waiting for the owner: Workers Paid, Email Sending onboarding, the EU
+  database id, secrets, Always Use HTTPS, the `content/` check, DPIA sign-off; then the pre-deploy review and the word
+  to deploy.
+- 2026-12-04: **C11 owner steps done.** Workers Paid; Email Sending on loredungeon.com (enabled, DNS configured,
+  `cf-bounce` records, one DMARC `p=reject`; quota 200 a day to start); D1 `coach` created with `--jurisdiction eu`
+  (`wrangler d1 info`: jurisdiction eu), id in `env.production`; secrets `COACH_COOKIE_KEY`, `LORE_CLIENT_SECRET`,
+  `COACH_DATA_KEY` set (owner keeps the data key in a password manager), the client secret file deleted; Always Use
+  HTTPS on (checked: http → 301 https); no security rules, Bot Fight Mode and "I'm Under Attack" off; Zero Trust Access
+  has two applications, both for Lore Online's Worker (its admin path and its workers.dev address); none covers
+  coach.loredungeon.com.
+  `wrangler secret put` created an empty Worker `lore-dungeon-coach-production` (no route, no code yet); `wrangler d1
+  create` added a `remote` binding to the dev config, removed (it would have pointed local dev at production).

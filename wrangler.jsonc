@@ -1,51 +1,136 @@
 // Lore Dungeon Coach (docs/plan.md).
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "lore-dungeon-coach",
-  "main": "src/index.ts",
-  "compatibility_date": "2026-11-01",
-  "compatibility_flags": ["nodejs_compat"],
-  // Workers logs keep method, path and status. The code never logs bodies, free text or email addresses (plan §2).
-  "observability": { "enabled": true },
-
-  // Top level = local development (wrangler dev, tests). Production is "env.production" (added in C11).
-  // The D1 id is a placeholder; local dev and tests use a local SQLite file. Production D1 is created with
-  // --jurisdiction eu (plan §2).
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "coach",
-      "database_id": "00000000-0000-0000-0000-000000000000",
-      "migrations_dir": "migrations"
-    }
-  ],
-
-  // Coach's one cron trigger (plan §2): every 15 minutes. Hourly clean-up (src/cron.ts) and reminder emails
-  // (src/mail-cron.ts, C9) every run.
-  "triggers": { "crons": ["*/15 * * * *"] },
-
-  // Cloudflare Email Sending (Q1, decided 2026-12-03: Workers Paid). Locally wrangler only simulates sending: it
-  // writes each message to a file and sends nothing. The sender address must be on an onboarded domain (C11).
-  "send_email": [{ "name": "EMAIL" }],
-
-  // Sign-in code exchanges per visitor address (C10 review): every Coach exchange reaches Lore Online's /token from
-  // Cloudflare's addresses, which share its per-address limit, so Coach limits its own callers first.
-  "ratelimits": [{ "name": "SIGNIN_LIMIT", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }],
-  "vars": {
-    // Lore Online's base address = the token issuer (plan §5). Locally against Lore Online's own dev server:
-    // --var LORE_ONLINE_URL:http://localhost:8787 with DEV_AUTH off. The dev stub ignores it.
-    "LORE_ONLINE_URL": "https://online.loredungeon.com",
-    // "true" only on localhost: the dev sign-in stub (C1). Never on an https host.
-    "DEV_AUTH": "",
-    // Coach's own address, for links in emails sent by the cron (there is no request to take it from). The npm dev
-    // scripts and the tests set http://localhost:8789; nothing is sent from a non-https origin anywhere else (mail.ts).
-    "APP_ORIGIN": "https://coach.loredungeon.com",
-    // Sender of reminder emails (owner to confirm the address in C11; loredungeon.com must be onboarded).
-    "MAIL_FROM": "coach@loredungeon.com"
-  }
-  // Secrets (wrangler secret put / .dev.vars, never in git):
-  //   COACH_COOKIE_KEY    32+ random bytes, base64: seals the sign-in cookies, form tokens
-  //   LORE_CLIENT_SECRET  client `coach`'s secret from Lore Online (§13.1)
-  //   COACH_DATA_KEY      32+ random bytes, base64: Coach's own encryption of journal text and email (C5).
-  //                       Losing it makes every encrypted entry unreadable: keep a copy somewhere safe.
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "lore-dungeon-coach",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-11-01",
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
+	// Workers logs keep method, path and status. The code never logs bodies, free text or email addresses (plan §2).
+	"observability": {
+		"enabled": true
+	},
+	// Top level = local development (wrangler dev, tests). Production is "env.production" (added in C11).
+	// The D1 id is a placeholder; local dev and tests use a local SQLite file. Production D1 is created with
+	// --jurisdiction eu (plan §2).
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "coach",
+			"database_id": "00000000-0000-0000-0000-000000000000",
+			"migrations_dir": "migrations"
+		}
+	],
+	// Coach's one cron trigger (plan §2): every 15 minutes. Hourly clean-up (src/cron.ts) and reminder emails
+	// (src/mail-cron.ts, C9) every run.
+	"triggers": {
+		"crons": [
+			"*/15 * * * *"
+		]
+	},
+	// Cloudflare Email Sending (Q1, decided 2026-12-03: Workers Paid). Locally wrangler only simulates sending: it
+	// writes each message to a file and sends nothing. The sender address must be on an onboarded domain (C11).
+	"send_email": [
+		{
+			"name": "EMAIL"
+		}
+	],
+	// Sign-in code exchanges per visitor address (C10 review): every Coach exchange reaches Lore Online's /token from
+	// Cloudflare's addresses, which share its per-address limit, so Coach limits its own callers first.
+	"ratelimits": [
+		{
+			"name": "SIGNIN_LIMIT",
+			"namespace_id": "1001",
+			"simple": {
+				"limit": 10,
+				"period": 60
+			}
+		}
+	],
+	"vars": {
+		// Lore Online's base address = the token issuer (plan §5). Locally against Lore Online's own dev server:
+		// --var LORE_ONLINE_URL:http://localhost:8787 with DEV_AUTH off. The dev stub ignores it.
+		"LORE_ONLINE_URL": "https://online.loredungeon.com",
+		// "true" only on localhost: the dev sign-in stub (C1). Never on an https host.
+		"DEV_AUTH": "",
+		// Coach's own address, for links in emails sent by the cron (there is no request to take it from). The npm dev
+		// scripts and the tests set http://localhost:8789; nothing is sent from a non-https origin anywhere else (mail.ts).
+		"APP_ORIGIN": "https://coach.loredungeon.com",
+		// Sender of reminder emails (owner to confirm the address in C11; loredungeon.com must be onboarded).
+		"MAIL_FROM": "coach@loredungeon.com"
+	},
+	// Production (C11): `npm run deploy` (tools/predeploy.mjs checks this block first). Bindings and vars are not
+	// inherited from the top level, so every one is repeated here. Deploys as the Worker "lore-dungeon-coach-production".
+	"env": {
+		"production": {
+			// Only coach.loredungeon.com: Lore Online accepts only that address, and its events must arrive without a
+			// redirect or challenge (no Access, Bot Fight Mode or WAF challenge on /api/lore-events).
+			"workers_dev": false,
+			"preview_urls": false,
+			"routes": [
+				{
+					"pattern": "coach.loredungeon.com",
+					"custom_domain": true
+				}
+			],
+			// Logs (plan §2, C11): no invocation logs, which carry request URLs and headers (the callback URL holds `code`,
+			// email links hold tokens, cookies hold the session). Only Coach's own console lines are kept: error names and
+			// fixed reasons, never ids, entries or addresses. Query strings are redacted as a second guard.
+			"observability": {
+				"enabled": true,
+				"redact_query_string": true,
+				"logs": {
+					"enabled": true,
+					"invocation_logs": false
+				},
+				"traces": {
+					"enabled": false
+				}
+			},
+			// Created by the owner 2026-12-04 with `npx wrangler d1 create coach --jurisdiction eu`.
+			"d1_databases": [
+				{
+					"binding": "DB",
+					"database_name": "coach",
+					"database_id": "a42539c6-871f-4b6f-8b03-0a4d76d85e1d",
+					"migrations_dir": "migrations"
+				}
+			],
+			"triggers": {
+				"crons": [
+					"*/15 * * * *"
+				]
+			},
+			"send_email": [
+				{
+					"name": "EMAIL",
+					"allowed_sender_addresses": [
+						"coach@loredungeon.com"
+					]
+				}
+			],
+			"ratelimits": [
+				{
+					"name": "SIGNIN_LIMIT",
+					"namespace_id": "1001",
+					"simple": {
+						"limit": 10,
+						"period": 60
+					}
+				}
+			],
+			"vars": {
+				"LORE_ONLINE_URL": "https://online.loredungeon.com",
+				"DEV_AUTH": "",
+				"APP_ORIGIN": "https://coach.loredungeon.com",
+				"MAIL_FROM": "coach@loredungeon.com"
+			}
+		}
+	}
+	// Secrets (wrangler secret put / .dev.vars, never in git):
+	//   COACH_COOKIE_KEY    32+ random bytes, base64: seals the sign-in cookies, form tokens
+	//   LORE_CLIENT_SECRET  client `coach`'s secret from Lore Online (§13.1)
+	//   COACH_DATA_KEY      32+ random bytes, base64: Coach's own encryption of journal text and email (C5).
+	//                       Losing it makes every encrypted entry unreadable: keep a copy somewhere safe.
 }

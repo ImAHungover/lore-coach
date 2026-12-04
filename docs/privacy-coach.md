@@ -38,13 +38,13 @@ by deleting your Coach data (below). Withdrawing does not affect what happened b
 
 ### Where it is stored and who can read it
 - In Coach's own database on **Cloudflare D1, stored in the EU** ⚠ (created with Cloudflare's EU jurisdiction at go-live).
-- Cloudflare encrypts the database at rest. In addition, Coach **encrypts your journal entries, thought records and
-  reminder email address** itself, so they are not readable even in a database view ⚠ (built in Coach's encryption step
-  before go-live).
+- Cloudflare encrypts the database at rest. In addition, Coach **encrypts your journal entries, thought records, the
+  names of your own reminders and your reminder email address** itself, so they are not readable even in a database
+  view. Test scores, mood ratings and dates are not encrypted this way.
 - **Only you** can see your Coach data in the app. Nobody reads your entries in normal operation. The operator can reach
   the database only for maintenance or when the law requires it.
-- Coach's server logs keep only the page address and the result of each request (no entries, no form contents, no
-  email addresses), for a few days ⚠ (Cloudflare Workers Logs retention).
+- Coach's server logs keep no page addresses, no entries, no form contents and no email addresses: only short notes
+  that something went wrong and of what kind, for 7 days (Cloudflare Workers Logs).
 
 ### Who else processes it
 - **Cloudflare** (hosting, database, logs), as for the rest of Lore Dungeon.
@@ -61,13 +61,14 @@ by deleting your Coach data (below). Withdrawing does not affect what happened b
   in Lore Dungeon Coach". Either one deletes all your Coach data at once; your Lore Dungeon account and games stay.
 - **When your Lore Dungeon account is deleted** (by you, or after 24 months without signing in anywhere with
   it; signing in to Coach counts), Coach deletes all your Coach data too.
-- Deleted data can stay in Cloudflare's database recovery history for up to 30 days before it is gone for good ⚠ (D1
-  Time Travel: check the period on our plan).
+- Deleted data can stay in Cloudflare's database recovery history for up to 30 days before it is gone for good (D1
+  Time Travel on the Workers Paid plan).
 
 ### Coach is not therapy
 Coach is a self-help tool, not therapy or medical care, and it does not diagnose. Its journal, thought-record,
 programme and results pages show where to get help in a crisis (in English, Hungarian and German).
 
 ### Data protection impact assessment
-Coach processes special-category data, so it needs its own data protection impact assessment. **Status: not started**;
-it will be written before Coach goes live (Coach's step C11) and this section will be updated if it changes anything.
+Coach processes special-category data, so it has its own data protection impact assessment (`docs/dpia.md`, drafted
+2026-12-04 for go-live, to be signed off by the owner). It found the remaining risks low with the measures above; it
+changed nothing in this section.

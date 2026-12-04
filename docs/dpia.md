@@ -1,0 +1,86 @@
+# Data protection impact assessment: Lore Dungeon Coach
+
+> **Draft for the owner (controller) to check and sign off**, written by the Coach session on 2026-12-04 for slice C11,
+> from what the code does at that date. Lines marked ⚠ are facts to confirm at go-live. Not legal advice: if Coach
+> grows (many users, minors, new data or processors), have it looked at by someone qualified.
+
+## 1. Why a DPIA
+
+Coach stores self-reflection that can reveal a person's mental well-being: personality test answers and scores,
+gratitude entries, thought records with mood ratings. These can be **health data** (GDPR Art. 9). Processing special
+category data with a new technology on a public website is a case where a DPIA is expected (Art. 35, and the
+supervisory authorities' lists). It is written before go-live and reviewed with every change that adds data,
+processors or purposes.
+
+## 2. What Coach does
+
+| | |
+|---|---|
+| Purpose | Let a person take a Big Five test, keep a gratitude journal and thought records, follow a 4-week programme and set reminders, for their own self-development. Nothing else: no profiling, ads, analytics, AI or sharing |
+| Controller | the Lore Dungeon operator (the owner) ⚠ name and contact as in the Lore Dungeon privacy policy |
+| Processors | Cloudflare (Workers, D1, Workers Logs, Email Sending). Lore Online (the owner's own service) provides sign-in and sends account events; it receives no Coach data |
+| People | adults with a Lore Dungeon account who choose to use Coach ⚠ minimum age as in Lore Dungeon's terms |
+| Legal basis | explicit consent (Art. 9(2)(a), Art. 6(1)(a)), asked on Coach's own page before anything is stored, never pre-ticked, withdrawn by deleting Coach data |
+
+### Data
+
+| Data | Table | Protection | Kept |
+|---|---|---|---|
+| Coach-only account id (pairwise, not the game id), display name, language, time zone, consent time and version | `accounts` | Cloudflare at-rest encryption | until deleted |
+| Sign-in sessions (hash of a random id, times) | `sessions` | hash only | 1 day, removed within the next hour |
+| Big Five answers, scores, date, language | `big5_results` | at rest | until deleted |
+| Gratitude entries | `gratitude_entries` | **Coach's own encryption** (`COACH_DATA_KEY`) | until deleted |
+| Thought records (text encrypted; mood before/after as numbers) | `thought_records` | Coach's encryption for text | until deleted |
+| Programme ticks | `programmes` | at rest | until deleted |
+| Reminders (times, labels) | `reminders` | labels encrypted | until deleted |
+| Reminder email address, confirmation state | `reminder_email`, `confirm_sends` | address encrypted; tokens stored as hashes | until deleted or removed by the person |
+| Event ids from Lore Online | `lore_events` (`eid:`) | no account data | 30 days |
+| "Just deleted" marker | `lore_events` (`gone:` + SHA-256 of the account id) | hash only | 1 hour |
+
+Coach never receives the person's email address from Lore Online, Google or Discord. Reminder emails contain no
+entries.
+
+## 3. Necessary and proportionate
+
+- **Minimal:** only what the person types or picks. No IP addresses or device data stored (the sign-in limit uses an
+  in-memory rate counter, not storage). No free text in logs.
+- **Separate:** Coach data lives only in Coach's database, keyed by a Coach-only id, so it can't be joined with game
+  data. Lore Online is never sent Coach data.
+- **Under the person's control:** download everything (JSON, printable page) and delete everything at any time from
+  My data or from the Lore Dungeon account page; deleting the Lore Dungeon account deletes Coach data too.
+- **Storage limit:** data stays while used; accounts unused for 24 months are deleted by Lore Online, which tells
+  Coach to delete.
+- **Transparency:** Coach's section in the Lore Dungeon privacy policy (`docs/privacy-coach.md`), the consent page,
+  and "Coach is not therapy" with crisis pointers on every journal, thought-record, programme and results page.
+
+## 4. Risks and measures
+
+| Risk to people | Likelihood / impact before measures | Measures | Left |
+|---|---|---|---|
+| Someone else reads a person's entries (stolen session, shared computer) | medium / high | 1-day sessions in `__Host-` cookies (Secure, HttpOnly, SameSite Lax); sign-out also signs out of Lore Online; "sign out everywhere" event ends sessions; CSRF: Origin check and form tokens; strict CSP, no third-party code | low |
+| Database leak or operator access | low / high | EU database; Cloudflare at-rest encryption; Coach's own encryption of all free text and email with a key kept as a Worker secret; no admin page | low (scores, dates and mood numbers are not encrypted) |
+| Data leaks into logs | medium / high | no invocation logs, query strings redacted, Coach logs only fixed texts and error names (C11 config, checked by `tools/predeploy.mjs`) | low |
+| Data used for something else (tracking, ads, AI, games) | low / high | none of these exist; no third-party requests (CSP `default-src 'none'`); Coach-only id | low |
+| Wrong conclusions about mental health (person relies on Coach in a crisis, reads Big Five as a diagnosis) | medium / high | "not therapy" wording; crisis pointers in EN/HU/DE; results as positions on a scale; HU/DE items marked not validated | medium: accepted, Coach is a self-help tool |
+| Data lost (key lost, bad migration) | low / medium | key copy in the owner's password manager; D1 Time Travel 30 days; migrations reviewed and append-only | low |
+| Deleted data comes back (restore from Time Travel) | low / medium | deletion repeated after any restore (`docs/operations.md`); deleted rows otherwise gone after 30 days | low |
+| Email reveals Coach use to others reading the inbox | medium / low | reminder emails hold no entries, only a neutral reminder; email is optional; one-click unsubscribe | low |
+| Sign-in abuse (code guessing, using up Lore Online's limits) | medium / low | contract §13 checks; codes checked for shape first; 10 exchanges a minute per visitor | low |
+
+## 5. Outcome
+
+With the measures above, the remaining risk is judged **low enough to go ahead** without consulting the supervisory
+authority (Art. 36), with one accepted medium risk (people may rely on a self-help tool in a crisis), handled by the
+crisis pointers and wording.
+
+To confirm at go-live ⚠:
+- the database was created with `--jurisdiction eu` (`npx wrangler d1 info coach --env production`);
+- Workers Logs show no URLs or headers after the first requests;
+- Coach's privacy section is live in the Lore Dungeon policy;
+- crisis numbers checked against the official sites.
+
+Review this DPIA when Coach adds data, a processor, a purpose, AI, sharing, or users under 18.
+
+| Signed off by the owner | date |
+|---|---|
+| ⚠ | |

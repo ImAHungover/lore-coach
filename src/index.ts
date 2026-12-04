@@ -28,6 +28,16 @@ import { MENU_SCRIPT, MENU_SCRIPT_PATH, STYLESHEET, STYLESHEET_PATH } from "./st
 export const app = new Hono<AppEnv>();
 
 app.use("*", securityHeaders);
+// http → https anywhere but this machine (C11). Cloudflare's "Always Use HTTPS" does the same at the edge; this keeps
+// it true if that setting is ever off. Only GET and HEAD move: a form sent over http is refused, not resent.
+const LOOPBACK = new Set(["localhost", "127.0.0.1", "[::1]"]);
+app.use("*", async (c, next) => {
+  const url = new URL(c.req.url);
+  if (url.protocol !== "http:" || LOOPBACK.has(url.hostname)) return next();
+  if (c.req.method !== "GET" && c.req.method !== "HEAD") return c.text("Use https.", 400);
+  url.protocol = "https:";
+  return c.redirect(url.toString(), 301);
+});
 app.use("*", chooseLang);
 app.use("*", async (c, next) => {
   // Static files need no session lookup (saves a D1 read per request).

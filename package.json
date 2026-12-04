@@ -10,8 +10,8 @@
     "test": "npm run build:content && vitest run",
     "check": "npm run typecheck && vitest run",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
-    "deploy": "npm run build:content && wrangler deploy --env production",
-    "db:migrate:prod": "wrangler d1 migrations apply DB --env production --remote",
+    "deploy": "node tools/predeploy.mjs && npm run build:content && wrangler deploy --env production",
+    "db:migrate:prod": "node tools/predeploy.mjs && wrangler d1 migrations apply DB --env production --remote",
     "build:content": "node tools/build-content.mjs"
   },
   "devDependencies": {

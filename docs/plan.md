@@ -228,7 +228,7 @@ deploy each wait for the owner's word (skills `coach-code`, `coach-ux`, `coach-r
 | **C10** | Real Lore Online sign-in and events (switch from the stub), client secret set | Lore Online A1–A4 live |
 | **C10a** | Home, calendar, history and entry pages (§6.1): navigation, Today dashboard, month calendar, history with filters, read-only thought-record view with previous/next; nothing new stored | C10; added 2026-12-03 (owner) |
 | **C11** | Go live: D1 `--jurisdiction eu`, `coach.loredungeon.com` route, secrets, `APP_ORIGIN` + http→https redirect, Workers Logs without headers, cookies or query strings (the callback URL carries `code`, email links carry tokens), `docs/operations.md`, `docs/dpia.md`, privacy section to Lore Online; owner test | C10, C10a |
-| **C12** | Values (§6.2): pick 3–5 values from a list in `content/`, a line on what each means to you; a weekly "How much did I live by this?" 1–5 on the week page; Today and the weekly reminder lead to it | C11; `content/<lang>/values.md` checked; consent text v2 names values; **before deploy:** Lore Online publishes the updated Coach privacy section, and the owner decides how accounts that consented to v1 are asked; added 2026-12-05 (owner) |
+| **C12** | Values (§6.2): pick 3–5 values from a list in `content/`, a line on what each means to you; a weekly "How much did I live by this?" 1–5 on the week page; Today and the weekly reminder lead to it | C11; `content/<lang>/values.md` checked; consent text v2 names values; **before deploy:** Lore Online publishes the updated Coach privacy section (v1-consent accounts: no notice needed, owner 2026-12-05); added 2026-12-05 (owner) |
 | **C13** | Quarterly goals (§6.2): 1–3 goals a quarter, each tied to a value, with an if–then plan; a weekly progress check on the week page; an end-of-quarter review and carry-over; a new kind on Today, calendar and history | C12; added 2026-12-05 (owner) |
 | **C14** | Personal shield (§6.2): a coat of arms built from your values, Big Five strengths, this quarter's goals and what you're proud of, with symbols, colours and your own motto; kept per quarter; print and SVG download | C12, C13, C3, C5; strengths texts checked; added 2026-12-05 (owner) |
 
@@ -365,7 +365,7 @@ out and signed in, with the crisis box; quarter edges (31 March 23:30 local); ca
 | Q4 | Keep the 50 raw answers, or only the five scores | Proposed: keep the answers (lets us fix a scoring mistake; shown in the export) |
 | Q5 | Default programme length | **Decided:** a guided 4-week programme in v1 |
 | Q6 | Band limits 39 / 60 | Proposed: keep; easy to change in one place |
-| Q7 | Own values beyond the list (C12) | Proposed: yes, up to 2, the name encrypted |
+| Q7 | Own values beyond the list (C12) | **Decided 2026-12-05 (owner: "Yes, keep them"):** yes, up to 2, the name encrypted |
 | Q8 | What a "quarter" is (C13) | Proposed: calendar quarters (Jan–Mar…) in the account's time zone |
 | Q9 | How goal progress is measured (C13) | Proposed: the person's own 0–100% in steps of 10; no numeric targets in the first version |
 | Q10 | Shield symbols (C14) | Proposed: Coach's own small SVG set, drawn in the repository and approved by the owner; a third-party icon set only with a licence that allows it, bundled, never loaded from elsewhere |
@@ -657,3 +657,7 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   notice or consent again; Q7 (own values) as built is the proposal, not yet confirmed.
   Re-check by the same reviewer: **ready**; its two new minors fixed (privacy section and DPIA now name values and
   beliefs as a special category; a past week's score for a value no longer on the list gets a neutral label).
+- 2026-12-05: **C12 deploy gates, owner's answers.** Consent v1 accounts: "no old users and active users are there
+  we can deploy without notification", so no notice and no new consent request. HU/DE wording of C12 (values list,
+  hints, consent v2): "confirmed". Lore Online publishing the updated privacy section: "ok", still to happen before
+  the deploy. Q7 (own values): "Yes, keep them", decided as built.

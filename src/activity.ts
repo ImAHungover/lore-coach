@@ -11,13 +11,14 @@ import { ALL_DAYS, retakeDate } from "./schedule";
 import type { Account } from "./session";
 import type { Mood, ThoughtBody } from "./thoughts";
 
-export const KINDS = ["journal", "thought", "test", "programme", "reminder"] as const;
+export const KINDS = ["journal", "thought", "test", "programme", "values", "reminder"] as const;
 export type Kind = (typeof KINDS)[number];
 export const KIND_LABEL: Record<Kind, MsgKey> = {
   journal: "kind.journal",
   thought: "kind.thought",
   test: "kind.test",
   programme: "kind.programme",
+  values: "kind.values",
   reminder: "kind.reminder",
 };
 
@@ -121,7 +122,7 @@ export async function activities(
   const fromMs = Date.parse(`${shiftDay(from, -1)}T00:00:00Z`);
   const toMs = Date.parse(`${shiftDay(to, 2)}T00:00:00Z`);
   const inRange = (d: string) => d >= from && d <= to;
-  const [g, th, b5, prog] = await Promise.all([
+  const [g, th, b5, prog, vc] = await Promise.all([
     want("journal")
       ? db.prepare("SELECT entry_date, body_enc, created_at FROM gratitude_entries WHERE account_id = ? AND entry_date BETWEEN ? AND ? ORDER BY entry_date DESC LIMIT ?")
           .bind(id, from, to, READ_LIMIT)
@@ -138,6 +139,12 @@ export async function activities(
           .all<{ id: string; taken_at: number }>()
       : null,
     want("programme") ? programmeRow(c, a) : null,
+    // Values checks (C12): one item per week, on the day of its last save.
+    want("values")
+      ? db.prepare("SELECT week, MAX(checked_at) AS at, COUNT(*) AS n FROM value_checks WHERE account_id = ? AND checked_at BETWEEN ? AND ? GROUP BY week ORDER BY at DESC LIMIT ?")
+          .bind(id, fromMs, toMs, READ_LIMIT)
+          .all<{ week: string; at: number; n: number }>()
+      : null,
   ]);
   // A kind that hit the limit may be missing older rows: everything from its oldest day read back is left out
   // (that day may be partial), so a page never shows a gap without saying so. If even `to` was cut, `to` is kept.
@@ -147,6 +154,7 @@ export async function activities(
     ...full(g?.results, (r) => r.entry_date),
     ...full(th?.results, (r) => todayIn(tz, r.created_at)),
     ...full(b5?.results, (r) => todayIn(tz, r.taken_at)),
+    ...full(vc?.results, (r) => todayIn(tz, r.at)),
   ].sort();
   const last = cuts[cuts.length - 1];
   // A cut before `from` fell in the read-around buffer: every day in range was read in full, so nothing is cut.
@@ -174,6 +182,10 @@ export async function activities(
   for (const r of b5?.results ?? []) {
     const d = todayIn(tz, r.taken_at);
     if (inRange(d) && keep(d)) out.push({ kind: "test", date: d, ms: r.taken_at, title: t("act.testTaken"), meta: t("act.testMeta"), href: `/results/${r.id}` });
+  }
+  for (const r of vc?.results ?? []) {
+    const d = todayIn(tz, r.at);
+    if (inRange(d) && keep(d)) out.push({ kind: "values", date: d, ms: r.at, title: t("act.valuesChecked"), meta: fill(t("act.valuesMeta"), { n: String(r.n) }), href: "/values" });
   }
   if (prog && prog.programme === PROGRAMME_ID) {
     for (let n = 1; n <= DAYS; n++) {
@@ -236,15 +248,16 @@ export async function counts(c: Context<AppEnv>, a: Account): Promise<Record<Exc
   const db = c.env.DB;
   const id = a.account_id;
   const n = (sql: string) => db.prepare(sql).bind(id).first<{ n: number }>().then((r) => r?.n ?? 0);
-  const [journal, thought, test, prog] = await Promise.all([
+  const [journal, thought, test, prog, values] = await Promise.all([
     n("SELECT COUNT(*) AS n FROM gratitude_entries WHERE account_id = ?"),
     n("SELECT COUNT(*) AS n FROM thought_records WHERE account_id = ?"),
     n("SELECT COUNT(*) AS n FROM big5_results WHERE account_id = ?"),
     programmeRow(c, a),
+    n("SELECT COUNT(DISTINCT week) AS n FROM value_checks WHERE account_id = ?"),
   ]);
   let programme = 0;
   if (prog && prog.programme === PROGRAMME_ID) for (let d = 1; d <= DAYS; d++) if (isDone(prog.done_days, d)) programme++;
-  return { journal, thought, test, programme };
+  return { journal, thought, test, programme, values };
 }
 
 /** The local date of the account's earliest entry, of one kind or of all (History's month list starts there), or null. */
@@ -255,11 +268,12 @@ export async function firstEntryDate(c: Context<AppEnv>, a: Account, kind?: Excl
     `SELECT (SELECT MIN(entry_date) FROM gratitude_entries WHERE account_id = ?1) AS g,
             (SELECT MIN(created_at) FROM thought_records WHERE account_id = ?1) AS th,
             (SELECT MIN(taken_at) FROM big5_results WHERE account_id = ?1) AS b,
+            (SELECT MIN(checked_at) FROM value_checks WHERE account_id = ?1) AS v,
             (SELECT started_on FROM programmes WHERE account_id = ?1 AND programme = ?2) AS p,
             (SELECT done_days FROM programmes WHERE account_id = ?1 AND programme = ?2) AS pd`,
   )
     .bind(id, PROGRAMME_ID)
-    .first<{ g: string | null; th: number | null; b: number | null; p: string | null; pd: number | null }>();
+    .first<{ g: string | null; th: number | null; b: number | null; v: number | null; p: string | null; pd: number | null }>();
   if (!row) return null;
   // The programme counts from its first ticked day (a programme with nothing ticked has no entries).
   let firstTick: string | null = null;
@@ -269,6 +283,7 @@ export async function firstEntryDate(c: Context<AppEnv>, a: Account, kind?: Excl
     thought: row.th !== null ? todayIn(tz, row.th) : null,
     test: row.b !== null ? todayIn(tz, row.b) : null,
     programme: firstTick,
+    values: row.v !== null ? todayIn(tz, row.v) : null,
   };
   const dates = (kind ? [byKind[kind]] : Object.values(byKind)).filter((d): d is string => !!d);
   return dates.length ? dates.sort()[0]! : null;

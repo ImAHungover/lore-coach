@@ -11,6 +11,8 @@ export const ACCOUNT_TABLES = [
   "reminder_email",
   "reminders",
   "confirm_sends",
+  "value_checks",
+  "value_choices",
   "accounts",
 ] as const;
 
@@ -49,6 +51,10 @@ export type Export = {
   programme: Record<string, unknown> | null;
   reminderEmail: Record<string, unknown> | null;
   reminders: Record<string, unknown>[];
+  /** The values picked (C12): the list's key or own1/own2, the place, the note, an own value's name. */
+  values: Record<string, unknown>[];
+  /** The weekly "How much did I live by this?" scores (C12). */
+  valueChecks: Record<string, unknown>[];
   /** When confirmation emails were sent (the last 24 hours; kept for the sending limit). */
   confirmationEmailsSent: string[];
   /** Sign-in sessions: only how many and when, never the session hashes. */
@@ -59,7 +65,7 @@ const iso = (ms: unknown) => (typeof ms === "number" && ms > 0 ? new Date(ms).to
 
 export async function exportData(db: D1Database, accountId: string, decrypt: Decrypt): Promise<Export> {
   const all = async (sql: string) => (await db.prepare(sql).bind(accountId).all<Record<string, unknown>>()).results;
-  const [accounts, big5, gratitude, thoughts, programmes, emails, reminders, sessions, confirms] = await Promise.all([
+  const [accounts, big5, gratitude, thoughts, programmes, emails, reminders, sessions, confirms, valueRows, checkRows] = await Promise.all([
     all("SELECT * FROM accounts WHERE account_id = ?"),
     all("SELECT * FROM big5_results WHERE account_id = ? ORDER BY taken_at"),
     all("SELECT * FROM gratitude_entries WHERE account_id = ? ORDER BY entry_date"),
@@ -69,6 +75,8 @@ export async function exportData(db: D1Database, accountId: string, decrypt: Dec
     all("SELECT * FROM reminders WHERE account_id = ? ORDER BY id"),
     all("SELECT created_at, last_seen_at FROM sessions WHERE account_id = ? ORDER BY created_at"),
     all("SELECT sent_at FROM confirm_sends WHERE account_id = ? ORDER BY sent_at"),
+    all("SELECT * FROM value_choices WHERE account_id = ? ORDER BY rank, slot"),
+    all("SELECT * FROM value_checks WHERE account_id = ? ORDER BY week, slot"),
   ]);
   const a = accounts[0];
   const p = programmes[0];
@@ -152,6 +160,20 @@ export async function exportData(db: D1Database, accountId: string, decrypt: Dec
       lastSentAt: iso(r.last_sent_at),
       })),
     ),
+    values: await Promise.all(
+      valueRows.map(async (r) => {
+        const body = await decrypt(accountId, "value", String(r.body_enc));
+        const b = body && typeof body === "object" && !("unreadable" in body) ? (body as { note?: unknown; name?: unknown }) : null;
+        return {
+          value: r.slot,
+          place: r.rank,
+          ...(b ? { ownName: b.name ? b.name : null, note: b.note ?? "" } : { entry: body }),
+          createdAt: iso(r.created_at),
+          updatedAt: iso(r.updated_at),
+        };
+      }),
+    ),
+    valueChecks: checkRows.map((r) => ({ week: r.week, value: r.slot, score: r.score, checkedAt: iso(r.checked_at) })),
     confirmationEmailsSent: confirms.map((r) => iso(r.sent_at) ?? ""),
     sessions: sessions.map((s) => ({ createdAt: iso(s.created_at) ?? "", lastSeenAt: iso(s.last_seen_at) ?? "" })),
   };

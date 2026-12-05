@@ -44,7 +44,7 @@ export async function todayPage(c: Context<AppEnv>) {
   const monday = mondayOf(today);
   const sunday = shiftDay(monday, 6);
   const db = c.env.DB;
-  const [recent, week, weekPlans, ahead, prog, big5, gToday] = await Promise.all([
+  const [recent, week, weekPlans, ahead, prog, big5, gToday, vals] = await Promise.all([
     activities(c, account, t, shiftDay(today, -(RECENT_DAYS - 1)), today),
     activities(c, account, t, monday, sunday),
     planned(c, account, t, monday, sunday),
@@ -52,6 +52,12 @@ export async function todayPage(c: Context<AppEnv>) {
     programmeRow(c, account),
     db.prepare("SELECT * FROM big5_results WHERE account_id = ? ORDER BY taken_at DESC LIMIT 1").bind(account.account_id).first<Record<string, unknown>>(),
     db.prepare("SELECT 1 AS x FROM gratitude_entries WHERE account_id = ? AND entry_date = ?").bind(account.account_id, today).first(),
+    // Values (C12): whether any are chosen, and whether this week's check is done.
+    db.prepare(
+      "SELECT (SELECT COUNT(*) FROM value_choices WHERE account_id = ?1) AS chosen, (SELECT COUNT(*) FROM value_checks WHERE account_id = ?1 AND week = ?2) AS checked",
+    )
+      .bind(account.account_id, monday)
+      .first<{ chosen: number; checked: number }>(),
   ]);
 
   const hour = Number(timeOf(now, tz).slice(0, 2));
@@ -79,6 +85,16 @@ export async function todayPage(c: Context<AppEnv>) {
     href: `/journal/${today}`,
     action: "dash.action.write",
   });
+  if (vals && vals.chosen > 0) {
+    const done = vals.checked > 0;
+    todos.push({
+      done,
+      title: t("dash.todo.values"),
+      meta: t(done ? "dash.todo.valuesDone" : "dash.todo.valuesOpen"),
+      href: "/values",
+      action: "dash.action.open",
+    });
+  }
   for (const it of recent.filter((i) => i.kind === "thought" && i.date === today)) {
     todos.push({ done: true, title: fill(t("dash.todo.thought"), { title: it.title }), meta: it.meta, href: it.href, action: null });
   }

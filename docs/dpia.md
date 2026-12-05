@@ -7,7 +7,8 @@
 ## 1. Why a DPIA
 
 Coach stores self-reflection that can reveal a person's mental well-being: personality test answers and scores,
-gratitude entries, thought records with mood ratings. These can be **health data** (GDPR Art. 9). Processing special
+gratitude entries, thought records with mood ratings, and values (C12) such as "spirituality". These can be
+**health data** or **religious or philosophical beliefs** (GDPR Art. 9). Processing special
 category data with a new technology on a public website is a case where a DPIA is expected (Art. 35, and the
 supervisory authorities' lists). It is written before go-live and reviewed with every change that adds data,
 processors or purposes.
@@ -16,7 +17,7 @@ processors or purposes.
 
 | | |
 |---|---|
-| Purpose | Let a person take a Big Five test, keep a gratitude journal and thought records, follow a 4-week programme and set reminders, for their own self-development. Nothing else: no profiling, ads, analytics, AI or sharing |
+| Purpose | Let a person take a Big Five test, keep a gratitude journal and thought records, follow a 4-week programme, name their values and rate weekly how they lived by them (C12), and set reminders, for their own self-development. Nothing else: no profiling, ads, analytics, AI or sharing |
 | Controller | the Lore Dungeon operator (the owner) ⚠ name and contact as in the Lore Dungeon privacy policy |
 | Processors | Cloudflare (Workers, D1, Workers Logs, Email Sending). Lore Online (the owner's own service) provides sign-in and sends account events; it receives no Coach data |
 | People | adults with a Lore Dungeon account who choose to use Coach ⚠ minimum age as in Lore Dungeon's terms |
@@ -33,6 +34,8 @@ processors or purposes.
 | Thought records (text encrypted; mood before/after as numbers) | `thought_records` | Coach's encryption for text | until deleted |
 | Programme ticks | `programmes` | at rest | until deleted |
 | Reminders (times, labels) | `reminders` | labels encrypted | until deleted |
+| Values: the list keys picked or own names, order, "what it means to me" (C12) | `value_choices` | notes and own names encrypted | until deleted; an own value's scores go when it is removed or renamed |
+| Weekly values check: week, value, 1–5 (C12) | `value_checks` | at rest | until deleted |
 | Reminder email address, confirmation state | `reminder_email` | address encrypted; tokens stored as hashes | until removed by the person or Coach data deleted; never confirmed: a day after the link expires |
 | Confirmation emails sent (count for the sending limit) | `confirm_sends` | no address | 1 day |
 | Event ids from Lore Online | `lore_events` (`eid:`) | no account data | 30 days |
@@ -53,7 +56,7 @@ entries.
 - **Storage limit:** data stays while used; accounts unused for 24 months are deleted by Lore Online, which tells
   Coach to delete.
 - **Transparency:** Coach's section in the Lore Dungeon privacy policy (`docs/privacy-coach.md`), the consent page,
-  and "Coach is not therapy" with crisis pointers on every journal, thought-record, programme and results page.
+  and "Coach is not therapy" with crisis pointers on every journal, thought-record, programme, values and results page.
 
 ## 4. Risks and measures
 
@@ -86,3 +89,6 @@ Review this DPIA when Coach adds data, a processor, a purpose, AI, sharing, or u
 | Signed off by the owner | date |
 |---|---|
 | ⚠ | |
+
+Changes since the draft: 2026-12-05, C12 values (two tables, same purpose and processors, notes encrypted; values
+can say a lot about a person, e.g. "spirituality", so they are treated like the other entries).

@@ -193,7 +193,11 @@ export function ToolList({ t, results = false, id = "tools" }: { t: T; results?:
     ["tools.grow", [["/programme", "nav.programme", "hint.programme"], ["/week", "nav.week", "hint.week"]]],
     [
       "tools.know",
-      [["/test", "nav.test", "hint.test"], ...(results ? [["/results", "nav.results", "hint.results"] as [string, MsgKey, MsgKey]] : [])],
+      [
+        ["/test", "nav.test", "hint.test"],
+        ...(results ? [["/results", "nav.results", "hint.results"] as [string, MsgKey, MsgKey]] : []),
+        ["/values", "nav.values", "hint.values"],
+      ],
     ],
   ];
   return (

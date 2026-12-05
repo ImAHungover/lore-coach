@@ -11,6 +11,8 @@ import { Purpose, ViewSwitch } from "./ui";
 import { daysBetween } from "./programme";
 import { DAYS, PROGRAMME_ID } from "./programme-data";
 import { formToken, requireAccount, type Account } from "./session";
+import { CheckForm, loadValues, weekScores } from "./values";
+import { valuesText } from "./values-data";
 import type { ThoughtBody } from "./thoughts";
 
 export const week = new Hono<AppEnv>();
@@ -45,7 +47,9 @@ week.get("/", async (c) => {
   const local = (ms: number) => todayIn(tz, ms);
   const inWeek = (d: string) => d >= start && d <= end;
 
-  const [gRows, tRows, bRows, prog] = await Promise.all([
+  const [mine, scores, gRows, tRows, bRows, prog] = await Promise.all([
+    loadValues(c, account, lang),
+    weekScores(c, account, start),
     db.prepare("SELECT entry_date, body_enc FROM gratitude_entries WHERE account_id = ? AND entry_date BETWEEN ? AND ? ORDER BY entry_date")
       .bind(id, start, end)
       .all<{ entry_date: string; body_enc: string }>(),
@@ -82,7 +86,8 @@ week.get("/", async (c) => {
       if (((prog.done_days >>> (d - 1)) & 1) === 1) progDone++;
     }
   }
-  const empty = gratitude.length === 0 && thoughtList.length === 0 && tests.length === 0 && progDays === 0;
+  const notice = c.req.query("notice");
+  const empty = scores.size === 0 && gratitude.length === 0 && thoughtList.length === 0 && tests.length === 0 && progDays === 0;
 
   return c.html(
     <Layout lang={lang} t={t} title={t("nav.week")} path="/week" account={account} csrf={csrf} crisis>
@@ -167,6 +172,39 @@ week.get("/", async (c) => {
           </p>
         </>
       ) : null}
+
+      <h2>{t("nav.values")}</h2>
+      {notice === "checked" ? (
+        <p class="ok" role="status">
+          {t("values.checkSaved")}
+        </p>
+      ) : notice === "noScore" ? (
+        <p class="error" role="alert">
+          {t("values.noScore")}
+        </p>
+      ) : null}
+      {mine.length === 0 ? (
+        <p class="note">
+          <a href="/values">{t("values.weekSet")}</a>
+        </p>
+      ) : start === thisMonday ? (
+        <CheckForm t={t} lang={lang} csrf={csrf} mine={mine} scores={scores} back="week" />
+      ) : scores.size === 0 ? (
+        <p class="note">{t("values.weekNone")}</p>
+      ) : (
+        <ul class="entries">
+          {[...scores].map(([slot, score]) => {
+            // Every score of that week, also for a value no longer chosen (its word from the list when it has one).
+            const v = mine.find((m) => m.slot === slot);
+            const word = v?.word || valuesText(lang).values.find((x) => x.key === slot)?.word || t("values.formerValue");
+            return (
+              <li>
+                {word}: {String(score)} / 5
+              </li>
+            );
+          })}
+        </ul>
+      )}
 
       <h2>{t("week.questions")}</h2>
       <ul>

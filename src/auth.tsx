@@ -21,7 +21,8 @@ import {
 } from "./session";
 import { defaultTimeZone, isTimeZone, timeZones, TZ_SCRIPT_PATH } from "./timezones";
 
-export const CONSENT_VERSION = "coach-consent-1";
+// coach-consent-2 (2026-12-05, C12): the text names values and their weekly ratings, and beliefs as a special category.
+export const CONSENT_VERSION = "coach-consent-2";
 const AUTH_COOKIE = "coach_auth";
 const PENDING_COOKIE = "coach_pending";
 const AUTH_TTL_S = 600;

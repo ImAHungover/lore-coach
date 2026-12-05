@@ -228,6 +228,9 @@ deploy each wait for the owner's word (skills `coach-code`, `coach-ux`, `coach-r
 | **C10** | Real Lore Online sign-in and events (switch from the stub), client secret set | Lore Online A1–A4 live |
 | **C10a** | Home, calendar, history and entry pages (§6.1): navigation, Today dashboard, month calendar, history with filters, read-only thought-record view with previous/next; nothing new stored | C10; added 2026-12-03 (owner) |
 | **C11** | Go live: D1 `--jurisdiction eu`, `coach.loredungeon.com` route, secrets, `APP_ORIGIN` + http→https redirect, Workers Logs without headers, cookies or query strings (the callback URL carries `code`, email links carry tokens), `docs/operations.md`, `docs/dpia.md`, privacy section to Lore Online; owner test | C10, C10a |
+| **C12** | Values (§6.2): pick 3–5 values from a list in `content/`, a line on what each means to you; a weekly "How much did I live by this?" 1–5 on the week page; Today and the weekly reminder lead to it | C11; `content/<lang>/values.md` checked; consent text v2 names values; **before deploy:** Lore Online publishes the updated Coach privacy section, and the owner decides how accounts that consented to v1 are asked; added 2026-12-05 (owner) |
+| **C13** | Quarterly goals (§6.2): 1–3 goals a quarter, each tied to a value, with an if–then plan; a weekly progress check on the week page; an end-of-quarter review and carry-over; a new kind on Today, calendar and history | C12; added 2026-12-05 (owner) |
+| **C14** | Personal shield (§6.2): a coat of arms built from your values, Big Five strengths, this quarter's goals and what you're proud of, with symbols, colours and your own motto; kept per quarter; print and SVG download | C12, C13, C3, C5; strengths texts checked; added 2026-12-05 (owner) |
 
 ### 6.1 C10a: home, calendar, history and entry pages
 Asked by the owner on 2026-12-03 after a UX review: today's home is a row of seven buttons, with nothing about
@@ -277,6 +280,82 @@ tables that exist and decrypts in memory, as "Your week" does.
 C0–C9 can be built before Lore Online's sign-in exists. The landing page at loredungeon.com stays "coming soon"
 until C11.
 
+
+### 6.2 C12–C14: values, quarterly goals and the personal shield
+Asked by the owner on 2026-12-05 ("tooling for self-awareness"; "values and maybe goals and goal settings for a
+quarter and track it"; the self-awareness coat of arms), after a comparison of options in the session. Planned, not
+started. They build on each other: values give goals their reason, and the shield shows both.
+
+Background, so the texts stay honest: the personal coat of arms is a widely used reflection exercise from values
+clarification (schools, coaching, therapy worksheets), not a validated test. Goals that fit a person's own values,
+combined with if–then plans ("implementation intentions"), made more progress in studies (Koestner et al. 2002);
+fewer goals at once work better. Coach promises none of this to the user.
+
+**Shared rules (all three):** every free-text field encrypted with `COACH_DATA_KEY`; every new table keyed by
+`account_id` with `ON DELETE CASCADE`, in `ACCOUNT_TABLES`, in the export (JSON and printable) and the delete; a
+migration per slice, append-only; the crisis box on every new page (they ask about one's life); fixed keys and ids
+only in URLs; EN/HU/DE for every string, longer texts in `content/` for the owner; a `hint.*` line and a Tools-menu
+entry for each tool; `docs/dpia.md` and `docs/privacy-coach.md` updated in the same slice (new data, same purpose,
+no new processor); nothing goes to Lore Online, the game or logs. Wording: these are the person's own values and
+goals; no "failed", no scores of a person's worth, no streak pressure.
+
+**C12 Values**
+- `content/<lang>/values.md`: about 30 values, each a word and one plain line (family, honesty, growth, freedom,
+  health, kindness, courage, curiosity, security, creativity…), built into `src/generated/` like the suggestions.
+- `/values`: pick 3–5 (tick boxes, order by "most important"), and for each an optional line "What it means to me"
+  (up to 200 characters). Up to 2 values of one's own (name encrypted) (Q7). Change any time.
+- Weekly check: "How much did I live by this lately?" 1–5 for each value, once per week (Monday-based, the
+  account's time zone), on the week page and on `/values`; a small trend per value (last 12 weeks), no totals.
+- Today: "Weekly values check" when not done this week. The existing weekly check-in reminder (Q3) opens the week
+  page, which now holds the check; no new reminder kind.
+- Tables (migration 0004): `value_choices` (account, slot = a list key or `own1`/`own2`, rank, encrypted JSON
+  {note, name}, times) and `value_checks` (account, week = local Monday, slot, 1–5, time of the last save). Calendar and history: the weekly check as an entry of a new kind (one colour token).
+
+**C13 Quarterly goals**
+- Quarters are calendar quarters in the account's time zone (Q8); goals can be set any day of the quarter.
+- `/goals`: this quarter's 1–3 goals (a hard cap) with progress bars; add, edit, delete. A goal has: what
+  (up to 120 characters), the value it serves (one of the person's values, or none), why (optional), and an if–then
+  plan in two fields "If…" / "then I…" (all encrypted). Progress is the person's own 0–100% in steps of 10 (Q9).
+- Weekly check: progress and one optional line per goal, on the week page next to the values check; Today shows it
+  when not done this week.
+- Review: from 14 days before the quarter ends (and after it), Today and `/goals` offer "Review your quarter": for
+  each goal, how it went (done / partly / not this time), what helped (optional), and keep, change or let go; "keep"
+  and "change" copy the goal into the next quarter. Past quarters stay readable at `/goals?q=YYYY-Qn`.
+- Reminders: a "quarter review" item in the reminders list (email and `.ics`), 7 days before the quarter ends.
+- Tables: `goals` (id, account, quarter, value, texts encrypted, outcome, review texts encrypted, times) and
+  `goal_checks` (account, goal, week, progress, note encrypted). Calendar and history show checks and reviews.
+
+**C14 Personal shield**
+- `/shield`: a shield in four parts and a motto, filled from what exists, each part with a symbol and a colour
+  the person picks:
+  - **My values:** the top 3 values.
+  - **My strengths:** one positive line for each Big Five trait from the latest test, from
+    `content/<lang>/strengths.md`; both ends of each scale are worded as strengths (e.g. low extraversion:
+    "You recharge in quiet and listen well"); never a judgement. Empty with a "Take the test" link if no test.
+  - **This quarter:** the goals' titles.
+  - **What I'm proud of:** up to 3 lines of one's own, with a "pick from my journal" list of this quarter's
+    entries to copy from (Q11).
+  - **Motto:** one's own words, up to 60 characters (encrypted).
+- Symbols: a small set (about 30) of Coach's own SVG icons drawn in the repository, inline in the page (the CSP
+  stays as it is), chosen with radio buttons, so it works without JavaScript (Q10). Colours: 5–6 heraldic tinctures
+  as tokens, readable in light and dark.
+- "Keep this quarter's shield" saves a frozen copy (encrypted JSON) so past shields can be looked back on; one per
+  quarter, the latest kept wins.
+- Print view and an SVG download made by the Worker (no canvas, no third-party fonts).
+- The shield is never shown in Lore Online or the game (Coach data stays in Coach); a later link would be an
+  opt-in of its own, with its own DPIA change.
+- Tables: `shield` (account, symbols and colours, motto and proud lines encrypted, times) and `shield_snapshots`
+  (account, quarter, data encrypted, time).
+
+**Tests (each slice):** caps (5 values, 2 own, 3 goals) refused with a message; one check per week, the week in
+the account's time zone across midnight and a time-zone change; another account's rows never shown; encrypted
+columns hold no plain text; export and delete include the new tables (the `ACCOUNT_TABLES` test); every page signed
+out and signed in, with the crisis box; quarter edges (31 March 23:30 local); carry-over copies only "keep" and
+"change"; the shield with no test, no goals or no values; the SVG download escapes the person's text.
+
+**Checks:** desktop and phone (375px), light and dark, EN and DE, keyboard only; pictures first for the shield
+(`coach-ux`, a trial copy) before it is built.
+
 ## 7. Choices
 | # | Choice | Answer |
 |---|---|---|
@@ -286,6 +365,11 @@ until C11.
 | Q4 | Keep the 50 raw answers, or only the five scores | Proposed: keep the answers (lets us fix a scoring mistake; shown in the export) |
 | Q5 | Default programme length | **Decided:** a guided 4-week programme in v1 |
 | Q6 | Band limits 39 / 60 | Proposed: keep; easy to change in one place |
+| Q7 | Own values beyond the list (C12) | Proposed: yes, up to 2, the name encrypted |
+| Q8 | What a "quarter" is (C13) | Proposed: calendar quarters (Jan–Mar…) in the account's time zone |
+| Q9 | How goal progress is measured (C13) | Proposed: the person's own 0–100% in steps of 10; no numeric targets in the first version |
+| Q10 | Shield symbols (C14) | Proposed: Coach's own small SVG set, drawn in the repository and approved by the owner; a third-party icon set only with a licence that allows it, bundled, never loaded from elsewhere |
+| Q11 | "What I'm proud of" on the shield (C14) | Proposed: the person's own lines, with journal entries offered to copy from |
 
 Content for the owner to check (drafts in `content/`): the 50 items in HU and DE, scale labels, suggestion texts in
 three languages, the 4-week programme texts, crisis pointers and the "not therapy" text.
@@ -555,3 +639,21 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   polish (test, reminders, journal), a space between name and hint for readers without CSS, a test that the question
   pages have no label. Left to the owner: the label is a filled pill like the current-menu highlight; a plain line is
   possible if it looks tappable. 263 tests. Committed and pushed; not deployed yet (owner: "Commit and push no deploy").
+- 2026-12-05: **C12–C14 planned** (owner: "Yes, plan all three"): values, quarterly goals with weekly tracking and
+  an end-of-quarter review, and the personal shield (coat of arms), §6 and §6.2; open choices Q7–Q11. Not started;
+  first step is drafting `content/<lang>/values.md` for the owner (drafted 2026-12-05: 30 values EN/HU/DE, intro and weekly-check question; owner to check). The tool hints (a16aa25) are still not deployed.
+- 2026-12-05: **C12 values built** (owner: "Looks good, build C12"); committed and pushed 2026-12-05 (owner: "Commit and push"), not deployed. `/values` (choose 3–5 from
+  `content/<lang>/values.md`, up to 2 own; notes; order; weekly 1–5 check; 12-week trend), the check also on the
+  week page, Today's list, History's new kind "Values check", Tools menu with hint, export (JSON and printable) and
+  delete; migration `0004_values.sql`; encryption purpose `value`; stylesheet v24; DPIA, privacy section and runbook
+  updated. Review (coach-reviewer, Opus, high): **fix first**; fixed: the consent text did not name values (major:
+  EN/HU/DE consent now names values, weekly ratings and beliefs as a special category, `CONSENT_VERSION`
+  `coach-consent-2`); an own value that can't be opened was deleted by an unchanged save (now kept unless unticked,
+  a new name typed over it is a new value without its scores); a notes form from an older tab wiped notes it did not
+  show; a note on an unreadable own value blanked its name; past weeks with scores for removed values showed an empty
+  list; labels now name their value for screen readers and the scale's meaning is tied to each group; docs. 288
+  tests. Checked in the browser with the dev stub (DE dark desktop, EN light phone 375px). **Open before deploy:**
+  Lore Online publishes the new privacy section; the owner decides whether accounts that consented to v1 see a
+  notice or consent again; Q7 (own values) as built is the proposal, not yet confirmed.
+  Re-check by the same reviewer: **ready**; its two new minors fixed (privacy section and DPIA now name values and
+  beliefs as a special category; a past week's score for a value no longer on the list gets a neutral label).

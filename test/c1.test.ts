@@ -18,7 +18,7 @@ describe("sign-in and consent (plan §5, contract §13.2)", () => {
     expect(await account(ALICE.sub)).toBeNull();
     const page = await b.fetch("/consent");
     const html = await page.text();
-    expect(html).toContain("special category");
+    expect(html).toContain("special categories");
     expect(html).toContain('name="agree"');
     expect(html).not.toMatch(/name="agree"[^>]*checked/); // explicit: never pre-ticked
     const csrf = /name="_csrf" value="([^"]+)"/.exec(html)?.[1] ?? "";

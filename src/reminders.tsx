@@ -1,8 +1,8 @@
 // Reminders (plan §1, slices C8 and C9): what and when (daily gratitude, weekly check-in, Big Five again every 3
-// months, programme days, own reminders on chosen days), kept as local rules in the account's time zone. Each can go
-// into the user's calendar app as a calendar file (.ics), and by email to a confirmed address (src/reminder-email.tsx,
-// sent by src/mail-cron.ts). next_at is set only for reminders that go by email (src/schedule.ts). A custom
-// reminder's label is the user's own text, so it is encrypted (purpose "reminder").
+// months, programme days, the quarter review (C13), own reminders on chosen days), kept as local rules in the
+// account's time zone. Each can go into the user's calendar app as a calendar file (.ics), and by email to a confirmed
+// address (src/reminder-email.tsx, sent by src/mail-cron.ts). next_at is set only for reminders that go by email
+// (src/schedule.ts). A custom reminder's label is the user's own text, so it is encrypted (purpose "reminder").
 import { Hono, type Context } from "hono";
 import { hmac, randomToken } from "./crypto";
 import { encryptJson } from "./crypt";
@@ -15,6 +15,7 @@ import { Layout } from "./layout";
 import { Purpose } from "./ui";
 import { dayOf } from "./programme";
 import { DAYS, PROGRAMME_ID } from "./programme-data";
+import { REVIEW_REMINDER_DAYS, reviewDatesFrom } from "./goals-data";
 import { emailState, MAX_EMAIL, type EmailState } from "./reminder-email";
 import { FIXED_DAYS, isKind, KINDS, REMINDER_META as META, type Kind } from "./reminder-kinds";
 import { ALL_DAYS, firstDate, recomputeAccount, retakeDate, RETAKE_MONTHS, weeklyRule } from "./schedule";
@@ -57,6 +58,7 @@ function nameOf(r: Reminder, t: T): string {
 function whenText(r: Reminder, t: T, lang: Lang): string {
   if (r.kind === "programme") return fill(t("reminders.when.programme"), { time: r.time });
   if (r.kind === "big5_retake") return fill(t("reminders.when.months"), { n: String(RETAKE_MONTHS), time: r.time });
+  if (r.kind === "quarter_review") return fill(t("reminders.when.quarter"), { n: String(REVIEW_REMINDER_DAYS), time: r.time });
   if (r.days === ALL_DAYS) return fill(t("reminders.when.daily"), { time: r.time });
   const names = weekdays(lang, "short").filter((_, i) => (r.days >> i) & 1);
   return fill(t("reminders.when.days"), { days: names.join(", "), time: r.time });
@@ -275,6 +277,10 @@ async function events(c: Context<AppEnv>, account: Account, items: Reminder[]): 
       }
       date = retakeDate(lastTest, today);
       rrule = `FREQ=MONTHLY;INTERVAL=${RETAKE_MONTHS}`;
+    } else if (r.kind === "quarter_review") {
+      // 7 days before the last day of March, June, September and December (BYMONTHDAY=-8: the 8th day from the end).
+      date = reviewDatesFrom(today, 1)[0]!;
+      rrule = `FREQ=YEARLY;BYMONTH=3,6,9,12;BYMONTHDAY=-${REVIEW_REMINDER_DAYS + 1}`;
     } else {
       date = firstDate(r.days, today);
       rrule = weeklyRule(r.days);
@@ -380,6 +386,8 @@ async function formPage(c: Context<AppEnv>, id: string | null, d: Draft, notice:
           <p>{fill(t("reminders.retakeHow"), { n: String(RETAKE_MONTHS) })}</p>
         ) : d.kind === "programme" ? (
           <p>{fill(t("reminders.programmeHow"), { n: String(DAYS) })}</p>
+        ) : d.kind === "quarter_review" ? (
+          <p>{fill(t("reminders.quarterHow"), { n: String(REVIEW_REMINDER_DAYS) })}</p>
         ) : (
           <fieldset class="column" aria-invalid={notice === "days" ? "true" : undefined}>
             <legend>{t("reminders.days")}</legend>

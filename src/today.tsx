@@ -20,6 +20,7 @@ import { shiftDay, todayIn } from "./journal";
 import { Layout } from "./layout";
 import { dayOf } from "./programme";
 import { DAYS, PROGRAMME_ID } from "./programme-data";
+import { quarterOf, quarterStart, REVIEW_LATE_DAYS, reviewOpen, shiftQuarter } from "./goals-data";
 import { retakeDate } from "./schedule";
 import { formToken, type Account } from "./session";
 import { dayWords, Dots, Legend, Rows } from "./ui";
@@ -44,7 +45,9 @@ export async function todayPage(c: Context<AppEnv>) {
   const monday = mondayOf(today);
   const sunday = shiftDay(monday, 6);
   const db = c.env.DB;
-  const [recent, week, weekPlans, ahead, prog, big5, gToday, vals] = await Promise.all([
+  const quarter = quarterOf(today);
+  const lastQuarter = shiftQuarter(quarter, -1);
+  const [recent, week, weekPlans, ahead, prog, big5, gToday, vals, gl] = await Promise.all([
     activities(c, account, t, shiftDay(today, -(RECENT_DAYS - 1)), today),
     activities(c, account, t, monday, sunday),
     planned(c, account, t, monday, sunday),
@@ -58,6 +61,15 @@ export async function todayPage(c: Context<AppEnv>) {
     )
       .bind(account.account_id, monday)
       .first<{ chosen: number; checked: number }>(),
+    // Goals (C13): this quarter's goals and this week's checks of them; goals not yet reviewed, this quarter and last.
+    db.prepare(
+      `SELECT (SELECT COUNT(*) FROM goals WHERE account_id = ?1 AND quarter = ?2) AS goals,
+              (SELECT COUNT(*) FROM goal_checks k JOIN goals g ON g.id = k.goal_id WHERE k.account_id = ?1 AND g.quarter = ?2 AND k.week = ?3) AS checked,
+              (SELECT COUNT(*) FROM goals WHERE account_id = ?1 AND quarter = ?2 AND reviewed_at IS NULL) AS open,
+              (SELECT COUNT(*) FROM goals WHERE account_id = ?1 AND quarter = ?4 AND reviewed_at IS NULL) AS openBefore`,
+    )
+      .bind(account.account_id, quarter, monday, lastQuarter)
+      .first<{ goals: number; checked: number; open: number; openBefore: number }>(),
   ]);
 
   const hour = Number(timeOf(now, tz).slice(0, 2));
@@ -92,6 +104,32 @@ export async function todayPage(c: Context<AppEnv>) {
       title: t("dash.todo.values"),
       meta: t(done ? "dash.todo.valuesDone" : "dash.todo.valuesOpen"),
       href: "/values",
+      action: "dash.action.open",
+    });
+  }
+  if (gl && gl.goals > 0) {
+    const done = gl.checked > 0;
+    todos.push({
+      done,
+      title: t("dash.todo.goals"),
+      meta: t(done ? "dash.todo.goalsDone" : "dash.todo.goalsOpen"),
+      href: "/goals",
+      action: "dash.action.open",
+    });
+  }
+  // The quarter review: this quarter's from 14 days before its end; last quarter's for 30 days into this one.
+  const reviewQ =
+    gl && gl.open > 0 && reviewOpen(quarter, today)
+      ? quarter
+      : gl && gl.openBefore > 0 && today < shiftDay(quarterStart(quarter), REVIEW_LATE_DAYS)
+        ? lastQuarter
+        : null;
+  if (reviewQ) {
+    todos.push({
+      done: false,
+      title: t("dash.todo.review"),
+      meta: fill(t("dash.todo.reviewMeta"), { quarter: fill(t("goals.quarterName"), { n: reviewQ.slice(6), year: reviewQ.slice(0, 4) }) }),
+      href: `/goals/review?q=${reviewQ}`,
       action: "dash.action.open",
     });
   }

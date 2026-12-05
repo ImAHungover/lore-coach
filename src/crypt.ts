@@ -1,5 +1,5 @@
 // Coach's own encryption of free text (plan §2, slice C5): journal entries, thought records, the reminder email and
-// own reminders' labels (C8), and the notes and own names of values (C12).
+// own reminders' labels (C8), the notes and own names of values (C12), and quarterly goals and their checks (C13).
 // D1 is encrypted at rest by Cloudflare; this adds "a database export or console view shows only ciphertext".
 //
 // - Master key: the Worker secret COACH_DATA_KEY (32 random bytes, base64). Never in git or logs.
@@ -10,7 +10,7 @@
 import { b64url, b64urlDecode } from "./crypto";
 import { MisconfiguredError } from "./errors";
 
-export type Purpose = "gratitude" | "thought" | "email" | "reminder" | "value";
+export type Purpose = "gratitude" | "thought" | "email" | "reminder" | "value" | "goal";
 
 const enc = new TextEncoder();
 const dec = new TextDecoder("utf-8", { fatal: true, ignoreBOM: false });

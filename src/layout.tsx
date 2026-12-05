@@ -190,7 +190,7 @@ export function ToolList({ t, results = false, id = "tools" }: { t: T; results?:
   // Each tool: address, name, and a short hint saying what it is for (owner, 2026-12-04).
   const groups: [MsgKey, [string, MsgKey, MsgKey][]][] = [
     ["tools.write", [["/journal", "nav.journal", "hint.journal"], ["/thoughts", "nav.thoughts", "hint.thoughts"]]],
-    ["tools.grow", [["/programme", "nav.programme", "hint.programme"], ["/week", "nav.week", "hint.week"]]],
+    ["tools.grow", [["/programme", "nav.programme", "hint.programme"], ["/goals", "nav.goals", "hint.goals"], ["/week", "nav.week", "hint.week"]]],
     [
       "tools.know",
       [

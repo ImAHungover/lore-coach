@@ -80,6 +80,8 @@ const SECTIONS: [keyof Export, MsgKey][] = [
   ["programme", "print.programme"],
   ["values", "print.values"],
   ["valueChecks", "print.valueChecks"],
+  ["goals", "print.goals"],
+  ["goalChecks", "print.goalChecks"],
   ["reminders", "print.reminders"],
   ["reminderEmail", "print.email"],
   ["confirmationEmailsSent", "print.confirmSends"],

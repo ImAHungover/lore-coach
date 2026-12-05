@@ -1,13 +1,14 @@
 // When reminders happen (plan §2 "Time": local rules plus the next send time in UTC). The rules are the account's
 // own: days of the week and a time of day in its IANA zone, or every 3 months for the Big Five retake. next_at is
 // the next email send time in UTC ms, kept only for reminders sent by email to a confirmed address (C9).
+import { reviewDatesFrom } from "./goals-data";
 import { shiftDay, todayIn } from "./journal";
 
 export const ALL_DAYS = 127; // bit 0 = Monday … bit 6 = Sunday
 export const RETAKE_MONTHS = 3;
 
 /** Reminder kinds that repeat on days of the week (everything except the retake). */
-export type RuleKind = "gratitude" | "checkin" | "big5_retake" | "programme" | "custom";
+export type RuleKind = "gratitude" | "checkin" | "big5_retake" | "programme" | "custom" | "quarter_review";
 
 const dayIndex = (d: string) => (new Date(`${d}T12:00:00Z`).getUTCDay() + 6) % 7; // 0 Monday … 6 Sunday
 
@@ -81,12 +82,20 @@ export function zonedToUtc(date: string, time: string, tz: string): number {
 export type Rule = { kind: RuleKind; days: number; time: string };
 
 /**
- * The first send time after `afterMs`. Weekly rules: the next day in the mask at the time. The retake: `anchor`
- * (the later of the last test and the last retake reminder sent) plus 3 months; when that has passed, the next day
- * from today whose time is still ahead (an overdue retake is reminded of tomorrow, not 3 months later).
+ * The first send time after `afterMs`. The quarter review: 7 days before the quarter's last day. Weekly rules: the
+ * next day in the mask at the time. The retake: `anchor` (the later of the last test and the last retake reminder
+ * sent) plus 3 months; when that has passed, the next day from today whose time is still ahead (an overdue retake is
+ * reminded of tomorrow, not 3 months later).
  */
 export function nextSendAt(rule: Rule, tz: string, afterMs: number, anchor: string | null = null): number {
   const today = todayIn(tz, afterMs);
+  if (rule.kind === "quarter_review") {
+    // 7 days before each quarter ends (C13): the first of the next two such days whose time is still ahead.
+    for (const d of reviewDatesFrom(today, 2)) {
+      const t = zonedToUtc(d, rule.time, tz);
+      if (t > afterMs) return t;
+    }
+  }
   if (rule.kind === "big5_retake") {
     let due = retakeDate(anchor, today);
     let t = zonedToUtc(due, rule.time, tz);

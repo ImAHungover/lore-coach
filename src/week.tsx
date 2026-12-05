@@ -12,6 +12,8 @@ import { daysBetween } from "./programme";
 import { DAYS, PROGRAMME_ID } from "./programme-data";
 import { formToken, requireAccount, type Account } from "./session";
 import { CheckForm, loadValues, weekScores } from "./values";
+import { GoalCheckForm, goalTitle, loadGoals, weekGoalChecks, type GoalBody } from "./goals";
+import { quarterOf } from "./goals-data";
 import { valuesText } from "./values-data";
 import type { ThoughtBody } from "./thoughts";
 
@@ -47,9 +49,15 @@ week.get("/", async (c) => {
   const local = (ms: number) => todayIn(tz, ms);
   const inWeek = (d: string) => d >= start && d <= end;
 
-  const [mine, scores, gRows, tRows, bRows, prog] = await Promise.all([
+  const [mine, scores, myGoals, goalChecks, pastGoals, gRows, tRows, bRows, prog] = await Promise.all([
     loadValues(c, account, lang),
     weekScores(c, account, start),
+    // Goals (C13): this quarter's goals for the check; for a past week, the goals it checked.
+    loadGoals(c, account, quarterOf(today)),
+    weekGoalChecks(c, account, start),
+    db.prepare("SELECT g.id, g.body_enc, k.progress FROM goal_checks k JOIN goals g ON g.id = k.goal_id WHERE k.account_id = ? AND k.week = ? ORDER BY g.created_at")
+      .bind(id, start)
+      .all<{ id: string; body_enc: string; progress: number }>(),
     db.prepare("SELECT entry_date, body_enc FROM gratitude_entries WHERE account_id = ? AND entry_date BETWEEN ? AND ? ORDER BY entry_date")
       .bind(id, start, end)
       .all<{ entry_date: string; body_enc: string }>(),
@@ -87,7 +95,10 @@ week.get("/", async (c) => {
     }
   }
   const notice = c.req.query("notice");
-  const empty = scores.size === 0 && gratitude.length === 0 && thoughtList.length === 0 && tests.length === 0 && progDays === 0;
+  const pastGoalList = await Promise.all(
+    pastGoals.results.map(async (r) => ({ id: r.id, progress: r.progress, body: await openBody<GoalBody>(c, account, "goal", r.body_enc) })),
+  );
+  const empty = scores.size === 0 && goalChecks.size === 0 && gratitude.length === 0 && thoughtList.length === 0 && tests.length === 0 && progDays === 0;
 
   return c.html(
     <Layout lang={lang} t={t} title={t("nav.week")} path="/week" account={account} csrf={csrf} crisis>
@@ -204,6 +215,44 @@ week.get("/", async (c) => {
             );
           })}
         </ul>
+      )}
+
+      <h2>{t("nav.goals")}</h2>
+      {notice === "goalsChecked" ? (
+        <p class="ok" role="status">
+          {t("goals.checkSaved")}
+        </p>
+      ) : null}
+      {start === thisMonday && myGoals.length ? (
+        <>
+          <GoalCheckForm t={t} csrf={csrf} list={myGoals} checks={goalChecks} back="week" />
+          {/* A week that spans two quarters: checks of last quarter's goals made earlier this week. */}
+          {pastGoalList.some((g) => !myGoals.some((m) => m.id === g.id)) ? (
+            <ul class="entries">
+              {pastGoalList
+                .filter((g) => !myGoals.some((m) => m.id === g.id))
+                .map((g) => (
+                  <li>
+                    {goalTitle(g, t)}: {String(g.progress)} %
+                  </li>
+                ))}
+            </ul>
+          ) : null}
+        </>
+      ) : pastGoalList.length ? (
+        <ul class="entries">
+          {pastGoalList.map((g) => (
+            <li>
+              {goalTitle(g, t)}: {String(g.progress)} %
+            </li>
+          ))}
+        </ul>
+      ) : start === thisMonday ? (
+        <p class="note">
+          <a href="/goals">{t("goals.weekSet")}</a>
+        </p>
+      ) : (
+        <p class="note">{t("goals.weekNone")}</p>
       )}
 
       <h2>{t("week.questions")}</h2>

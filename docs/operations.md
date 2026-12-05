@@ -22,7 +22,7 @@ before the first deploy; update it with every change to the setup (`coach-docs`)
 |---|---|---|
 | `COACH_COOKIE_KEY` | seals sign-in cookies and form tokens | make a new one: everyone is signed out, nothing else lost |
 | `LORE_CLIENT_SECRET` | client `coach`'s secret from Lore Online | ask the Lore Online session for a new one |
-| `COACH_DATA_KEY` | Coach's own encryption of journal text, thought records, reminder labels, values notes and own value names, and email | **every encrypted entry becomes unreadable.** Keep a copy in the owner's password manager. Never change it without a planned re-encryption |
+| `COACH_DATA_KEY` | Coach's own encryption of journal text, thought records, reminder labels, values notes and own value names, goals and their weekly lines and reviews, and email | **every encrypted entry becomes unreadable.** Keep a copy in the owner's password manager. Never change it without a planned re-encryption |
 
 Set with `npx wrangler secret put NAME --env production` (it asks for the value). Check names with
 `npx wrangler secret list --env production`.

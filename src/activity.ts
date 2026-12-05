@@ -5,13 +5,14 @@ import { openBody } from "./forms";
 import type { AppEnv } from "./http";
 import { fill, type Lang, type MsgKey, type T } from "./i18n";
 import { shiftDay, todayIn, type GratitudeBody } from "./journal";
+import { reviewDatesFrom } from "./goals-data";
 import { DAYS, PROGRAMME_ID, programmeText } from "./programme-data";
 import { isKind, REMINDER_META } from "./reminder-kinds";
 import { ALL_DAYS, retakeDate } from "./schedule";
 import type { Account } from "./session";
 import type { Mood, ThoughtBody } from "./thoughts";
 
-export const KINDS = ["journal", "thought", "test", "programme", "values", "reminder"] as const;
+export const KINDS = ["journal", "thought", "test", "programme", "values", "goals", "reminder"] as const;
 export type Kind = (typeof KINDS)[number];
 export const KIND_LABEL: Record<Kind, MsgKey> = {
   journal: "kind.journal",
@@ -19,6 +20,7 @@ export const KIND_LABEL: Record<Kind, MsgKey> = {
   test: "kind.test",
   programme: "kind.programme",
   values: "kind.values",
+  goals: "kind.goals",
   reminder: "kind.reminder",
 };
 
@@ -122,7 +124,7 @@ export async function activities(
   const fromMs = Date.parse(`${shiftDay(from, -1)}T00:00:00Z`);
   const toMs = Date.parse(`${shiftDay(to, 2)}T00:00:00Z`);
   const inRange = (d: string) => d >= from && d <= to;
-  const [g, th, b5, prog, vc] = await Promise.all([
+  const [g, th, b5, prog, vc, gc, gr] = await Promise.all([
     want("journal")
       ? db.prepare("SELECT entry_date, body_enc, created_at FROM gratitude_entries WHERE account_id = ? AND entry_date BETWEEN ? AND ? ORDER BY entry_date DESC LIMIT ?")
           .bind(id, from, to, READ_LIMIT)
@@ -145,6 +147,17 @@ export async function activities(
           .bind(id, fromMs, toMs, READ_LIMIT)
           .all<{ week: string; at: number; n: number }>()
       : null,
+    // Goals (C13): the weekly check, one item per week; the review, one item per quarter.
+    want("goals")
+      ? db.prepare("SELECT week, MAX(checked_at) AS at, COUNT(*) AS n FROM goal_checks WHERE account_id = ? AND checked_at BETWEEN ? AND ? GROUP BY week ORDER BY at DESC LIMIT ?")
+          .bind(id, fromMs, toMs, READ_LIMIT)
+          .all<{ week: string; at: number; n: number }>()
+      : null,
+    want("goals")
+      ? db.prepare("SELECT quarter, MAX(reviewed_at) AS at, COUNT(*) AS n FROM goals WHERE account_id = ? AND reviewed_at BETWEEN ? AND ? GROUP BY quarter ORDER BY at DESC LIMIT ?")
+          .bind(id, fromMs, toMs, READ_LIMIT)
+          .all<{ quarter: string; at: number; n: number }>()
+      : null,
   ]);
   // A kind that hit the limit may be missing older rows: everything from its oldest day read back is left out
   // (that day may be partial), so a page never shows a gap without saying so. If even `to` was cut, `to` is kept.
@@ -155,6 +168,8 @@ export async function activities(
     ...full(th?.results, (r) => todayIn(tz, r.created_at)),
     ...full(b5?.results, (r) => todayIn(tz, r.taken_at)),
     ...full(vc?.results, (r) => todayIn(tz, r.at)),
+    ...full(gc?.results, (r) => todayIn(tz, r.at)),
+    ...full(gr?.results, (r) => todayIn(tz, r.at)),
   ].sort();
   const last = cuts[cuts.length - 1];
   // A cut before `from` fell in the read-around buffer: every day in range was read in full, so nothing is cut.
@@ -186,6 +201,16 @@ export async function activities(
   for (const r of vc?.results ?? []) {
     const d = todayIn(tz, r.at);
     if (inRange(d) && keep(d)) out.push({ kind: "values", date: d, ms: r.at, title: t("act.valuesChecked"), meta: fill(t("act.valuesMeta"), { n: String(r.n) }), href: "/values" });
+  }
+  for (const r of gc?.results ?? []) {
+    const d = todayIn(tz, r.at);
+    if (inRange(d) && keep(d)) out.push({ kind: "goals", date: d, ms: r.at, title: t("act.goalsChecked"), meta: fill(t("act.goalsMeta"), { n: String(r.n) }), href: "/goals" });
+  }
+  for (const r of gr?.results ?? []) {
+    const d = todayIn(tz, r.at);
+    const q = { n: r.quarter.slice(6), year: r.quarter.slice(0, 4) };
+    if (inRange(d) && keep(d))
+      out.push({ kind: "goals", date: d, ms: r.at, title: t("act.quarterReviewed"), meta: fill(t("goals.quarterName"), q), href: `/goals?q=${r.quarter}` });
   }
   if (prog && prog.programme === PROGRAMME_ID) {
     for (let n = 1; n <= DAYS; n++) {
@@ -225,12 +250,17 @@ export async function planned(c: Context<AppEnv>, a: Account, t: T, from: string
       const label = await openBody<string>(c, a, "reminder", r.label);
       if (label !== "unreadable" && label) title = label;
     }
-    const kind: Kind = r.kind === "gratitude" ? "journal" : r.kind === "big5_retake" ? "test" : r.kind === "programme" ? "programme" : "reminder";
+    const kind: Kind =
+      r.kind === "gratitude" ? "journal" : r.kind === "big5_retake" ? "test" : r.kind === "programme" ? "programme" : r.kind === "quarter_review" ? "goals" : "reminder";
     const how = r.email ? t("reminders.byEmail") : t("plan.calendarApp");
     const base = { kind, time: r.time_local, title, how, href: meta.path };
     if (r.kind === "big5_retake") {
       const d = retakeDate(last?.t ? todayIn(tz, last.t) : null, today);
       if (d >= start && d <= to) out.push({ ...base, date: d, daily: false });
+      continue;
+    }
+    if (r.kind === "quarter_review") {
+      for (const d of reviewDatesFrom(start, 4)) if (d <= to) out.push({ ...base, date: d, daily: false });
       continue;
     }
     const mask = r.days & ALL_DAYS || ALL_DAYS;
@@ -248,16 +278,18 @@ export async function counts(c: Context<AppEnv>, a: Account): Promise<Record<Exc
   const db = c.env.DB;
   const id = a.account_id;
   const n = (sql: string) => db.prepare(sql).bind(id).first<{ n: number }>().then((r) => r?.n ?? 0);
-  const [journal, thought, test, prog, values] = await Promise.all([
+  const [journal, thought, test, prog, values, goalWeeks, reviews] = await Promise.all([
     n("SELECT COUNT(*) AS n FROM gratitude_entries WHERE account_id = ?"),
     n("SELECT COUNT(*) AS n FROM thought_records WHERE account_id = ?"),
     n("SELECT COUNT(*) AS n FROM big5_results WHERE account_id = ?"),
     programmeRow(c, a),
     n("SELECT COUNT(DISTINCT week) AS n FROM value_checks WHERE account_id = ?"),
+    n("SELECT COUNT(DISTINCT week) AS n FROM goal_checks WHERE account_id = ?"),
+    n("SELECT COUNT(DISTINCT quarter) AS n FROM goals WHERE account_id = ? AND reviewed_at IS NOT NULL"),
   ]);
   let programme = 0;
   if (prog && prog.programme === PROGRAMME_ID) for (let d = 1; d <= DAYS; d++) if (isDone(prog.done_days, d)) programme++;
-  return { journal, thought, test, programme, values };
+  return { journal, thought, test, programme, values, goals: goalWeeks + reviews };
 }
 
 /** The local date of the account's earliest entry, of one kind or of all (History's month list starts there), or null. */
@@ -269,11 +301,13 @@ export async function firstEntryDate(c: Context<AppEnv>, a: Account, kind?: Excl
             (SELECT MIN(created_at) FROM thought_records WHERE account_id = ?1) AS th,
             (SELECT MIN(taken_at) FROM big5_results WHERE account_id = ?1) AS b,
             (SELECT MIN(checked_at) FROM value_checks WHERE account_id = ?1) AS v,
+            MIN(COALESCE((SELECT MIN(checked_at) FROM goal_checks WHERE account_id = ?1), 9e15),
+                COALESCE((SELECT MIN(reviewed_at) FROM goals WHERE account_id = ?1), 9e15)) AS gl,
             (SELECT started_on FROM programmes WHERE account_id = ?1 AND programme = ?2) AS p,
             (SELECT done_days FROM programmes WHERE account_id = ?1 AND programme = ?2) AS pd`,
   )
     .bind(id, PROGRAMME_ID)
-    .first<{ g: string | null; th: number | null; b: number | null; v: number | null; p: string | null; pd: number | null }>();
+    .first<{ g: string | null; th: number | null; b: number | null; v: number | null; gl: number | null; p: string | null; pd: number | null }>();
   if (!row) return null;
   // The programme counts from its first ticked day (a programme with nothing ticked has no entries).
   let firstTick: string | null = null;
@@ -284,6 +318,7 @@ export async function firstEntryDate(c: Context<AppEnv>, a: Account, kind?: Excl
     test: row.b !== null ? todayIn(tz, row.b) : null,
     programme: firstTick,
     values: row.v !== null ? todayIn(tz, row.v) : null,
+    goals: row.gl !== null && row.gl < 9e15 ? todayIn(tz, row.gl) : null,
   };
   const dates = (kind ? [byKind[kind]] : Object.values(byKind)).filter((d): d is string => !!d);
   return dates.length ? dates.sort()[0]! : null;

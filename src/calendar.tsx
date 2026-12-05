@@ -196,6 +196,7 @@ export const HISTORY_TYPES: Record<string, Exclude<Kind, "reminder">> = {
   programme: "programme",
   test: "test",
   values: "values",
+  goals: "goals",
 };
 export const HISTORY_DAYS = 90;
 const MONTHS_LISTED = 12;
@@ -215,7 +216,7 @@ views.get("/history", async (c) => {
     counts(c, account),
     firstEntryDate(c, account, kind ?? undefined),
   ]);
-  const total = n.journal + n.thought + n.test + n.programme + n.values;
+  const total = n.journal + n.thought + n.test + n.programme + n.values + n.goals;
   // The month list: from this month back to the earliest entry's, at most 12.
   const months: string[] = [];
   if (firstDate) for (let m = today.slice(0, 7); m >= firstDate.slice(0, 7) && months.length < MONTHS_LISTED; m = shiftMonth(m, -1)) months.push(m);
@@ -244,6 +245,7 @@ views.get("/history", async (c) => {
     ["programme", t("kind.programme"), n.programme],
     ["test", t("kind.test"), n.test],
     ["values", t("kind.values"), n.values],
+    ["goals", t("kind.goals"), n.goals],
   ];
 
   return c.html(

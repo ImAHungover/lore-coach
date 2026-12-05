@@ -10,7 +10,7 @@
 ## Lore Dungeon Coach (coach.loredungeon.com)
 
 Coach is a free self-development app: a Big Five personality test, a gratitude journal, a thought record, a 4-week
-start programme, your values and reminders. You sign in with your Lore Dungeon account. Coach keeps its own data, separate from
+start programme, your values, quarterly goals and reminders. You sign in with your Lore Dungeon account. Coach keeps its own data, separate from
 the games and from your Lore Dungeon account.
 
 ### What Coach stores
@@ -24,6 +24,9 @@ Only after you agree on Coach's own consent page (see below), and only what you 
 - **Programme:** which days of the 4-week programme you have ticked off.
 - **Values:** the 3 to 5 values you pick (from a list or in your own words), their order, what each means to you, and
   your weekly 1–5 rating of how much you lived by each.
+- **Quarterly goals:** up to 3 goals a quarter in your own words (what, why, and an "if…, then I…" plan), which of your
+  values each is for, your weekly progress (0–100 %) with an optional line, and your end-of-quarter review (how it went,
+  what helped, and whether you keep it, change it or let it go).
 - **Reminders:** the days and times you choose, and an email address only if you add one for reminders (you confirm it
   by a link; every reminder email has a one-click unsubscribe). Reminder emails never contain your entries.
 - **Sign-in:** a sign-in record for your browser (a scrambled code, when it started and was last used). It ends after
@@ -34,7 +37,7 @@ Only after you agree on Coach's own consent page (see below), and only what you 
   can't create your account again.
 
 ### Sensitive data and your consent
-Test results, journal entries, thought records and your values can say a lot about your mental well-being and your
+Test results, journal entries, thought records, your values and goals can say a lot about your mental well-being and your
 beliefs. Under the GDPR they can be **health data** or **religious or philosophical beliefs**, special categories
 (Art. 9). Coach therefore relies on your **explicit consent** (Art. 9(2)(a) and
 Art. 6(1)(a)). Coach asks for it on its own page the first time you use it, separately from your Lore Dungeon account,
@@ -44,10 +47,10 @@ by deleting your Coach data (below). Withdrawing does not affect what happened b
 ### Where it is stored and who can read it
 - In Coach's own database on **Cloudflare D1, stored in the EU** ⚠ (created with Cloudflare's EU jurisdiction at go-live).
 - Cloudflare encrypts the database at rest. In addition, Coach **encrypts your journal entries, thought records, what
-  your values mean to you and the values you name yourself, the names of your own reminders and your reminder email
-  address** itself, so they are not readable even in a database
-  view. Test scores, mood ratings, which listed values you picked, the weekly value ratings and dates
-  are not encrypted this way.
+  your values mean to you and the values you name yourself, your goals, weekly goal lines and reviews, the names of your
+  own reminders and your reminder email address** itself, so they are not readable even in a database
+  view. Test scores, mood ratings, which listed values you picked, the weekly value ratings, goal progress, how a goal went and
+  what happens next, and dates are not encrypted this way.
 - **Only you** can see your Coach data in the app. Nobody reads your entries in normal operation. The operator can reach
   the database only for maintenance or when the law requires it.
 - Coach's server logs keep only short notes that something went wrong and of what kind, possibly with the page
@@ -74,7 +77,7 @@ by deleting your Coach data (below). Withdrawing does not affect what happened b
 
 ### Coach is not therapy
 Coach is a self-help tool, not therapy or medical care, and it does not diagnose. Its journal, thought-record,
-programme, values and results pages show where to get help in a crisis (in English, Hungarian and German).
+programme, values, goals and results pages show where to get help in a crisis (in English, Hungarian and German).
 
 ### Data protection impact assessment
 Coach processes special-category data, so it has its own data protection impact assessment (`docs/dpia.md`, drafted

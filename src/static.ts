@@ -1,7 +1,7 @@
 // The one stylesheet, served by the Worker (no CDN, no inline styles: CSP style-src 'self').
 // Bump the version in the path when the CSS changes, so the year-long cache never serves old CSS.
 
-export const STYLESHEET_PATH = "/static/app.v24.css";
+export const STYLESHEET_PATH = "/static/app.v25.css";
 
 /** Closes an open menu (Tools, New, account) on a click outside it or Esc. The menus work without it. */
 export const MENU_SCRIPT_PATH = "/static/menu.v1.js";
@@ -124,8 +124,8 @@ meter{width:100%;height:20px}
 .crisis p{margin:0 0 8px}
 .bottom{display:flex;flex-wrap:wrap;gap:16px;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);margin-top:32px}
 /* C10a: navigation, Today, Calendar, History, entry views */
-:root{--surface:#fff;--accent-soft:#e6efeb;--k-journal:#9a5a07;--k-thought:#2d5f9e;--k-test:#7a4a9e;--k-programme:#2f5d50;--k-values:#8a3b5c;--k-reminder:#5f5a52}
-@media (prefers-color-scheme:dark){:root{--surface:#211f25;--accent-soft:#1f3530;--k-journal:#e7b06a;--k-thought:#8db7ec;--k-test:#c9a3e8;--k-programme:#7cc4ad;--k-values:#e89bb9;--k-reminder:#aaa39a}}
+:root{--surface:#fff;--accent-soft:#e6efeb;--k-journal:#9a5a07;--k-thought:#2d5f9e;--k-test:#7a4a9e;--k-programme:#2f5d50;--k-values:#8a3b5c;--k-goals:#9c3d1e;--k-reminder:#5f5a52}
+@media (prefers-color-scheme:dark){:root{--surface:#211f25;--accent-soft:#1f3530;--k-journal:#e7b06a;--k-thought:#8db7ec;--k-test:#c9a3e8;--k-programme:#7cc4ad;--k-values:#e89bb9;--k-goals:#f0a283;--k-reminder:#aaa39a}}
 .top{max-width:none;padding:10px 24px;gap:16px;background:var(--surface);flex-wrap:nowrap}
 .primary{display:flex;gap:4px;align-items:center;margin:0 auto}
 .primary>a,.primary summary{padding:6px 14px;border-radius:8px;color:var(--fg);text-decoration:none;font-weight:500;cursor:pointer;list-style:none}
@@ -189,7 +189,7 @@ a.row-title:hover{text-decoration:underline}
 .chev{color:var(--muted);font-size:1.3rem;line-height:1}
 .tag{flex:none;display:inline-flex;align-items:center;gap:5px;font-size:.75rem;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid currentColor;color:var(--kc);white-space:nowrap}
 .tag::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
-.k-journal{--kc:var(--k-journal)}.k-thought{--kc:var(--k-thought)}.k-test{--kc:var(--k-test)}.k-programme{--kc:var(--k-programme)}.k-values{--kc:var(--k-values)}.k-reminder{--kc:var(--k-reminder)}
+.k-journal{--kc:var(--k-journal)}.k-thought{--kc:var(--k-thought)}.k-test{--kc:var(--k-test)}.k-programme{--kc:var(--k-programme)}.k-values{--kc:var(--k-values)}.k-goals{--kc:var(--k-goals)}.k-reminder{--kc:var(--k-reminder)}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--kc);flex:none}
 .dot.ring{background:transparent;border:1.5px solid var(--kc)}
 .dots{display:flex;gap:3px;justify-content:center;min-height:8px}
@@ -323,4 +323,12 @@ fieldset.scale label{display:inline-flex;align-items:center;gap:4px;min-height:3
 .trend .s1{height:20%}.trend .s2{height:40%}.trend .s3{height:60%}.trend .s4{height:80%}.trend .s5{height:100%}
 .trend .none{height:2px;background:var(--line)}
 .trend-label{margin:2px 0 0;font-size:.8rem}
+.goal-card{border:1px solid var(--line);border-left:4px solid var(--k-goals);border-radius:10px;padding:10px 14px;margin:0 0 12px;background:var(--surface)}
+.goal-card h2,.goal-card h3{margin:0 0 6px}
+.goal-card textarea{width:100%}
+.goal-progress{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.goal-progress meter{flex:1 1 140px;width:auto;accent-color:var(--k-goals)}
+fieldset.goal-check{border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:0 0 10px}
+fieldset.goal-check legend{font-weight:600;padding:0 4px}
+fieldset.goal-check input[type=text]{width:100%}
 `;

@@ -366,8 +366,8 @@ out and signed in, with the crisis box; quarter edges (31 March 23:30 local); ca
 | Q5 | Default programme length | **Decided:** a guided 4-week programme in v1 |
 | Q6 | Band limits 39 / 60 | Proposed: keep; easy to change in one place |
 | Q7 | Own values beyond the list (C12) | **Decided 2026-12-05 (owner: "Yes, keep them"):** yes, up to 2, the name encrypted |
-| Q8 | What a "quarter" is (C13) | Proposed: calendar quarters (Jan–Mar…) in the account's time zone |
-| Q9 | How goal progress is measured (C13) | Proposed: the person's own 0–100% in steps of 10; no numeric targets in the first version |
+| Q8 | What a "quarter" is (C13) | Proposed, built this way in C13: calendar quarters (Jan–Mar…) in the account's time zone |
+| Q9 | How goal progress is measured (C13) | Proposed, built this way in C13: the person's own 0–100% in steps of 10; no numeric targets in the first version |
 | Q10 | Shield symbols (C14) | Proposed: Coach's own small SVG set, drawn in the repository and approved by the owner; a third-party icon set only with a licence that allows it, bundled, never loaded from elsewhere |
 | Q11 | "What I'm proud of" on the shield (C14) | Proposed: the person's own lines, with journal entries offered to copy from |
 
@@ -661,3 +661,28 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   we can deploy without notification", so no notice and no new consent request. HU/DE wording of C12 (values list,
   hints, consent v2): "confirmed". Lore Online publishing the updated privacy section: "ok", still to happen before
   the deploy. Q7 (own values): "Yes, keep them", decided as built.
+- 2026-12-05: **C13 quarterly goals built** (owner: "build C13"), not committed. `/goals` (this quarter's 1–3 goals:
+  what, the value it serves, why, an if–then plan; the next quarter can be planned, past quarters read at
+  `/goals?q=YYYY-Qn`), add, change, delete; the weekly progress check (0–100 % in steps of 10 and an optional line) on
+  `/goals` and the week page; the review from 14 days before the quarter ends (how it went, what helped, keep / change /
+  let go; kept and changed goals copied once into the next quarter, or today's when reviewed late, while it has room);
+  Today's list (weekly goals check; the review, also for last quarter during the first 30 days); History's new kind
+  "Goals" (checks and reviews); Tools menu (Grow) with hint; the "quarter review" reminder kind (7 days before each
+  quarter ends; email, `.ics` with `BYMONTH=3,6,9,12;BYMONTHDAY=-8`, calendar); export (JSON and printable) and delete.
+  Migration `0005_goals.sql` (tables `goals`, `goal_checks`; `reminders` rebuilt to allow the new kind, rows and order
+  kept); encryption purpose `goal`; stylesheet v25. Consent text v2 now also names goals (v2 is not live yet, so no
+  new version); privacy section, DPIA and runbook updated. Q8 and Q9 built as proposed, not yet confirmed. 311 tests.
+  Checked in the browser with the dev stub: add, check, card (EN dark desktop), review page (DE dark), and at 375px in
+  light: goals, new, review, week, Today, history, the reminder form with no sideways scroll. HU/DE texts are drafts.
+  Review (coach-reviewer, Opus, high): **ready**, no blocker or major; six minors, fixed: review text typed for a goal
+  without both answers was dropped (now shown again, the goal's choices marked); a copy made at a review came back after
+  being deleted (now copied only on the first move to keep or change, and the page says a later change of mind means
+  deleting the copy); a "new goal" form sent again after its quarter ended could change that quarter's goal (the update
+  now matches the quarter); a week spanning two quarters hid last quarter's checks on the week page (now listed), and
+  a check form sent after the quarter changed said "saved" (now says nothing was saved); wording (past-quarter review
+  line, "from an earlier quarter", "Goals checked: n"). Left: the migration has no test with existing reminder rows
+  (the reviewer ran it by hand on SQLite with rows and foreign keys on: rows, order, indexes and the CHECK kept); the
+  review tests copy only "late" (the in-window copy is tested as a function); the goals words in the HU/DE consent
+  text are new drafts for the owner. 315 tests.
+- 2026-12-05: **C13 committed and pushed** to main (owner: "Commit and push"); not deployed. Before deploy: Lore
+  Online publishes the privacy section that names goals, the owner checks the HU/DE goals texts, Q8/Q9 confirmed.

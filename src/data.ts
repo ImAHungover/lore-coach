@@ -13,6 +13,8 @@ export const ACCOUNT_TABLES = [
   "confirm_sends",
   "value_checks",
   "value_choices",
+  "goal_checks",
+  "goals",
   "accounts",
 ] as const;
 
@@ -55,6 +57,10 @@ export type Export = {
   values: Record<string, unknown>[];
   /** The weekly "How much did I live by this?" scores (C12). */
   valueChecks: Record<string, unknown>[];
+  /** Quarterly goals (C13): the quarter, the value it serves, the texts, and the review. */
+  goals: Record<string, unknown>[];
+  /** Weekly goal checks (C13): the goal, the week's Monday, progress 0–100 and the optional line. */
+  goalChecks: Record<string, unknown>[];
   /** When confirmation emails were sent (the last 24 hours; kept for the sending limit). */
   confirmationEmailsSent: string[];
   /** Sign-in sessions: only how many and when, never the session hashes. */
@@ -65,7 +71,7 @@ const iso = (ms: unknown) => (typeof ms === "number" && ms > 0 ? new Date(ms).to
 
 export async function exportData(db: D1Database, accountId: string, decrypt: Decrypt): Promise<Export> {
   const all = async (sql: string) => (await db.prepare(sql).bind(accountId).all<Record<string, unknown>>()).results;
-  const [accounts, big5, gratitude, thoughts, programmes, emails, reminders, sessions, confirms, valueRows, checkRows] = await Promise.all([
+  const [accounts, big5, gratitude, thoughts, programmes, emails, reminders, sessions, confirms, valueRows, checkRows, goalRows, goalCheckRows] = await Promise.all([
     all("SELECT * FROM accounts WHERE account_id = ?"),
     all("SELECT * FROM big5_results WHERE account_id = ? ORDER BY taken_at"),
     all("SELECT * FROM gratitude_entries WHERE account_id = ? ORDER BY entry_date"),
@@ -77,6 +83,8 @@ export async function exportData(db: D1Database, accountId: string, decrypt: Dec
     all("SELECT sent_at FROM confirm_sends WHERE account_id = ? ORDER BY sent_at"),
     all("SELECT * FROM value_choices WHERE account_id = ? ORDER BY rank, slot"),
     all("SELECT * FROM value_checks WHERE account_id = ? ORDER BY week, slot"),
+    all("SELECT * FROM goals WHERE account_id = ? ORDER BY quarter, created_at, id"),
+    all("SELECT * FROM goal_checks WHERE account_id = ? ORDER BY week, goal_id"),
   ]);
   const a = accounts[0];
   const p = programmes[0];
@@ -174,6 +182,36 @@ export async function exportData(db: D1Database, accountId: string, decrypt: Dec
       }),
     ),
     valueChecks: checkRows.map((r) => ({ week: r.week, value: r.slot, score: r.score, checkedAt: iso(r.checked_at) })),
+    goals: await Promise.all(
+      goalRows.map(async (r) => {
+        const body = await decrypt(accountId, "goal", String(r.body_enc));
+        const b = body && typeof body === "object" && !("unreadable" in body) ? (body as Record<string, unknown>) : null;
+        const review = typeof r.review_enc === "string" ? await decrypt(accountId, "goal", r.review_enc) : null;
+        const rv = review && typeof review === "object" && !("unreadable" in review) ? (review as Record<string, unknown>) : null;
+        return {
+          id: r.id,
+          quarter: r.quarter,
+          value: r.value_slot ?? null,
+          ...(b ? { what: b.what ?? "", why: b.why ?? "", if: b.when ?? "", then: b.then ?? "" } : { entry: body }),
+          outcome: r.outcome ?? null,
+          nextStep: r.next_step ?? null,
+          ...(review === null ? { whatHelped: null } : rv ? { whatHelped: rv.helped ?? "" } : { whatHelped: review }),
+          reviewedAt: iso(r.reviewed_at),
+          carriedFrom: r.carried_from ?? null,
+          createdAt: iso(r.created_at),
+          updatedAt: iso(r.updated_at),
+        };
+      }),
+    ),
+    goalChecks: await Promise.all(
+      goalCheckRows.map(async (r) => ({
+        goal: r.goal_id,
+        week: r.week,
+        progress: r.progress,
+        note: typeof r.note_enc === "string" ? await decrypt(accountId, "goal", r.note_enc) : null,
+        checkedAt: iso(r.checked_at),
+      })),
+    ),
     confirmationEmailsSent: confirms.map((r) => iso(r.sent_at) ?? ""),
     sessions: sessions.map((s) => ({ createdAt: iso(s.created_at) ?? "", lastSeenAt: iso(s.last_seen_at) ?? "" })),
   };

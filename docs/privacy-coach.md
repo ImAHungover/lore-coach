@@ -10,7 +10,7 @@
 ## Lore Dungeon Coach (coach.loredungeon.com)
 
 Coach is a free self-development app: a Big Five personality test, a gratitude journal, a thought record, a 4-week
-start programme, your values, quarterly goals and reminders. You sign in with your Lore Dungeon account. Coach keeps its own data, separate from
+start programme, your values, quarterly goals, a personal shield (a coat of arms of yourself) and reminders. You sign in with your Lore Dungeon account. Coach keeps its own data, separate from
 the games and from your Lore Dungeon account.
 
 ### What Coach stores
@@ -27,6 +27,10 @@ Only after you agree on Coach's own consent page (see below), and only what you 
 - **Quarterly goals:** up to 3 goals a quarter in your own words (what, why, and an "if…, then I…" plan), which of your
   values each is for, your weekly progress (0–100 %) with an optional line, and your end-of-quarter review (how it went,
   what helped, and whether you keep it, change it or let it go).
+- **Your shield:** the symbol and colour you pick for each of its four parts, your motto and up to 3 lines about what
+  you're proud of (you can copy them from your gratitude journal), and the copies you choose to keep, one per quarter.
+  A kept copy also holds what the shield showed then: your top values, the strengths lines from your latest test and
+  that quarter's goal titles.
 - **Reminders:** the days and times you choose, and an email address only if you add one for reminders (you confirm it
   by a link; every reminder email has a one-click unsubscribe). Reminder emails never contain your entries.
 - **Sign-in:** a sign-in record for your browser (a scrambled code, when it started and was last used). It ends after
@@ -47,10 +51,10 @@ by deleting your Coach data (below). Withdrawing does not affect what happened b
 ### Where it is stored and who can read it
 - In Coach's own database on **Cloudflare D1, stored in the EU** ⚠ (created with Cloudflare's EU jurisdiction at go-live).
 - Cloudflare encrypts the database at rest. In addition, Coach **encrypts your journal entries, thought records, what
-  your values mean to you and the values you name yourself, your goals, weekly goal lines and reviews, the names of your
+  your values mean to you and the values you name yourself, your goals, weekly goal lines and reviews, your shield's motto, lines and kept copies, the names of your
   own reminders and your reminder email address** itself, so they are not readable even in a database
   view. Test scores, mood ratings, which listed values you picked, the weekly value ratings, goal progress, how a goal went and
-  what happens next, and dates are not encrypted this way.
+  what happens next, the shield's symbols and colours, and dates are not encrypted this way.
 - **Only you** can see your Coach data in the app. Nobody reads your entries in normal operation. The operator can reach
   the database only for maintenance or when the law requires it.
 - Coach's server logs keep only short notes that something went wrong and of what kind, possibly with the page
@@ -77,7 +81,7 @@ by deleting your Coach data (below). Withdrawing does not affect what happened b
 
 ### Coach is not therapy
 Coach is a self-help tool, not therapy or medical care, and it does not diagnose. Its journal, thought-record,
-programme, values, goals and results pages show where to get help in a crisis (in English, Hungarian and German).
+programme, values, goals, shield and results pages show where to get help in a crisis (in English, Hungarian and German).
 
 ### Data protection impact assessment
 Coach processes special-category data, so it has its own data protection impact assessment (`docs/dpia.md`, drafted

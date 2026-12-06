@@ -2,6 +2,9 @@
 import { decryptJson, decryptText, DecryptError, type Purpose } from "./crypt";
 
 /** Every table that holds account data, child tables first. accounts is last (its delete cascades to the rest). */
+/** The shield's parts in the order they are stored (src/shield-data.ts PART_KEYS). */
+const SHIELD_PARTS = ["values", "strengths", "quarter", "proud"];
+
 export const ACCOUNT_TABLES = [
   "sessions",
   "big5_results",
@@ -15,6 +18,8 @@ export const ACCOUNT_TABLES = [
   "value_choices",
   "goal_checks",
   "goals",
+  "shield_snapshots",
+  "shield",
   "accounts",
 ] as const;
 
@@ -61,6 +66,10 @@ export type Export = {
   goals: Record<string, unknown>[];
   /** Weekly goal checks (C13): the goal, the week's Monday, progress 0–100 and the optional line. */
   goalChecks: Record<string, unknown>[];
+  /** The shield (C14): each part's symbol and colour, the motto and the "proud" lines. */
+  shield: Record<string, unknown> | null;
+  /** Kept shields (C14): one frozen copy per quarter, as it was shown. */
+  shieldSnapshots: Record<string, unknown>[];
   /** When confirmation emails were sent (the last 24 hours; kept for the sending limit). */
   confirmationEmailsSent: string[];
   /** Sign-in sessions: only how many and when, never the session hashes. */
@@ -71,7 +80,7 @@ const iso = (ms: unknown) => (typeof ms === "number" && ms > 0 ? new Date(ms).to
 
 export async function exportData(db: D1Database, accountId: string, decrypt: Decrypt): Promise<Export> {
   const all = async (sql: string) => (await db.prepare(sql).bind(accountId).all<Record<string, unknown>>()).results;
-  const [accounts, big5, gratitude, thoughts, programmes, emails, reminders, sessions, confirms, valueRows, checkRows, goalRows, goalCheckRows] = await Promise.all([
+  const [accounts, big5, gratitude, thoughts, programmes, emails, reminders, sessions, confirms, valueRows, checkRows, goalRows, goalCheckRows, shieldRows, snapshotRows] = await Promise.all([
     all("SELECT * FROM accounts WHERE account_id = ?"),
     all("SELECT * FROM big5_results WHERE account_id = ? ORDER BY taken_at"),
     all("SELECT * FROM gratitude_entries WHERE account_id = ? ORDER BY entry_date"),
@@ -85,7 +94,10 @@ export async function exportData(db: D1Database, accountId: string, decrypt: Dec
     all("SELECT * FROM value_checks WHERE account_id = ? ORDER BY week, slot"),
     all("SELECT * FROM goals WHERE account_id = ? ORDER BY quarter, created_at, id"),
     all("SELECT * FROM goal_checks WHERE account_id = ? ORDER BY week, goal_id"),
+    all("SELECT * FROM shield WHERE account_id = ?"),
+    all("SELECT * FROM shield_snapshots WHERE account_id = ? ORDER BY quarter"),
   ]);
+  const sh = shieldRows[0];
   const a = accounts[0];
   const p = programmes[0];
   const e = emails[0];
@@ -211,6 +223,24 @@ export async function exportData(db: D1Database, accountId: string, decrypt: Dec
         note: typeof r.note_enc === "string" ? await decrypt(accountId, "goal", r.note_enc) : null,
         checkedAt: iso(r.checked_at),
       })),
+    ),
+    shield: sh
+      ? await (async () => {
+          const body = await decrypt(accountId, "shield", String(sh.body_enc));
+          const b = body && typeof body === "object" && !("unreadable" in body) ? (body as Record<string, unknown>) : null;
+          const parts = safeJson(sh.parts);
+          return {
+            parts: Array.isArray(parts)
+              ? parts.map((p, i) => ({ part: SHIELD_PARTS[i] ?? String(i), symbol: (p as Record<string, unknown>)?.sym ?? null, colour: (p as Record<string, unknown>)?.tint ?? null }))
+              : parts,
+            ...(b ? { motto: b.motto ?? "", proud: b.proud ?? [] } : { entry: body }),
+            createdAt: iso(sh.created_at),
+            updatedAt: iso(sh.updated_at),
+          };
+        })()
+      : null,
+    shieldSnapshots: await Promise.all(
+      snapshotRows.map(async (r) => ({ quarter: r.quarter, keptAt: iso(r.kept_at), shield: await decrypt(accountId, "shield", String(r.data_enc)) })),
     ),
     confirmationEmailsSent: confirms.map((r) => iso(r.sent_at) ?? ""),
     sessions: sessions.map((s) => ({ createdAt: iso(s.created_at) ?? "", lastSeenAt: iso(s.last_seen_at) ?? "" })),

@@ -7,7 +7,7 @@
 ## 1. Why a DPIA
 
 Coach stores self-reflection that can reveal a person's mental well-being: personality test answers and scores,
-gratitude entries, thought records with mood ratings, values (C12) such as "spirituality", and quarterly goals with their reviews (C13). These can be
+gratitude entries, thought records with mood ratings, values (C12) such as "spirituality", quarterly goals with their reviews (C13), and the personal shield that brings these together (C14). These can be
 **health data** or **religious or philosophical beliefs** (GDPR Art. 9). Processing special
 category data with a new technology on a public website is a case where a DPIA is expected (Art. 35, and the
 supervisory authorities' lists). It is written before go-live and reviewed with every change that adds data,
@@ -17,7 +17,7 @@ processors or purposes.
 
 | | |
 |---|---|
-| Purpose | Let a person take a Big Five test, keep a gratitude journal and thought records, follow a 4-week programme, name their values and rate weekly how they lived by them (C12), set quarterly goals, check them weekly and review them (C13), and set reminders, for their own self-development. Nothing else: no profiling, ads, analytics, AI or sharing |
+| Purpose | Let a person take a Big Five test, keep a gratitude journal and thought records, follow a 4-week programme, name their values and rate weekly how they lived by them (C12), set quarterly goals, check them weekly and review them (C13), see them together on a personal shield and keep a copy each quarter (C14), and set reminders, for their own self-development. Nothing else: no profiling, ads, analytics, AI or sharing |
 | Controller | the Lore Dungeon operator (the owner) ⚠ name and contact as in the Lore Dungeon privacy policy |
 | Processors | Cloudflare (Workers, D1, Workers Logs, Email Sending). Lore Online (the owner's own service) provides sign-in and sends account events; it receives no Coach data |
 | People | adults with a Lore Dungeon account who choose to use Coach ⚠ minimum age as in Lore Dungeon's terms |
@@ -29,15 +29,17 @@ processors or purposes.
 |---|---|---|---|
 | Coach-only account id (pairwise, not the game id), display name, language, time zone, consent time and version | `accounts` | Cloudflare at-rest encryption | until deleted |
 | Sign-in sessions (hash of a random id, times) | `sessions` | hash only | 1 day, removed within the next hour |
-| Big Five answers, scores, date, language | `big5_results` | at rest | until deleted |
-| Gratitude entries | `gratitude_entries` | **Coach's own encryption** (`COACH_DATA_KEY`) | until deleted |
+| Big Five answers, scores, date, language | `big5_results` | at rest | until deleted (the strengths lines frozen in a kept shield stay until that copy is deleted: C14) |
+| Gratitude entries | `gratitude_entries` | **Coach's own encryption** (`COACH_DATA_KEY`) | until deleted (a line copied onto the shield, or into a kept shield, stays there until that is changed or deleted: C14) |
 | Thought records (text encrypted; mood before/after as numbers) | `thought_records` | Coach's encryption for text | until deleted |
 | Programme ticks | `programmes` | at rest | until deleted |
 | Reminders (times, labels) | `reminders` | labels encrypted | until deleted |
 | Values: the list keys picked or own names, order, "what it means to me" (C12) | `value_choices` | notes and own names encrypted | until deleted; an own value's scores go when it is removed or renamed |
 | Weekly values check: week, value, 1–5 (C12) | `value_checks` | at rest | until deleted |
-| Quarterly goals: quarter, the value it serves, what / why / if–then (C13); the review: outcome, next step, what helped | `goals` | texts encrypted; quarter, value key, outcome and next step at rest | until deleted, or the goal is deleted |
+| Quarterly goals: quarter, the value it serves, what / why / if–then (C13); the review: outcome, next step, what helped | `goals` | texts encrypted; quarter, value key, outcome and next step at rest | until deleted, or the goal is deleted (its title in a kept shield stays until that copy is deleted: C14) |
 | Weekly goal check: goal, week, progress 0–100, an optional line (C13) | `goal_checks` | line encrypted | until deleted, or its goal is deleted |
+| Shield: a symbol and colour per part, motto, up to 3 "proud" lines (C14) | `shield` | motto and lines encrypted; symbols and colours at rest | until deleted |
+| Kept shields: one copy per quarter of what the shield showed (values, strengths lines, goal titles, motto, lines) (C14) | `shield_snapshots` | the whole copy encrypted | until deleted, or that copy is deleted |
 | Reminder email address, confirmation state | `reminder_email` | address encrypted; tokens stored as hashes | until removed by the person or Coach data deleted; never confirmed: a day after the link expires |
 | Confirmation emails sent (count for the sending limit) | `confirm_sends` | no address | 1 day |
 | Event ids from Lore Online | `lore_events` (`eid:`) | no account data | 30 days |
@@ -58,7 +60,7 @@ entries.
 - **Storage limit:** data stays while used; accounts unused for 24 months are deleted by Lore Online, which tells
   Coach to delete.
 - **Transparency:** Coach's section in the Lore Dungeon privacy policy (`docs/privacy-coach.md`), the consent page,
-  and "Coach is not therapy" with crisis pointers on every journal, thought-record, programme, values, goals and results page.
+  and "Coach is not therapy" with crisis pointers on every journal, thought-record, programme, values, goals, shield and results page.
 
 ## 4. Risks and measures
 
@@ -95,4 +97,7 @@ Review this DPIA when Coach adds data, a processor, a purpose, AI, sharing, or u
 Changes since the draft: 2026-12-05, C12 values (two tables, same purpose and processors, notes encrypted; values
 can say a lot about a person, e.g. "spirituality", so they are treated like the other entries). 2026-12-05, C13
 quarterly goals (two tables, a "quarter review" reminder kind; same purpose and processors; goal texts, weekly lines
-and reviews encrypted; the review wording avoids judging the person).
+and reviews encrypted; the review wording avoids judging the person). 2026-12-05, C14 personal shield (two tables;
+same purpose and processors; motto, lines and kept copies encrypted; the strengths lines word both ends of every
+Big Five scale as a strength, and the page says it is not a test or a score; the SVG download is made by the Worker,
+nothing is sent elsewhere).

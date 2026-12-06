@@ -368,8 +368,8 @@ out and signed in, with the crisis box; quarter edges (31 March 23:30 local); ca
 | Q7 | Own values beyond the list (C12) | **Decided 2026-12-05 (owner: "Yes, keep them"):** yes, up to 2, the name encrypted |
 | Q8 | What a "quarter" is (C13) | Proposed, built this way in C13: calendar quarters (Jan–Mar…) in the account's time zone |
 | Q9 | How goal progress is measured (C13) | Proposed, built this way in C13: the person's own 0–100% in steps of 10; no numeric targets in the first version |
-| Q10 | Shield symbols (C14) | Proposed: Coach's own small SVG set, drawn in the repository and approved by the owner; a third-party icon set only with a licence that allows it, bundled, never loaded from elsewhere |
-| Q11 | "What I'm proud of" on the shield (C14) | Proposed: the person's own lines, with journal entries offered to copy from |
+| Q10 | Shield symbols (C14) | Proposed, built this way in C14 (owner approved the mockups: "Build it like this"): Coach's own 16 SVG symbols in `src/shield-data.ts` (not the ~30 first planned: the form already repeats the grid four times), 7 heraldic colours; a third-party icon set only with a licence that allows it, bundled, never loaded from elsewhere |
+| Q11 | "What I'm proud of" on the shield (C14) | Proposed, built this way in C14: up to 3 lines of one's own, with this quarter's gratitude journal lines offered to copy from (ticked, read again on the server) |
 
 Content for the owner to check (drafts in `content/`): the 50 items in HU and DE, scale labels, suggestion texts in
 three languages, the 4-week programme texts, crisis pointers and the "not therapy" text.
@@ -686,3 +686,35 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   text are new drafts for the owner. 315 tests.
 - 2026-12-05: **C13 committed and pushed** to main (owner: "Commit and push"); not deployed. Before deploy: Lore
   Online publishes the privacy section that names goals, the owner checks the HU/DE goals texts, Q8/Q9 confirmed.
+- 2026-12-05: **C14 mockups** (owner: "start C14 mockups"): 8 pictures from a throwaway copy (shield page desktop light
+  and dark, kept shields, phone, new user; the change form desktop and phone). Owner: "Build it like this".
+- 2026-12-05: **C14 personal shield built** (owner: "Build it like this"), not committed. `/shield`: a shield in four
+  parts (my values: the top 3; my strengths: one line per Big Five trait and band from the latest test,
+  `content/<lang>/strengths.md`, a new owner-checked draft; this quarter's goal titles; what I'm proud of: up to 3
+  lines) and a motto on a ribbon. Parts with nothing to show are plain silver with a link to where they come from.
+  `/shield/edit`: a symbol (16, Coach's own, Q10) and a colour (7 tinctures; the symbol is dark on gold and silver,
+  light on the others) per part, the motto (60) and the lines (160 each), with this quarter's gratitude lines to tick
+  (Q11; read again on the server by date and index, cut at a word to fit). "Keep this quarter's shield" saves an
+  encrypted frozen copy (one per quarter, the latest wins), listed as thumbnails, viewable at `/shield?q=YYYY-Qn` and
+  deletable. `/shield/print` and `/shield/shield.svg` (made by the Worker, escaped, an attachment), both also for a kept
+  quarter. Migration 0006: `shield` (symbols and colours as keys, motto and lines encrypted, purpose "shield") and
+  `shield_snapshots`. Export (JSON and printable), delete, Tools menu ("Know yourself"), EN/HU/DE texts, consent text
+  (still coach-consent-2, not live) names the shield, privacy section, DPIA and operations updated. Stylesheet v29 (the
+  mockup copy had used v26–v28 in the dev browser). 343 tests (28 new). Browser (dev stub): the page, the change
+  form with a symbol, colour, motto, typed and picked lines saved, keep, the kept view, print, the SVG download
+  headers; EN light and dark at desktop, DE dark at 375px with no sideways scroll; no console errors. Not tested:
+  printing on paper, opening the SVG in other apps, real phones, Safari/Firefox, a screen reader.
+- 2026-12-05: **C14 review** (`coach-reviewer`, Opus, high effort): ready after fixes, no blocker or major. Fixed:
+  the motto is now in the shield's label (role="img" hid it from screen readers) and kept-shield thumbnails are
+  hidden from them; the DPIA says goal titles, journal lines and strengths lines copied into a kept shield stay until
+  that copy is deleted; a ticked journal line carries a short hash of its text, so one edited or deleted since the form
+  was shown saves nothing and says so (it was dropped or swapped silently); control characters are taken out of the
+  motto and lines (they made the SVG file invalid XML); "Keep" is not offered and refused while the motto and lines
+  can't be opened (it would have replaced a good copy with an empty one); HU strengths "ES middle" reworded ("a jó és a
+  nehéz időszakaidat", not only the low points). Tests added for each, and for the crisis box on the kept and print
+  views. Left: no test of keeping at a quarter edge (keep uses the same quarterOf/todayIn as goals, tested in C13);
+  delete is tested through the cascade (the c2 test checks ACCOUNT_TABLES against the schema); the goals delete help
+  text doesn't mention kept shields (the privacy section does). 348 tests.
+- 2026-12-06: **C14 committed and pushed** (owner: "Commit and push"), not deployed. Deploying C12–C14 still waits for
+  Lore Online's published privacy section (goals and the shield), the owner's check of the HU/DE texts and the
+  strengths lines, Q8–Q11, and the owner's word.

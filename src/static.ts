@@ -1,7 +1,7 @@
 // The one stylesheet, served by the Worker (no CDN, no inline styles: CSP style-src 'self').
 // Bump the version in the path when the CSS changes, so the year-long cache never serves old CSS.
 
-export const STYLESHEET_PATH = "/static/app.v25.css";
+export const STYLESHEET_PATH = "/static/app.v29.css";
 
 /** Closes an open menu (Tools, New, account) on a click outside it or Esc. The menus work without it. */
 export const MENU_SCRIPT_PATH = "/static/menu.v1.js";
@@ -331,4 +331,38 @@ fieldset.scale label{display:inline-flex;align-items:center;gap:4px;min-height:3
 fieldset.goal-check{border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:0 0 10px}
 fieldset.goal-check legend{font-weight:600;padding:0 4px}
 fieldset.goal-check input[type=text]{width:100%}
+.shield-svg{display:block;width:100%;height:auto;color:var(--fg)}
+.shield-wrap{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:28px;align-items:start;margin:8px 0 20px}
+.shield-fig{margin:0}.shield-fig figcaption{text-align:center;margin-top:8px}
+.shield-parts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.shield-part{margin:0;padding:14px 16px}
+.shield-part-head{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+.shield-chip{display:inline-flex;flex:none;width:24px;height:24px;vertical-align:middle}
+.shield-chip.blank{border:2px dashed var(--line);border-radius:5px;width:20px;height:20px}
+.shield-list{margin:0;padding-left:1.1rem;overflow-wrap:anywhere}.shield-list li{margin:0 0 4px}.shield-list.small{font-size:.92rem}
+.shield-actions{align-items:center;margin:0 0 8px}.shield-actions .button{line-height:1.4}
+.shield-past{list-style:none;padding:0;margin:8px 0 0;display:flex;gap:16px;flex-wrap:wrap}
+.shield-past a{display:flex;flex-direction:column;align-items:center;gap:6px;width:104px;font-size:.9rem;text-align:center}
+.shield-past svg{width:72px}
+.shield-edit{border:1px solid var(--line);border-radius:12px;padding:12px 16px 16px;margin:0 0 18px;background:var(--surface);min-width:0}
+.shield-edit>legend{font-weight:700;font-size:1.1rem;padding:0 6px}
+.shield-edit label[for],label[for=motto]{display:block;margin-bottom:4px;font-weight:500}
+.small-legend{font-weight:600;font-size:.9rem;color:var(--muted);padding:0}
+.shield-choose fieldset{border:0;padding:0;margin:12px 0 0;min-width:0}
+.sym-grid{display:flex;flex-wrap:wrap;gap:6px}
+.sym-tile{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--fg)}
+.sym-tile input,.tint-tile input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.sym-tile:has(input:checked){border:2px solid var(--accent);background:var(--accent-soft)}
+.sym-tile:has(input:focus-visible),.tint-tile:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
+.tint-row{display:flex;flex-wrap:wrap;gap:6px}
+.tint-tile{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 12px 4px 6px;border:1px solid var(--line);border-radius:999px;cursor:pointer;font-size:.92rem}
+.tint-tile:has(input:checked){border:2px solid var(--accent);background:var(--accent-soft);font-weight:600}
+.tint-swatch{display:inline-flex;color:var(--fg)}.tint-swatch svg{display:block}
+.shield-pick{margin:4px 0 0}.shield-pick summary{cursor:pointer;color:var(--accent);font-weight:500}
+.shield-picks{list-style:none;padding:0;margin:0}.shield-picks li{margin:0 0 6px}.shield-pick-item{display:flex;gap:8px;align-items:flex-start}.shield-pick-item input{margin-top:5px}
+.shield-print-fig{max-width:300px;margin:0 auto 20px}
+.shield-print-parts{display:grid;grid-template-columns:1fr 1fr;gap:8px 24px}
+.shield-print-parts h2{font-size:1.05rem;display:flex;align-items:center;gap:8px}
+@media (max-width:760px){.shield-wrap{grid-template-columns:1fr}.shield-fig{max-width:260px;margin:0 auto;width:100%}.shield-parts,.shield-print-parts{grid-template-columns:1fr}}
+@media print{.no-print{display:none}.shield-svg{color:#000}.shield-print-parts{grid-template-columns:1fr 1fr}}
 `;

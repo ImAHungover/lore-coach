@@ -197,6 +197,7 @@ export function ToolList({ t, results = false, id = "tools" }: { t: T; results?:
         ["/test", "nav.test", "hint.test"],
         ...(results ? [["/results", "nav.results", "hint.results"] as [string, MsgKey, MsgKey]] : []),
         ["/values", "nav.values", "hint.values"],
+        ["/shield", "nav.shield", "hint.shield"],
       ],
     ],
   ];

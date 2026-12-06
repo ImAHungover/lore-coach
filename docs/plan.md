@@ -751,3 +751,13 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   http 301 to https; /health ok; /dev/oauth/authorize 404; app.v29.css served; /values, /goals, /shield and the SVG
   download redirect to sign-in when signed out. Not checked: a real sign-in on the new pages (owner's step), Workers
   Logs content (config unchanged since C11's check), phones, Safari/Firefox, screen readers.
+- 2026-12-06: **Button rows and values as tags** (owner: "the controls list is a bit odd", then "Yes, tags" after a
+  mockup in the dev browser), not committed. Button rows: a form in a `.buttons` row no longer keeps the browser's
+  16px bottom margin (the shield's "Keep" button sat 8px higher), every `.button` has a 1px border (filled and outlined
+  buttons are the same height) and rows centre their items (a button next to a link lines up). Values: the 30 values
+  on "Choose your values" are tags (pills, a ✓ and the accent colour when chosen) instead of a long list; each is still
+  a checkbox in its label, its one-line meaning stays for screen readers and as a tooltip, and "What each value means"
+  opens all lines (new key `values.meanings`, HU/DE drafts). Stylesheet v33 (v30–v32 only ever in the dev browser).
+  353 tests. Browser (dev stub): shield buttons same top and height; tags by click and keyboard (Tab, Space, visible
+  focus ring); meanings list; dark desktop, light 375px with no sideways scroll. Not tested: real phones,
+  Safari/Firefox, a screen reader.

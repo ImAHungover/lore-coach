@@ -1,7 +1,7 @@
 // The one stylesheet, served by the Worker (no CDN, no inline styles: CSP style-src 'self').
 // Bump the version in the path when the CSS changes, so the year-long cache never serves old CSS.
 
-export const STYLESHEET_PATH = "/static/app.v29.css";
+export const STYLESHEET_PATH = "/static/app.v33.css";
 
 /** Closes an open menu (Tools, New, account) on a click outside it or Esc. The menus work without it. */
 export const MENU_SCRIPT_PATH = "/static/menu.v1.js";
@@ -31,11 +31,13 @@ a{color:var(--accent)}
 h1{font-size:1.75rem;line-height:1.25;margin:16px 0 8px}
 h2{font-size:1.2rem;margin:0 0 8px}
 .lead{font-size:1.1rem;color:var(--muted)}
-.button{display:inline-block;background:var(--accent);color:var(--accent-fg);padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600;border:0;font:inherit;cursor:pointer}
+.button{display:inline-block;background:var(--accent);color:var(--accent-fg);padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600;border:1px solid transparent;font:inherit;cursor:pointer}
 .button:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .note{color:var(--muted);font-size:.9rem}
 .button.secondary{background:transparent;color:var(--accent);border:1px solid var(--accent)}
-.buttons{display:flex;flex-wrap:wrap;gap:12px}
+.buttons{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+/* A form in a row of buttons: no line box around its button, so it lines up with the links next to it. */
+.buttons>form{display:flex;margin:0}
 .link{background:none;border:0;padding:0;margin:0;font:inherit;line-height:inherit;vertical-align:baseline;color:var(--accent);text-decoration:underline;cursor:pointer}
 .link:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .inline{display:inline}
@@ -307,9 +309,15 @@ body{padding-bottom:76px}
 .entry h1{font-size:1.5rem}
 .prev-next{width:100%;justify-content:space-between}
 }
-.value-options{list-style:none;padding:0;margin:0;display:grid;gap:6px}
-.value-options label{display:block;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
-.value-options input{margin-right:4px}
+.value-options{list-style:none;padding:0;margin:0 0 12px;display:flex;flex-wrap:wrap;gap:8px}
+.value-options label{display:inline-flex;align-items:center;padding:6px 14px;border:1px solid var(--line);border-radius:999px;cursor:pointer;font-weight:600}
+.value-options input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.value-options label:has(input:checked){background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.value-options label:has(input:checked) .value-word::before{content:"✓ "}
+.value-options label:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
+.value-meanings dl{margin:8px 0 0}
+.value-meanings dt{font-weight:600;margin-top:8px}
+.value-meanings dd{margin:0;color:var(--muted)}
 .value-card{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 12px;background:var(--surface)}
 .value-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
 .value-head h3{margin:0}

@@ -220,6 +220,15 @@ describe("the weekly check", () => {
     expect(await checks()).toHaveLength(0);
   });
 
+  it("the list is shown as tags: each keeps its checkbox and its line for screen readers, and all lines can be opened", async () => {
+    const b = await signedIn();
+    await choose(b, ["family", "honesty", "courage"]);
+    const html = await (await b.fetch("/values/choose")).text();
+    expect(html).toMatch(/<label title="[^"]+"><input type="checkbox" name="value" value="family" checked=""\/><span class="value-word">Family<\/span><span class="sr-only"> · [^<]+<\/span><\/label>/);
+    expect(html).toContain('<details class="value-meanings"><summary>What each value means</summary>');
+    expect(html.match(/<dt>/g)).toHaveLength(html.match(/name="value"/g)!.length);
+  });
+
   it("removing or renaming an own value unlinks the goals that served it; a list value's goals stay linked", async () => {
     const b = await signedIn();
     await choose(b, ["family", "honesty"], ["Faith", "Music"]);

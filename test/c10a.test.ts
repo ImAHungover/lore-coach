@@ -103,7 +103,7 @@ describe("navigation and the new pages", () => {
       expect(html, p).not.toMatch(/\sstyle=/);
     }
     expect(STYLESHEET).toContain(".w85{width:85%}");
-    expect(STYLESHEET_PATH).toBe("/static/app.v29.css");
+    expect(STYLESHEET_PATH).toBe("/static/app.v33.css");
     expect(STYLESHEET).toContain(".top .menu{display:grid;grid-template-rows:auto 0;margin:0}");
   });
 

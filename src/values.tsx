@@ -290,13 +290,25 @@ async function choosePage(c: Context<AppEnv>, notice: Notice | null, typed?: Cho
           <ul class="value-options">
             {text.values.map((v) => (
               <li>
-                <label>
-                  <input type="checkbox" name="value" value={v.key} checked={chosen.has(v.key)} /> <strong>{v.word}</strong>
-                  <span class="note"> · {v.line}</span>
+                <label title={v.line}>
+                  <input type="checkbox" name="value" value={v.key} checked={chosen.has(v.key)} />
+                  <span class="value-word">{v.word}</span>
+                  <span class="sr-only"> · {v.line}</span>
                 </label>
               </li>
             ))}
           </ul>
+          <details class="value-meanings">
+            <summary>{t("values.meanings")}</summary>
+            <dl>
+              {text.values.map((v) => (
+                <>
+                  <dt>{v.word}</dt>
+                  <dd>{v.line}</dd>
+                </>
+              ))}
+            </dl>
+          </details>
         </fieldset>
         <fieldset>
           <legend>{t("values.own")}</legend>

@@ -480,9 +480,7 @@ describe("the shield elsewhere", () => {
     expect(await snapshots()).toHaveLength(1);
     const del = await b.post("/my-data/delete", { _csrf: await csrfOf(await b.fetch("/my-data")), confirm: "yes" });
     expect(del.status).toBeLessThan(400);
-    expect(await remainingRows(db, ALICE.sub)).toBe(0);
-    expect(await shieldRow()).toBeNull();
-    expect((await db.prepare("SELECT COUNT(*) AS n FROM shield_snapshots").first<{ n: number }>())!.n).toBe(0);
+    expect(await remainingRows(db, ALICE.sub)).toBe(0); // counts shield and shield_snapshots too (ACCOUNT_TABLES)
   });
 
   it("the goal delete help says a kept shield keeps the goal's title", async () => {

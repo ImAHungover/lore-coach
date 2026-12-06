@@ -766,3 +766,7 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   without `:has()` (old browsers) the checkboxes show again instead of tags with no visible state; tag borders use
   `--muted` (the `--line` border was about 1.4:1, now about 6.5:1 light, 7:1 dark). Stylesheet v34. Left: in HU/DE at
   375px a button whose label wraps is taller than its neighbours (cosmetic).
+- 2026-12-06: **Values as tags and button rows deployed** (owner: "Commit, push, deploy"): commit 864f248, Worker
+  version 99dd8a18-e390-4e52-9111-b82dba3c80c7, no migrations. Live: https 200 with CSP, HSTS and no-store; http 301;
+  /health ok; dev stub 404; app.v34.css served with the tag rules; /values/choose redirects to sign-in when signed out.
+  Not checked live: the signed-in pages (owner's step).

@@ -743,3 +743,11 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   for this release: older code treats a `quarter_review` reminder as `custom` (moves `next_at` without sending) and its
   export leaves out the six new tables; delete still cascades. Not checked: the migrations on real D1 (rehearsed
   locally and by the reviewer on SQLite), browsers, phones, screen readers.
+- 2026-12-06: **C12–C14 and the tool hints deployed** (owner: "Commit, push, deploy"): commit 7744535, Worker version
+  f686fb9e-5a86-45a5-b960-56a4d4353477. Before migrating, D1 Time Travel bookmark
+  `000000b3-00000000-00005139-c9e73a3a972ace31f98b9b71bff212da` (restorable for 30 days); production held 0 reminder
+  rows. Migrations 0004_values, 0005_goals, 0006_shield applied; schema checked (value_*, goals, goal_checks, shield,
+  shield_snapshots and the rebuilt reminders indexes present). Live checks: https 200 with CSP, HSTS and no-store;
+  http 301 to https; /health ok; /dev/oauth/authorize 404; app.v29.css served; /values, /goals, /shield and the SVG
+  download redirect to sign-in when signed out. Not checked: a real sign-in on the new pages (owner's step), Workers
+  Logs content (config unchanged since C11's check), phones, Safari/Firefox, screen readers.

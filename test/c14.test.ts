@@ -2,7 +2,7 @@
 // the latest test and this quarter's goals, changing symbols, colours, motto and "proud" lines (also picked from the
 // journal), keeping a copy per quarter, print, the SVG download, and the export and delete.
 import { env } from "cloudflare:workers";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { decryptJson, encryptJson } from "../src/crypt";
 import { decryptWith, exportData, remainingRows } from "../src/data";
 import { quarterOf, quarterStart, shiftQuarter } from "../src/goals-data";
@@ -91,11 +91,13 @@ const insertValue = async (slot: string, rank: number, sub: string = ALICE.sub) 
     .run();
 };
 const insertGoal = async (what: string, quarter = thisQ(), sub: string = ALICE.sub) => {
+  const id = crypto.randomUUID().replace(/-/g, "").slice(0, 22);
   const body = await encryptJson(KEY, sub, "goal", { what, why: "", when: "", then: "" });
   await db
     .prepare("INSERT INTO goals (id, account_id, quarter, body_enc, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)")
-    .bind(crypto.randomUUID().replace(/-/g, "").slice(0, 22), sub, quarter, body, Date.now(), Date.now())
+    .bind(id, sub, quarter, body, Date.now(), Date.now())
     .run();
+  return id;
 };
 
 describe("strengths texts", () => {
@@ -383,6 +385,28 @@ describe("kept shields", () => {
     expect(await (await b.fetch("/shield")).text()).toContain("Shields you kept");
   });
 
+  it("keeps under the quarter of the account's time zone, at the edge of a quarter", async () => {
+    // 2026-12-31 22:30 UTC is 23:30 in Vienna (Q4); an hour later it is 2027-01-01 00:30 there (Q1) but still Q4 in UTC.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(new Date("2026-12-31T22:30:00Z"));
+      const b = await signedIn();
+      await insertGoal("Old quarter goal", "2026-Q4");
+      await insertGoal("New quarter goal", "2027-Q1");
+      await keep(b);
+      vi.setSystemTime(new Date("2026-12-31T23:30:00Z"));
+      await keep(b);
+      const rows = await snapshots();
+      expect(rows.map((r) => r.quarter).sort()).toEqual(["2026-Q4", "2027-Q1"]);
+      const goalsIn = async (q: string) =>
+        (await decryptJson<{ goals: string[] }>(KEY, ALICE.sub, "shield", rows.find((r) => r.quarter === q)!.data_enc)).goals;
+      expect(await goalsIn("2026-Q4")).toEqual(["Old quarter goal"]);
+      expect(await goalsIn("2027-Q1")).toEqual(["New quarter goal"]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("a kept shield can be deleted; one that isn't there says so", async () => {
     const b = await signedIn();
     await keep(b);
@@ -453,9 +477,19 @@ describe("the shield elsewhere", () => {
     const b = await signedIn();
     await editForm(b, { motto: "Gone soon" });
     await keep(b);
-    await db.prepare("DELETE FROM accounts WHERE account_id = ?").bind(ALICE.sub).run();
+    expect(await snapshots()).toHaveLength(1);
+    const del = await b.post("/my-data/delete", { _csrf: await csrfOf(await b.fetch("/my-data")), confirm: "yes" });
+    expect(del.status).toBeLessThan(400);
     expect(await remainingRows(db, ALICE.sub)).toBe(0);
     expect(await shieldRow()).toBeNull();
+    expect((await db.prepare("SELECT COUNT(*) AS n FROM shield_snapshots").first<{ n: number }>())!.n).toBe(0);
+  });
+
+  it("the goal delete help says a kept shield keeps the goal's title", async () => {
+    const b = await signedIn();
+    const id = await insertGoal("Walk more");
+    const page = await (await b.fetch(`/goals/${id}`)).text();
+    expect(page).toContain("Its title stays in any shield you kept");
   });
 
   it("the consent text names the shield in every language", async () => {

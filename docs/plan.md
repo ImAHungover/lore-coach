@@ -718,3 +718,9 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
 - 2026-12-06: **C14 committed and pushed** (owner: "Commit and push"), not deployed. Deploying C12–C14 still waits for
   Lore Online's published privacy section (goals and the shield), the owner's check of the HU/DE texts and the
   strengths lines, Q8–Q11, and the owner's word.
+- 2026-12-06: **C14 review gaps closed** (owner: "fix the three small review gaps"), not committed. Tests: keeping
+  at the edge of a quarter (fake clock at 2026-12-31 22:30 and 23:30 UTC: kept as 2026-Q4, then 2027-Q1 in Vienna
+  time, each with its own quarter's goal titles); "Delete my Coach data" on the My data page removes the shield and
+  kept copies. The goal delete help now says the title stays in kept shields (EN/HU/DE; HU/DE drafts). 350 tests.
+  Not reviewed on its own: the review before the next deploy covers it.
+- 2026-12-06: **C14 review gaps committed and pushed** (owner: "Commit and push"), not deployed.

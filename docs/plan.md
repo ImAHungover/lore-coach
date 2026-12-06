@@ -752,7 +752,7 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   download redirect to sign-in when signed out. Not checked: a real sign-in on the new pages (owner's step), Workers
   Logs content (config unchanged since C11's check), phones, Safari/Firefox, screen readers.
 - 2026-12-06: **Button rows and values as tags** (owner: "the controls list is a bit odd", then "Yes, tags" after a
-  mockup in the dev browser), not committed. Button rows: a form in a `.buttons` row no longer keeps the browser's
+  mockup in the dev browser), committed and pushed as 9d67325. Button rows: a form in a `.buttons` row no longer keeps the browser's
   16px bottom margin (the shield's "Keep" button sat 8px higher), every `.button` has a 1px border (filled and outlined
   buttons are the same height) and rows centre their items (a button next to a link lines up). Values: the 30 values
   on "Choose your values" are tags (pills, a ✓ and the accent colour when chosen) instead of a long list; each is still
@@ -761,3 +761,8 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   353 tests. Browser (dev stub): shield buttons same top and height; tags by click and keyboard (Tab, Space, visible
   focus ring); meanings list; dark desktop, light 375px with no sideways scroll. Not tested: real phones,
   Safari/Firefox, a screen reader.
+- 2026-12-06: **Review of 9d67325** (`coach-reviewer`, Opus, high effort, before deploying it): **ready**, three minors,
+  fixed before the deploy: the ✓ on a chosen tag has empty alternative text (it was read as part of the value's name);
+  without `:has()` (old browsers) the checkboxes show again instead of tags with no visible state; tag borders use
+  `--muted` (the `--line` border was about 1.4:1, now about 6.5:1 light, 7:1 dark). Stylesheet v34. Left: in HU/DE at
+  375px a button whose label wraps is taller than its neighbours (cosmetic).

@@ -1,7 +1,7 @@
 // The one stylesheet, served by the Worker (no CDN, no inline styles: CSP style-src 'self').
 // Bump the version in the path when the CSS changes, so the year-long cache never serves old CSS.
 
-export const STYLESHEET_PATH = "/static/app.v33.css";
+export const STYLESHEET_PATH = "/static/app.v34.css";
 
 /** Closes an open menu (Tools, New, account) on a click outside it or Esc. The menus work without it. */
 export const MENU_SCRIPT_PATH = "/static/menu.v1.js";
@@ -310,11 +310,13 @@ body{padding-bottom:76px}
 .prev-next{width:100%;justify-content:space-between}
 }
 .value-options{list-style:none;padding:0;margin:0 0 12px;display:flex;flex-wrap:wrap;gap:8px}
-.value-options label{display:inline-flex;align-items:center;padding:6px 14px;border:1px solid var(--line);border-radius:999px;cursor:pointer;font-weight:600}
+.value-options label{display:inline-flex;align-items:center;padding:6px 14px;border:1px solid var(--muted);border-radius:999px;cursor:pointer;font-weight:600}
 .value-options input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
 .value-options label:has(input:checked){background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
-.value-options label:has(input:checked) .value-word::before{content:"✓ "}
+.value-options label:has(input:checked) .value-word::before{content:"✓ ";content:"✓ " / ""}
 .value-options label:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
+/* Without :has() the pills can't show their state: show the checkboxes instead. */
+@supports not selector(:has(*)){.value-options input{position:static;opacity:1;width:auto;height:auto;margin:0 6px 0 0}}
 .value-meanings dl{margin:8px 0 0}
 .value-meanings dt{font-weight:600;margin-top:8px}
 .value-meanings dd{margin:0;color:var(--muted)}

@@ -330,6 +330,12 @@ async function choosePage(c: Context<AppEnv>, notice: Notice | null, typed?: Cho
 
 values.get("/choose", (c) => choosePage(c, c.req.query("interrupted") === "1" ? "interrupted" : null));
 
+/** An own value removed or renamed: the slot may hold another value next, so its scores go and goals stop pointing at it. */
+const ownSlotGone = (db: D1Database, id: string, slot: string) => [
+  db.prepare("DELETE FROM value_checks WHERE account_id = ? AND slot = ?").bind(id, slot),
+  db.prepare("UPDATE goals SET value_slot = NULL WHERE account_id = ? AND value_slot = ?").bind(id, slot),
+];
+
 values.post("/choose", async (c) => {
   if (!sameOrigin(c)) return c.text("Forbidden", 403);
   const form = await c.req.formData();
@@ -364,7 +370,7 @@ values.post("/choose", async (c) => {
     if (want.includes(v.slot)) continue;
     stmts.push(db.prepare("DELETE FROM value_choices WHERE account_id = ? AND slot = ?").bind(id, v.slot));
     // An own value's past scores go with it (the slot may hold another value next); a list value's stay for later.
-    if (v.own) stmts.push(db.prepare("DELETE FROM value_checks WHERE account_id = ? AND slot = ?").bind(id, v.slot));
+    if (v.own) stmts.push(...ownSlotGone(db, id, v.slot));
   }
   for (const [i, slot] of want.entries()) {
     const prev = old.get(slot);
@@ -372,9 +378,7 @@ values.post("/choose", async (c) => {
     const name = own ? ownRaw[OWN_SLOTS.indexOf(slot)]! : "";
     const keepAsIs = prev?.unreadable && (own ? !name : true);
     // A renamed own value (or a new name typed over one that can't be opened) is a different value: its scores go.
-    if (own && prev && name && (prev.unreadable || prev.word !== name)) {
-      stmts.push(db.prepare("DELETE FROM value_checks WHERE account_id = ? AND slot = ?").bind(id, slot));
-    }
+    if (own && prev && name && (prev.unreadable || prev.word !== name)) stmts.push(...ownSlotGone(db, id, slot));
     if (keepAsIs) {
       // Can't be opened: the stored text stays as it is (it may open again with the right key); only its place moves.
       stmts.push(db.prepare("UPDATE value_choices SET rank = ?, updated_at = ? WHERE account_id = ? AND slot = ?").bind(i + 1, now, id, slot));

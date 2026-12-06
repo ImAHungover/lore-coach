@@ -585,6 +585,14 @@ shield.post("/edit", async (c) => {
   for (const p of picked) if (!lines.includes(p)) lines.push(p);
   if (lines.length > MAX_PROUD_LINES) return editPage(c, draft, "tooMany");
   const now = Date.now();
+  // A motto and lines that can't be opened stay as stored unless new ones are written (they may open again with the
+  // right key); only the symbols and colours change.
+  if (current.body === "unreadable" && !motto && !lines.length) {
+    await c.env.DB.prepare("UPDATE shield SET parts = ?, updated_at = ? WHERE account_id = ?")
+      .bind(JSON.stringify(parts), now, account.account_id)
+      .run();
+    return c.redirect("/shield?notice=saved", 303);
+  }
   const body = await encryptJson(c.env.COACH_DATA_KEY, account.account_id, "shield", { motto, proud: lines } satisfies Body);
   await c.env.DB.prepare(
     `INSERT INTO shield (account_id, parts, body_enc, created_at, updated_at) VALUES (?, ?, ?, ?, ?)

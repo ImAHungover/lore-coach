@@ -1,7 +1,7 @@
 # Értékek listája (HU)
 
-> DRAFT by Claude, 2026-12-05, for slice C12 (`docs/plan.md` §6.2). Owner to check (Hungarian wording not checked
-> by a native speaker yet). Built into `src/generated/values.json` by `npm run build:content`. Each line is `key | word | one line`; the key stays English
+> Written by Claude 2026-12-05 for slice C12 (`docs/plan.md` §6.2); **confirmed by the owner 2026-12-05** ("confirmed", plan §8).
+> Built into `src/generated/values.json` by `npm run build:content`. Each line is `key | word | one line`; the key stays English
 > and must match `content/en/values.md`.
 
 ## Intro

@@ -354,6 +354,20 @@ describe("review fixes", () => {
     expect(data.motto).toBe("Good motto");
   });
 
+  it("while the motto and lines can't be opened, changing only a colour keeps them as stored", async () => {
+    const b = await signedIn();
+    const wrong = await encryptJson("b3RoZXIta2V5LW90aGVyLWtleS1vdGhlci1rZXktb3RoZXItMDE=", ALICE.sub, "shield", { motto: "x", proud: [] });
+    await editForm(b, { motto: "Good motto" });
+    await db.prepare("UPDATE shield SET body_enc = ? WHERE account_id = ?").bind(wrong, ALICE.sub).run();
+    expect(loc(await editForm(b, { tint_values: "gules" }))).toBe("/shield?notice=saved");
+    const row = (await shieldRow())!;
+    expect(row.body_enc).toBe(wrong);
+    expect(JSON.parse(row.parts)[0]).toMatchObject({ tint: "gules" });
+    // A new motto typed over it is saved.
+    await editForm(b, { motto: "Fresh start" });
+    expect(await decryptJson(KEY, ALICE.sub, "shield", (await shieldRow())!.body_enc)).toEqual({ motto: "Fresh start", proud: [] });
+  });
+
   it("the kept view and the print view have the crisis box", async () => {
     const b = await signedIn();
     await keep(b);

@@ -55,7 +55,11 @@ Coach session steps:
 1. `node tools/predeploy.mjs` passes (it refuses the placeholder database id, `DEV_AUTH`, wrong origins, invocation
    logs on, a missing custom domain).
 2. `coach-review` on everything going live; no open blocker.
-3. On the owner's word: `npm run db:migrate:prod`, then `npm run deploy`.
+3. On the owner's word, when the release has new migrations: note the restore point first,
+   `npx wrangler d1 time-travel info DB --env production` (its bookmark goes into the plan §8 deploy line; D1 Time
+   Travel can restore to it for 30 days, `npx wrangler d1 time-travel restore DB --env production --bookmark=…`). Then
+   `npm run db:migrate:prod`, then `npm run deploy`. A code rollback after new migrations: see the plan §8 deploy line
+   for what the older code doesn't know (e.g. new reminder kinds).
 4. Checks, stop at the first failure:
    - `curl -sI https://coach.loredungeon.com/`: 200, CSP, HSTS, `cache-control: no-store`.
    - `curl -sI http://coach.loredungeon.com/`: 301 to https.

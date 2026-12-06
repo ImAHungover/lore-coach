@@ -1,6 +1,6 @@
 # Erősségek (HU)
 
-> DRAFT by Claude, 2026-12-05, for slice C14 (`docs/plan.md` §6.2). Owner to check; not validated. Built into `src/generated/strengths.json` by `npm run build:content`.
+> Written by Claude 2026-12-05 for slice C14 (`docs/plan.md` §6.2); **checked by the owner 2026-12-06** ("Texts are OK"); not validated. Built into `src/generated/strengths.json` by `npm run build:content`.
 > Same keys and order as `content/en/strengths.md`; only the lines are translated.
 
 ## Strengths

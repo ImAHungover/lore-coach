@@ -1,6 +1,6 @@
 # Strengths (EN)
 
-> DRAFT by Claude, 2026-12-05, for slice C14 (`docs/plan.md` §6.2). Owner to check. Built into `src/generated/strengths.json` by `npm run build:content`.
+> Written by Claude 2026-12-05 for slice C14 (`docs/plan.md` §6.2); **checked by the owner 2026-12-06** ("Texts are OK"). Built into `src/generated/strengths.json` by `npm run build:content`.
 > One line per Big Five trait and band, shown on "My shield" from the latest test. Both ends of each scale are worded
 > as strengths, never as a judgement. Each line is `trait band | line`: traits E (extraversion), A (agreeableness),
 > C (conscientiousness), ES (emotional stability), I (intellect/imagination); bands low (0–39), middle (40–60), high (61–100).

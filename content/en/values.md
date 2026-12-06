@@ -1,6 +1,6 @@
 # Values list (EN)
 
-> DRAFT by Claude, 2026-12-05, for slice C12 (`docs/plan.md` §6.2). Owner to check. Built into `src/generated/values.json` by `npm run build:content`.
+> Written by Claude 2026-12-05 for slice C12 (`docs/plan.md` §6.2); **confirmed by the owner 2026-12-05** ("confirmed", plan §8). Built into `src/generated/values.json` by `npm run build:content`.
 > Each line is `key | word | one line`. The key (left) stays English and never changes once C12 is live, because
 > people's choices point to it; the word and the line can be reworded any time. Removing a value later needs a plan
 > for the people who picked it. Order here is the order on the page (not a ranking).

@@ -220,6 +220,22 @@ describe("the weekly check", () => {
     expect(await checks()).toHaveLength(0);
   });
 
+  it("removing or renaming an own value unlinks the goals that served it; a list value's goals stay linked", async () => {
+    const b = await signedIn();
+    await choose(b, ["family", "honesty"], ["Faith", "Music"]);
+    const goal = (id: string, slot: string) =>
+      db.prepare("INSERT INTO goals (id, account_id, quarter, value_slot, body_enc, created_at, updated_at) VALUES (?, ?, '2026-Q4', ?, 'v1:x', 1, 1)").bind(id, ALICE.sub, slot).run();
+    await goal("g1", "own1");
+    await goal("g2", "own2");
+    await goal("g3", "family");
+    const slots = async () =>
+      Object.fromEntries((await db.prepare("SELECT id, value_slot FROM goals WHERE account_id = ? ORDER BY id").bind(ALICE.sub).all<{ id: string; value_slot: string | null }>()).results.map((r) => [r.id, r.value_slot]));
+    await choose(b, ["family", "honesty"], ["Faith", "Music"]);
+    expect(await slots()).toEqual({ g1: "own1", g2: "own2", g3: "family" });
+    await choose(b, ["family", "honesty"], ["Fitness", ""]);
+    expect(await slots()).toEqual({ g1: null, g2: null, g3: "family" });
+  });
+
   it("shows a trend of the last 12 weeks", async () => {
     const b = await signedIn();
     await choose(b, ["family", "honesty", "courage"]);

@@ -366,10 +366,10 @@ out and signed in, with the crisis box; quarter edges (31 March 23:30 local); ca
 | Q5 | Default programme length | **Decided:** a guided 4-week programme in v1 |
 | Q6 | Band limits 39 / 60 | Proposed: keep; easy to change in one place |
 | Q7 | Own values beyond the list (C12) | **Decided 2026-12-05 (owner: "Yes, keep them"):** yes, up to 2, the name encrypted |
-| Q8 | What a "quarter" is (C13) | Proposed, built this way in C13: calendar quarters (Jan–Mar…) in the account's time zone |
-| Q9 | How goal progress is measured (C13) | Proposed, built this way in C13: the person's own 0–100% in steps of 10; no numeric targets in the first version |
-| Q10 | Shield symbols (C14) | Proposed, built this way in C14 (owner approved the mockups: "Build it like this"): Coach's own 16 SVG symbols in `src/shield-data.ts` (not the ~30 first planned: the form already repeats the grid four times), 7 heraldic colours; a third-party icon set only with a licence that allows it, bundled, never loaded from elsewhere |
-| Q11 | "What I'm proud of" on the shield (C14) | Proposed, built this way in C14: up to 3 lines of one's own, with this quarter's gratitude journal lines offered to copy from (ticked, read again on the server) |
+| Q8 | What a "quarter" is (C13) | **Decided 2026-12-06 (owner: kept as built):** built this way in C13: calendar quarters (Jan–Mar…) in the account's time zone |
+| Q9 | How goal progress is measured (C13) | **Decided 2026-12-06 (owner: kept as built):** built this way in C13: the person's own 0–100% in steps of 10; no numeric targets in the first version |
+| Q10 | Shield symbols (C14) | **Decided 2026-12-06 (owner: kept as built):** built this way in C14: Coach's own 16 SVG symbols in `src/shield-data.ts` (not the ~30 first planned: the form already repeats the grid four times), 7 heraldic colours; a third-party icon set only with a licence that allows it, bundled, never loaded from elsewhere |
+| Q11 | "What I'm proud of" on the shield (C14) | **Decided 2026-12-06 (owner: kept as built):** built this way in C14: up to 3 lines of one's own, with this quarter's gratitude journal lines offered to copy from (ticked, read again on the server) |
 
 Content for the owner to check (drafts in `content/`): the 50 items in HU and DE, scale labels, suggestion texts in
 three languages, the 4-week programme texts, crisis pointers and the "not therapy" text.
@@ -724,3 +724,22 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   kept copies. The goal delete help now says the title stays in kept shields (EN/HU/DE; HU/DE drafts). 350 tests.
   Not reviewed on its own: the review before the next deploy covers it.
 - 2026-12-06: **C14 review gaps committed and pushed** (owner: "Commit and push"), not deployed.
+- 2026-12-06: **Deploy walk-through with the owner.** Q8–Q11 decided (kept as built). HU/DE goals and shield texts and
+  the strengths lines in EN/HU/DE checked by the owner ("Texts are OK"). Left before the C12–C14 deploy: Lore Online
+  publishes the updated privacy section, the pre-deploy review, the owner's word.
+- 2026-12-06: **Lore Online published the C12–C14 Coach privacy section** (EN/HU/DE, owner's approval in its session;
+  lore-online 419a1d5, room service version c303cf28, policy date 2026-12-06; Coach checked the HU/DE wording, three
+  fixes applied). Checked live from here: `/privacy` in EN/HU/DE shows 2026-12-06 and the goals and shield parts.
+  Migration rehearsal: 0004–0006 applied locally to a database holding 0001–0003 with accounts and reminders; the
+  `reminders` rebuild kept every row unchanged, both indexes are back, no foreign-key errors, a quarter_review
+  reminder can be stored and deleting an account still cascades.
+- 2026-12-06: **Pre-deploy review** (`coach-reviewer`, Opus, high effort) of bcc3175..78fde44 (tool hints, C12, C13,
+  C14) plus the walk-through's doc changes: **ready**, no blocker or major. Fixed before the deploy (owner: "Fix first,
+  then deploy"): (1) removing or renaming an own value now also unlinks goals that served that slot (a goal for
+  "Faith" showed "Serves: Fitness" after own1 was renamed); (2) saving the shield form while the motto and lines can't
+  be opened, with none typed, keeps them as stored and changes only symbols and colours (it wrote empty ones over them);
+  (3) the runbook notes a D1 Time Travel bookmark before production migrations. A test for (1) and (2) each, failing
+  without the fix. `content/*/values.md` headers say "confirmed by the owner 2026-12-05". 352 tests. Rollback note
+  for this release: older code treats a `quarter_review` reminder as `custom` (moves `next_at` without sending) and its
+  export leaves out the six new tables; delete still cascades. Not checked: the migrations on real D1 (rehearsed
+  locally and by the reviewer on SQLite), browsers, phones, screen readers.

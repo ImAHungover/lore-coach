@@ -16,8 +16,9 @@ the games and from your Lore Dungeon account.
 ### What Coach stores
 Only after you agree on Coach's own consent page (see below), and only what you enter:
 - **From your Lore Dungeon account:** a Coach-only ID (different from your game player ID, so Coach data can't be
-  linked to your games), your display name, your language, and which of Google or Discord you signed in with (Coach
-  doesn't keep the last one). Coach does not receive your email address or anything else from Google or Discord.
+  linked to your games), your display name, your language, and which of Google, Discord or Apple you signed in with
+  (Coach doesn't keep the last one). Coach does not receive your email address or anything else from Google, Discord
+  or Apple.
 - **Your settings:** language, time zone, and when you gave consent (and to which version of the consent text).
 - **Personality test:** your 50 answers, your five scores, the date and the language of each test.
 - **Gratitude journal and thought records:** what you write, including mood ratings, with dates.

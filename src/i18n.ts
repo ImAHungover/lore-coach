@@ -21,7 +21,7 @@ const en = {
   "home.private":
     "Private by design: your entries stay in Coach's own database, only you can see them, and you can export or delete them any time.",
   "home.signin": "Sign in with your Lore Dungeon account",
-  "home.signin.note": "Google or Discord. Coach asks for your consent before it stores anything.",
+  "home.signin.note": "Coach asks for your consent before it stores anything.",
   "safety.title": "Coach is not therapy",
   "safety.body":
     "Coach is a self-help tool, not therapy or medical care. If you are in danger or thinking about harming yourself, call 112 (EU emergency number) or your local emergency number now.",
@@ -675,7 +675,7 @@ const hu: Messages = {
   "home.private":
     "Eleve privát: a bejegyzéseid a Coach saját adatbázisában maradnak, csak te látod őket, és bármikor letöltheted vagy törölheted őket.",
   "home.signin": "Belépés a Lore Dungeon fiókoddal",
-  "home.signin.note": "Google vagy Discord. A Coach a hozzájárulásodat kéri, mielőtt bármit eltárol.",
+  "home.signin.note": "A Coach a hozzájárulásodat kéri, mielőtt bármit eltárol.",
   "safety.title": "A Coach nem terápia",
   "safety.body":
     "A Coach önsegítő eszköz, nem terápia és nem orvosi ellátás. Ha veszélyben vagy, vagy azon gondolkodsz, hogy ártasz magadnak, hívd most a 112-t.",
@@ -1327,7 +1327,7 @@ const de: Messages = {
   "home.private":
     "Privat von Anfang an: Deine Einträge bleiben in der eigenen Datenbank von Coach, nur du siehst sie, und du kannst sie jederzeit exportieren oder löschen.",
   "home.signin": "Mit deinem Lore-Dungeon-Konto anmelden",
-  "home.signin.note": "Google oder Discord. Coach fragt nach deiner Einwilligung, bevor etwas gespeichert wird.",
+  "home.signin.note": "Coach fragt nach deiner Einwilligung, bevor etwas gespeichert wird.",
   "safety.title": "Coach ist keine Therapie",
   "safety.body":
     "Coach ist ein Werkzeug zur Selbsthilfe, keine Therapie und keine medizinische Behandlung. Wenn du in Gefahr bist oder daran denkst, dir etwas anzutun, ruf jetzt die 112 an.",

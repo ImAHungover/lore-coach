@@ -366,7 +366,10 @@ describe("ID token checks (§13.3)", () => {
       [{ name: "<b>x</b>" }, "claims"],
       [{ name: "ab" }, "claims"],
       [{ lang: "fr" }, "claims"],
-      [{ idp: "apple" }, "claims"],
+      [{ idp: "" }, "claims"],
+      [{ idp: 7 }, "claims"],
+      [{ idp: "x".repeat(65) }, "claims"],
+      [{ idp: undefined }, "claims"],
       [{ sva: -1 }, "claims"],
       [{ jti: "x" }, "claims"],
       [{ sva: undefined }, "claims"],
@@ -375,6 +378,12 @@ describe("ID token checks (§13.3)", () => {
       const claims = { ...base(), ...change };
       for (const k of Object.keys(change)) if (change[k] === undefined) delete (claims as Record<string, unknown>)[k];
       expect([change, await reason(verifyIdToken(await devSign(claims), devKeys, now))]).toEqual([change, want]);
+    }
+  });
+
+  it("accepts apple and a provider it doesn't know yet (contract v1.7, §13.3)", async () => {
+    for (const idp of ["apple", "steam", "Steam", "oidc:foo.v2"]) {
+      expect(await reason(verifyIdToken(await devSign({ ...base(), idp }), devKeys, now))).toBe("ok");
     }
   });
 

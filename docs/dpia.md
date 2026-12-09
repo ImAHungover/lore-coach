@@ -46,7 +46,7 @@ processors or purposes.
 | Token ids seen (replay guard) | `lore_events` (`jti:`) | no account data | 15 minutes, removed within the next hour |
 | "Just deleted" marker | `lore_events` (`gone:` + SHA-256 of the account id) | hash only | 1 hour, removed within the next hour |
 
-Coach never receives the person's email address from Lore Online, Google or Discord. Reminder emails contain no
+Coach never receives the person's email address from Lore Online, Google, Discord or Apple. Reminder emails contain no
 entries.
 
 ## 3. Necessary and proportionate

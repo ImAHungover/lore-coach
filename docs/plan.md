@@ -6,7 +6,7 @@
 
 ## 1. What v1 is
 A free web app at **coach.loredungeon.com**, in **English, Hungarian and German**, signed in with the
-**Lore Dungeon account** (Lore Online: Google, Discord). It has:
+**Lore Dungeon account** (Lore Online: Google, Discord; Apple from contract v1.7). It has:
 
 | Part | What the user does |
 |---|---|
@@ -19,7 +19,7 @@ A free web app at **coach.loredungeon.com**, in **English, Hungarian and German*
 | **Reminders** | Daily gratitude, weekly check-in, Big Five retake every 3 months, own days and times; by email and as a calendar file (`.ics`) |
 | **My data** | Consent on first use, export everything, delete Coach data |
 
-Not in v1: AI suggestions, sharing with a coach (v2, opt-in), Apple sign-in, phone app, uploadable content.
+Not in v1: AI suggestions, sharing with a coach (v2, opt-in), phone app, uploadable content.
 
 ## 2. Architecture
 One Cloudflare Worker with its own D1 database, on the free plan, same tools as Lore Online so both repos
@@ -770,3 +770,10 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   version 99dd8a18-e390-4e52-9111-b82dba3c80c7, no migrations. Live: https 200 with CSP, HSTS and no-store; http 301;
   /health ok; dev stub 404; app.v34.css served with the tag rules; /values/choose redirects to sign-in when signed out.
   Not checked live: the signed-in pages (owner's step).
+- 2026-12-09: **Contract v1.7 (Apple sign-in) built, not committed** (owner: "Yes, prepare it"). Lore Online's v1.7
+  (approved by the owner) lets `idp` be `apple` and asks apps to accept any provider name. Coach now accepts any
+  `idp` string of 1–64 characters (it never stores, logs or shows it); the home page's sign-in note no longer names
+  providers; `docs/privacy-coach.md` and `docs/dpia.md` say Google, Discord or Apple (Lore Online publishes the policy
+  wording in its AP4). Review (coach-reviewer, Opus, high): ready; two minors fixed (the shape check was stricter than
+  the contract, now only a length check; this plan's provider lines). Lore Online's Apple web release (AP5) waits for
+  this to be live. Not tested: a real Apple sign-in (exists only after AP5).

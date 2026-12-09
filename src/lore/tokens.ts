@@ -17,7 +17,8 @@ export type IdClaims = {
   sub: string;
   name: string;
   lang: "en" | "hu" | "de";
-  idp: "discord" | "google";
+  /** The provider used: discord, google, apple today; any other name is accepted (contract v1.7, §13.3). */
+  idp: string;
   auth_time: number;
   iat: number;
   exp: number;
@@ -153,7 +154,9 @@ export async function verifyIdToken(
     throw new TokenError("claims");
   }
   if (p.lang !== "en" && p.lang !== "hu" && p.lang !== "de") throw new TokenError("claims");
-  if (p.idp !== "discord" && p.idp !== "google") throw new TokenError("claims");
+  // v1.7 §13.3: accept any provider name, also one Coach doesn't know yet (e.g. Steam later). Coach never stores,
+  // logs or shows it, so only "a short string" is checked.
+  if (typeof p.idp !== "string" || p.idp.length < 1 || p.idp.length > 64) throw new TokenError("claims");
   if (!isUint(p.auth_time) || !isUint(p.sva)) throw new TokenError("claims");
   return {
     sub: p.sub as string,

@@ -777,3 +777,8 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   wording in its AP4). Review (coach-reviewer, Opus, high): ready; two minors fixed (the shape check was stricter than
   the contract, now only a length check; this plan's provider lines). Lore Online's Apple web release (AP5) waits for
   this to be live. Not tested: a real Apple sign-in (exists only after AP5).
+- 2026-12-09: **Contract v1.7 deployed** (owner: "Commit, push, deploy"): commit 6d801cf, Worker version
+  0c7101e0-5d2b-4167-9a91-b007ef327ff8, no migrations. Live: https 200 with CSP, HSTS and no-store; http 301; /health
+  ok; dev stub 404; the home note without provider names. Lore Online told it can go ahead with AP5. Not checked: a real
+  Apple sign-in (after AP5). Same day, before it: COACH_DATA_KEY was unusable in production ("Coach is misconfigured."
+  on the first values save; nothing had been encrypted yet); the owner set a new key, and values now save encrypted.

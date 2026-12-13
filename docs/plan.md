@@ -868,3 +868,10 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   other reader compares `value_slot` to one slot, the reminder fixes. Not checked: Lore Online's published privacy
   text (still fine: goals store only value keys, the same kind of data). Re-check by the same reviewer:
   ready (link level with the button label again, measured in headless Chromium).
+- **2026-12-13: cookie key fix and reminder/goal changes deployed** (owner: "deploy it"): a424306 and dbc3f8d, Worker
+  version 6819c1b5, no migration. Pre-deploy review of 32411d5..dbc3f8d (coach-reviewer, Opus, high): ready; two
+  minors noted, nothing to change: a rollback to 4719ae01 would show multi-value goals as "a value no longer on the
+  list" and an edit there would drop their values; Lore Online's HU/DE privacy line on goals is singular (EN already
+  covers several), a wording tweak for its next policy update. Checked live: https 200 with CSP, HSTS and no-store,
+  http 301, `/health` ok (both keys), `/dev/oauth/authorize` 404, stylesheet v35. Not checked live: the reminder form
+  and goal pages signed in (the owner's account), a real reminder email.

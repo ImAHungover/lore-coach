@@ -827,3 +827,6 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
 - 2026-12-13: **Calendar import signed off by the owner** ("calendar works well signed off"): the `.ics` files from
   production, imported into the owner's calendar apps, work as expected. Still open from the live tests: a real
   reminder email with the one-click unsubscribe.
+- 2026-12-13: **Data key fixes deployed** (owner: "Commit, push, deploy"): commit 32411d5, Worker version
+  4719ae01-2ae4-451c-b010-1ac10f584a16, no migrations. Live: https 200 with HSTS, http 301, dev stub 404, and
+  `/health` `{"ok":true}` 200, which now also confirms the production `COACH_DATA_KEY` is usable.

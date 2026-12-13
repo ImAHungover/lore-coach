@@ -792,3 +792,6 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   first if there are none; "hálanapló" / "Dankbarkeitstagebuch" instead of a bare "journal"; HU "heti értékelés" as in
   the UI; unused `programme.tool4` removed). Left: a ticked day shows today's task text, not the one ticked (no real
   programme reaches the changed days before 2026-12-29). Not checked in a browser.
+- 2026-12-13: **Programme fix deployed** (owner: "Commit, push, deploy"): commit 9fa5d7b, Worker version
+  08af810a-699e-4fd5-89b6-8aaba98071e4, no migrations. Live: https 200 with CSP, /health ok, dev stub 404, /programme
+  redirects to sign-in when signed out. Not checked live: the signed-in programme page.

@@ -1,6 +1,6 @@
 # Big-Five-Vorschläge (DE)
 
-> ENTWURF von Claude, 2026-11-29. Der Inhaber prüft. Ein Block pro Eigenschaft und Bereich; `→` verweist auf eine Coach-Übung.
+> ENTWURF von Claude, 2026-11-29. Der Inhaber prüft (noch nicht geprüft und nicht getestet, Stand 2026-12-13). Ein Block pro Eigenschaft und Bereich; `→` verweist auf eine Coach-Übung.
 > Bereiche: niedrig 0–39, mittel 40–60, hoch 61–100 (Position auf der Skala, kein Vergleich mit anderen).
 
 ## Hinweis auf der Ergebnisseite

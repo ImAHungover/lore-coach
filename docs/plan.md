@@ -803,3 +803,17 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
 - 2026-12-13: **Programme fix deployed** (owner: "Commit, push, deploy"): commit 9fa5d7b, Worker version
   08af810a-699e-4fd5-89b6-8aaba98071e4, no migrations. Live: https 200 with CSP, /health ok, dev stub 404, /programme
   redirects to sign-in when signed out. Not checked live: the signed-in programme page.
+- 2026-12-13: **Owner's live tests and text check** (owner: "except 11 it was tested, it was also tested in HU/EN, only
+  german is not review-ed and tested"). Tested by the owner in production: sign-in with Apple, Google and Discord,
+  consent, entries, My data, sign-out, delete, values, goals, the shield and the programme. EN and HU texts reviewed
+  and tested (suggestions, programme, interface); `content/` headers updated. Still open: a real reminder email with
+  the one-click unsubscribe; the German texts and pages (not reviewed, not tested); **importing the `.ics` calendar
+  files into Google, Apple and Outlook calendars: not tested, and important to the owner**. The HU/DE Big Five items stay marked
+  "not scientifically validated" (the owner's check is not a validation).
+- 2026-12-13: **Calendar files checked against RFC 5545** (owner: "Yes, check them"). Real files from the dev setup for
+  all six reminder kinds (with a custom name holding commas, semicolon, backslash, emoji and accents), in six zones
+  (Vienna, London, New York, Sydney, Kolkata, São Paulo), checked by a script: CRLF lines, at most 75 octets, no split
+  UTF-8 character, balanced components, required properties, unique UIDs, the event's zone defined, each first date
+  on its rule (weekly days, quarter review 7 days before quarter end), and the VTIMEZONE giving tzdata's offset for
+  every hour from 2025-06 to 2032. No problems; nothing changed. Still for the owner: importing into Google, Apple
+  and Outlook (alarms, re-import, times).

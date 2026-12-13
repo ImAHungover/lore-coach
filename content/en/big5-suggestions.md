@@ -1,6 +1,6 @@
 # Big Five suggestions (EN)
 
-> DRAFT by Claude, 2026-11-29. Owner to check. One block per trait and band; `→` links to a Coach exercise.
+> Written by Claude, 2026-11-29; **checked by the owner 2026-12-13** (EN and HU reviewed and tested; DE not yet). One block per trait and band; `→` links to a Coach exercise.
 > Bands: low 0–39, middle 40–60, high 61–100 (positions on the scale, not compared with other people).
 
 ## Results page note

@@ -1,6 +1,6 @@
 # Start programme, 4 weeks (EN)
 
-> DRAFT by Claude, 2026-11-29; revised 2026-12-13 (every task links to a place in Coach). Owner to check. Programme `start-4w@1`. One task a day, about 5–10 minutes.
+> Written by Claude, 2026-11-29; revised 2026-12-13 (every task links to a place in Coach); **checked by the owner 2026-12-13** (EN and HU reviewed and tested; DE not yet). Programme `start-4w@1`. One task a day, about 5–10 minutes.
 > Missing a day is fine: the programme just goes on. It can be stopped any time.
 
 ## Welcome

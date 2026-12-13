@@ -1,6 +1,6 @@
 # Big Five javaslatok (HU)
 
-> PISZKOZAT, Claude, 2026-11-29. A tulajdonos ellenőrzi. Tulajdonságonként és sávonként egy blokk; `→` egy Coach-gyakorlatra mutat.
+> Claude írta, 2026-11-29; **a tulajdonos ellenőrizte 2026-12-13-án**. Tulajdonságonként és sávonként egy blokk; `→` egy Coach-gyakorlatra mutat.
 > Sávok: alacsony 0–39, közepes 40–60, magas 61–100 (helyzet a skálán, nem összehasonlítás másokkal).
 
 ## Megjegyzés az eredményoldalon

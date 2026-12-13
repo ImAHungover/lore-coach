@@ -1,6 +1,6 @@
 # Kezdő program, 4 hét (HU)
 
-> PISZKOZAT, Claude, 2026-11-29; átdolgozva 2026-12-13 (minden feladat a Coach egy helyére mutat). A tulajdonos ellenőrzi. Program: `start-4w@1`. Naponta egy feladat, kb. 5–10 perc.
+> PISZKOZAT, Claude, 2026-11-29; átdolgozva 2026-12-13 (minden feladat a Coach egy helyére mutat). **A tulajdonos ellenőrizte 2026-12-13-án.** Program: `start-4w@1`. Naponta egy feladat, kb. 5–10 perc.
 > Ha kimarad egy nap, nem baj: a program megy tovább. Bármikor leállítható.
 
 ## Üdvözlés

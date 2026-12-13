@@ -1,6 +1,6 @@
 # Startprogramm, 4 Wochen (DE)
 
-> ENTWURF von Claude, 2026-11-29; überarbeitet 2026-12-13 (jede Aufgabe führt zu einer Stelle in Coach). Der Inhaber prüft. Programm `start-4w@1`. Eine Aufgabe pro Tag, etwa 5–10 Minuten.
+> ENTWURF von Claude, 2026-11-29; überarbeitet 2026-12-13 (jede Aufgabe führt zu einer Stelle in Coach). Der Inhaber prüft (noch nicht geprüft und nicht getestet, Stand 2026-12-13). Programm `start-4w@1`. Eine Aufgabe pro Tag, etwa 5–10 Minuten.
 > Ein ausgelassener Tag ist kein Problem: Das Programm läuft einfach weiter. Es lässt sich jederzeit beenden.
 
 ## Willkommen

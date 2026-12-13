@@ -44,7 +44,10 @@ import { loadValues } from "./values";
 
 export const shield = new Hono<AppEnv>();
 
-shield.use("*", requireAccountForWriting((path) => (path === "/shield/edit" ? "/shield/edit?interrupted=1" : "/shield?interrupted=1")));
+shield.use(
+  "*",
+  requireAccountForWriting((path) => (path === "/shield/edit" || path === "/shield/proud" ? `${path}?interrupted=1` : "/shield?interrupted=1")),
+);
 
 type Body = { motto: string; proud: string[] };
 type Stored = { parts: Part[]; body: Body | "unreadable"; saved: boolean };
@@ -136,7 +139,7 @@ async function oneKept(c: Context<AppEnv>, account: Account, q: string): Promise
 
 // ---- notices ----
 
-type Notice = "saved" | "kept" | "forgotten" | "gone" | "interrupted" | "stale" | "tooLong" | "tooMany" | "pickChanged";
+type Notice = "saved" | "kept" | "forgotten" | "gone" | "interrupted" | "stale" | "tooLong" | "lineTooLong" | "tooMany" | "pickChanged";
 const OK: Notice[] = ["saved", "kept", "forgotten"];
 const URL_NOTICES: Notice[] = ["saved", "kept", "forgotten", "gone"];
 
@@ -155,7 +158,8 @@ function NoticeLine({ t, notice, account }: { t: T; notice: Notice | null; accou
     gone: t("shield.gone"),
     interrupted: t("shield.interrupted"),
     stale: fill(t("journal.stale"), { name: account.name }),
-    tooLong: fill(t("shield.tooLong"), { motto: String(MAX_MOTTO), line: String(MAX_PROUD) }),
+    tooLong: fill(t("shield.tooLong"), { motto: String(MAX_MOTTO) }),
+    lineTooLong: fill(t("shield.lineTooLong"), { line: String(MAX_PROUD) }),
     tooMany: fill(t("shield.tooMany"), { n: String(MAX_PROUD_LINES) }),
     pickChanged: t("shield.pickChanged"),
   };
@@ -179,7 +183,7 @@ const EMPTY: Record<PartKey, [MsgKey, string, MsgKey]> = {
   values: ["shield.empty.values", "/values", "shield.go.values"],
   strengths: ["shield.empty.strengths", "/test", "shield.go.strengths"],
   quarter: ["shield.empty.quarter", "/goals", "shield.go.quarter"],
-  proud: ["shield.empty.proud", "/shield/edit", "shield.go.proud"],
+  proud: ["shield.empty.proud", "/shield/proud", "shield.go.proud"],
 };
 const listOf = (v: ShieldView, k: PartKey) => (k === "values" ? v.values : k === "strengths" ? v.strengths : k === "quarter" ? v.goals : v.proud);
 
@@ -205,11 +209,18 @@ function ShieldBlock({ v, t, label, kept }: { v: ShieldView; t: T; label: string
                 <h2 id={`part-${k}`}>{t(PART_TITLE[k])}</h2>
               </div>
               {items.length ? (
-                <ul class={k === "strengths" ? "shield-list small" : "shield-list"}>
-                  {items.map((x) => (
-                    <li>{x}</li>
-                  ))}
-                </ul>
+                <>
+                  <ul class={k === "strengths" ? "shield-list small" : "shield-list"}>
+                    {items.map((x) => (
+                      <li>{x}</li>
+                    ))}
+                  </ul>
+                  {k === "proud" && !kept ? (
+                    <p class="note">
+                      <a href="/shield/proud">{t("shield.proudChange")}</a>
+                    </p>
+                  ) : null}
+                </>
               ) : kept ? (
                 <p class="note">{t("shield.keptEmpty")}</p>
               ) : (
@@ -413,17 +424,17 @@ export function fitLine(s: string, max = MAX_PROUD): string {
   return `${(space > max / 2 ? cut.slice(0, space) : cut).trimEnd()}…`;
 }
 
-type Draft = { parts: Part[]; motto: string; proud: string[]; picks: string[] };
+type Draft = { parts: Part[]; motto: string };
 
 async function editPage(c: Context<AppEnv>, draft: Draft | null, notice: Notice | null) {
   const account = c.get("account") as Account;
   const lang = c.get("lang");
   const t = translator(lang);
   const csrf = await formToken(c, c.get("sessionHash") as string);
-  const [{ stored, testDay }, picks] = await Promise.all([liveView(c, account, lang, t), journalPicks(c, account)]);
+  const { stored, testDay } = await liveView(c, account, lang, t);
   const body = stored.body === "unreadable" ? { motto: "", proud: [] } : stored.body;
-  const d: Draft = draft ?? { parts: stored.parts, motto: body.motto, proud: body.proud, picks: [] };
-  const shows: Record<Exclude<PartKey, "proud">, unknown> = {
+  const d: Draft = draft ?? { parts: stored.parts, motto: body.motto };
+  const shows: Record<PartKey, unknown> = {
     values: (
       <>
         {t("shield.shows.values")} <a href="/values">{t("shield.go.changeValues")}</a>
@@ -441,6 +452,9 @@ async function editPage(c: Context<AppEnv>, draft: Draft | null, notice: Notice 
         {t("shield.shows.quarter")} <a href="/goals">{t("shield.go.goals")}</a>
       </>
     ),
+    // The lines have their own page (owner, 2026-12-13): here only the part's symbol and colour. The link to it is
+    // after the form, so following it doesn't look like it keeps unsaved choices here.
+    proud: t("shield.shows.proud"),
   };
   return c.html(
     <Layout lang={lang} t={t} title={t("shield.editTitle")} path="/shield/edit" account={account} csrf={csrf} crisis>
@@ -449,7 +463,7 @@ async function editPage(c: Context<AppEnv>, draft: Draft | null, notice: Notice 
       <NoticeLine t={t} notice={notice} account={account} />
       {stored.body === "unreadable" && !draft ? (
         <p class="notice" role="alert">
-          {t("shield.unreadable")}
+          {t("shield.unreadableEdit")}
         </p>
       ) : null}
       <form method="post" action="/shield/edit">
@@ -457,49 +471,7 @@ async function editPage(c: Context<AppEnv>, draft: Draft | null, notice: Notice 
         {PART_KEYS.map((k, i) => (
           <fieldset class="shield-edit">
             <legend>{t(PART_TITLE[k])}</legend>
-            {k === "proud" ? (
-              <>
-                {Array.from({ length: MAX_PROUD_LINES }, (_, n) => {
-                  const long = notice === "tooLong" && (d.proud[n] ?? "").length > MAX_PROUD;
-                  return (
-                    <p>
-                      <label for={`proud${n}`}>{fill(t("shield.proudLine"), { n: String(n + 1) })}</label>
-                      <input
-                        type="text"
-                        id={`proud${n}`}
-                        name={`proud${n}`}
-                        value={d.proud[n] ?? ""}
-                        maxlength={MAX_PROUD}
-                        autocomplete="off"
-                        aria-invalid={long ? "true" : undefined}
-                      />
-                    </p>
-                  );
-                })}
-                {picks.length ? (
-                  <details class="shield-pick" open={d.picks.length > 0 || notice === "tooMany"}>
-                    <summary>{t("shield.pick")}</summary>
-                    <p class="note">{t("shield.pickNote")}</p>
-                    <ul class="shield-picks">
-                      {picks.map((p) => (
-                        <li>
-                          <label class="shield-pick-item">
-                            <input type="checkbox" name="pick" value={p.ref} checked={d.picks.includes(p.ref)} />
-                            <span>
-                              <span class="note">{dayShort(p.day, lang)}</span> {p.text}
-                            </span>
-                          </label>
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
-                ) : (
-                  <p class="note">{t("shield.pickNone")}</p>
-                )}
-              </>
-            ) : (
-              <p class="note">{shows[k]}</p>
-            )}
+            <p class="note">{shows[k]}</p>
             <div class="shield-choose">
               <fieldset class="sym-grid">
                 <legend class="small-legend">{t("shield.symbol")}</legend>
@@ -545,13 +517,14 @@ async function editPage(c: Context<AppEnv>, draft: Draft | null, notice: Notice 
           </a>
         </p>
       </form>
+      <p>
+        <a href="/shield/proud">{t("shield.proudChange")}</a>
+      </p>
     </Layout>,
   );
 }
 
 shield.get("/edit", (c) => editPage(c, null, c.req.query("interrupted") === "1" ? "interrupted" : null));
-
-const PICK_REF = /^\d{4}-\d{2}-\d{2}:[0-9]:[0-9a-f]{8}$/;
 
 shield.post("/edit", async (c) => {
   if (!sameOrigin(c)) return c.text("Forbidden", 403);
@@ -565,11 +538,123 @@ shield.post("/edit", async (c) => {
     return { sym: isSym(sym) ? sym : current.parts[i]!.sym, tint: isTint(tint) ? tint : current.parts[i]!.tint };
   });
   const motto = stripControl(field(form, "motto")).replace(/\s+/g, " ");
+  const draft: Draft = { parts, motto };
+  if (!(await checkFormToken(c, c.get("sessionHash") as string, form.get("_csrf")))) return editPage(c, draft, "stale");
+  if (motto.length > MAX_MOTTO) return editPage(c, draft, "tooLong");
+  // The proud lines stay as stored; a motto and lines that can't be opened stay too unless a new motto is written.
+  const proud = current.body === "unreadable" ? [] : current.body.proud;
+  return saveShield(c, account, current, parts, motto, proud);
+});
+
+/**
+ * Writes the shield. A stored motto and lines that can't be opened stay as they are (they may open again with the
+ * right key) when nothing new is written over them; then only the symbols and colours change.
+ */
+async function saveShield(c: Context<AppEnv>, account: Account, current: Stored, parts: Part[], motto: string, proud: string[]) {
+  const now = Date.now();
+  if (current.body === "unreadable" && !motto && !proud.length) {
+    await c.env.DB.prepare("UPDATE shield SET parts = ?, updated_at = ? WHERE account_id = ?")
+      .bind(JSON.stringify(parts), now, account.account_id)
+      .run();
+    return c.redirect("/shield?notice=saved", 303);
+  }
+  const body = await encryptJson(c.env.COACH_DATA_KEY, account.account_id, "shield", { motto, proud } satisfies Body);
+  await c.env.DB.prepare(
+    `INSERT INTO shield (account_id, parts, body_enc, created_at, updated_at) VALUES (?, ?, ?, ?, ?)
+     ON CONFLICT (account_id) DO UPDATE SET parts = excluded.parts, body_enc = excluded.body_enc, updated_at = excluded.updated_at`,
+  )
+    .bind(account.account_id, JSON.stringify(parts), body, now, now)
+    .run();
+  return c.redirect("/shield?notice=saved", 303);
+}
+
+// ---- what I'm proud of: its own page (owner, 2026-12-13: "separate the whole shield edit and what I am proud of") ----
+
+type ProudDraft = { proud: string[]; picks: string[] };
+
+async function proudPage(c: Context<AppEnv>, draft: ProudDraft | null, notice: Notice | null) {
+  const account = c.get("account") as Account;
+  const lang = c.get("lang");
+  const t = translator(lang);
+  const csrf = await formToken(c, c.get("sessionHash") as string);
+  const [stored, picks] = await Promise.all([loadShield(c, account), journalPicks(c, account)]);
+  const d: ProudDraft = draft ?? { proud: stored.body === "unreadable" ? [] : stored.body.proud, picks: [] };
+  return c.html(
+    <Layout lang={lang} t={t} title={t("shield.part.proud")} path="/shield/proud" account={account} csrf={csrf} crisis>
+      <h1>{t("shield.part.proud")}</h1>
+      <p class="lead">{fill(t("shield.proudLead"), { n: String(MAX_PROUD_LINES) })}</p>
+      <NoticeLine t={t} notice={notice} account={account} />
+      {stored.body === "unreadable" && !draft ? (
+        <p class="notice" role="alert">
+          {t("shield.unreadableProud")}
+        </p>
+      ) : null}
+      <form method="post" action="/shield/proud" class="stack">
+        <input type="hidden" name="_csrf" value={csrf} />
+        {Array.from({ length: MAX_PROUD_LINES }, (_, n) => {
+          const long = notice === "lineTooLong" && (d.proud[n] ?? "").length > MAX_PROUD;
+          return (
+            <p>
+              <label for={`proud${n}`}>{fill(t("shield.proudLine"), { n: String(n + 1) })}</label>
+              <input
+                type="text"
+                id={`proud${n}`}
+                name={`proud${n}`}
+                value={d.proud[n] ?? ""}
+                maxlength={MAX_PROUD}
+                autocomplete="off"
+                aria-invalid={long ? "true" : undefined}
+              />
+            </p>
+          );
+        })}
+        {picks.length ? (
+          <details class="shield-pick" open={d.picks.length > 0 || notice === "tooMany"}>
+            <summary>{t("shield.pick")}</summary>
+            <p class="note">{t("shield.pickNote")}</p>
+            <ul class="shield-picks">
+              {picks.map((p) => (
+                <li>
+                  <label class="shield-pick-item">
+                    <input type="checkbox" name="pick" value={p.ref} checked={d.picks.includes(p.ref)} />
+                    <span>
+                      <span class="note">{dayShort(p.day, lang)}</span> {p.text}
+                    </span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ) : (
+          <p class="note">{t("shield.pickNone")}</p>
+        )}
+        <p class="buttons">
+          <button type="submit" class="button">
+            {t("shield.proudSave")}
+          </button>
+          <a href="/shield" class="button secondary">
+            {t("shield.back")}
+          </a>
+        </p>
+      </form>
+    </Layout>,
+  );
+}
+
+shield.get("/proud", (c) => proudPage(c, null, c.req.query("interrupted") === "1" ? "interrupted" : null));
+
+const PICK_REF = /^\d{4}-\d{2}-\d{2}:[0-9]:[0-9a-f]{8}$/;
+
+shield.post("/proud", async (c) => {
+  if (!sameOrigin(c)) return c.text("Forbidden", 403);
+  const form = await c.req.formData();
+  const account = c.get("account") as Account;
+  const current = await loadShield(c, account);
   const typed = Array.from({ length: MAX_PROUD_LINES }, (_, n) => stripControl(field(form, `proud${n}`)).replace(/\s+/g, " "));
   const pickRefs = [...new Set(form.getAll("pick").filter((x): x is string => typeof x === "string" && PICK_REF.test(x)))].slice(0, 10);
-  const draft: Draft = { parts, motto, proud: typed, picks: pickRefs };
-  if (!(await checkFormToken(c, c.get("sessionHash") as string, form.get("_csrf")))) return editPage(c, draft, "stale");
-  if (motto.length > MAX_MOTTO || typed.some((l) => l.length > MAX_PROUD)) return editPage(c, draft, "tooLong");
+  const draft: ProudDraft = { proud: typed, picks: pickRefs };
+  if (!(await checkFormToken(c, c.get("sessionHash") as string, form.get("_csrf")))) return proudPage(c, draft, "stale");
+  if (typed.some((l) => l.length > MAX_PROUD)) return proudPage(c, draft, "lineTooLong");
   // Picked journal lines are read again here (only this account's, only this quarter's), never taken from the form.
   const picked: string[] = [];
   if (pickRefs.length) {
@@ -579,28 +664,14 @@ shield.post("/edit", async (c) => {
       if (text) picked.push(fitLine(stripControl(text)));
     }
     // A ticked line was deleted or edited since the form was shown: say so rather than save without it.
-    if (picked.length < pickRefs.length) return editPage(c, { ...draft, picks: [] }, "pickChanged");
+    if (picked.length < pickRefs.length) return proudPage(c, { ...draft, picks: [] }, "pickChanged");
   }
   const lines = [...typed.filter(Boolean)];
   for (const p of picked) if (!lines.includes(p)) lines.push(p);
-  if (lines.length > MAX_PROUD_LINES) return editPage(c, draft, "tooMany");
-  const now = Date.now();
-  // A motto and lines that can't be opened stay as stored unless new ones are written (they may open again with the
-  // right key); only the symbols and colours change.
-  if (current.body === "unreadable" && !motto && !lines.length) {
-    await c.env.DB.prepare("UPDATE shield SET parts = ?, updated_at = ? WHERE account_id = ?")
-      .bind(JSON.stringify(parts), now, account.account_id)
-      .run();
-    return c.redirect("/shield?notice=saved", 303);
-  }
-  const body = await encryptJson(c.env.COACH_DATA_KEY, account.account_id, "shield", { motto, proud: lines } satisfies Body);
-  await c.env.DB.prepare(
-    `INSERT INTO shield (account_id, parts, body_enc, created_at, updated_at) VALUES (?, ?, ?, ?, ?)
-     ON CONFLICT (account_id) DO UPDATE SET parts = excluded.parts, body_enc = excluded.body_enc, updated_at = excluded.updated_at`,
-  )
-    .bind(account.account_id, JSON.stringify(parts), body, now, now)
-    .run();
-  return c.redirect("/shield?notice=saved", 303);
+  if (lines.length > MAX_PROUD_LINES) return proudPage(c, draft, "tooMany");
+  // The symbols, colours and motto stay as stored.
+  const motto = current.body === "unreadable" ? "" : current.body.motto;
+  return saveShield(c, account, current, current.parts, motto, lines);
 });
 
 // ---- print and download ----

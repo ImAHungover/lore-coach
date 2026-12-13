@@ -37,7 +37,15 @@ const postPairs = (b: Browser, path: string, pairs: [string, string][]) =>
     headers: { "Content-Type": "application/x-www-form-urlencoded", Origin: ORIGIN },
     body: new URLSearchParams(pairs).toString(),
   });
-const editForm = async (b: Browser, fields: Record<string, string> = {}, picks: string[] = []) => {
+/** "What I'm proud of", on its own page since 2026-12-13: the three lines and the journal picks. */
+const proudForm = async (b: Browser, fields: Record<string, string> = {}, picks: string[] = []) => {
+  const token = await csrfOf(await b.fetch("/shield/proud"));
+  const base = { _csrf: token, proud0: "", proud1: "", proud2: "", ...fields };
+  return postPairs(b, "/shield/proud", [...Object.entries(base), ...picks.map((p): [string, string] => ["pick", p])]);
+};
+/** The shield change form (symbols, colours, motto); proud lines given here go through proudForm afterwards. */
+const editForm = async (b: Browser, fields: Record<string, string> = {}) => {
+  const proud = Object.fromEntries(Object.entries(fields).filter(([k]) => k.startsWith("proud")));
   const token = await csrfOf(await b.fetch("/shield/edit"));
   const base: Record<string, string> = {
     _csrf: token,
@@ -50,15 +58,13 @@ const editForm = async (b: Browser, fields: Record<string, string> = {}, picks: 
     sym_proud: "star",
     tint_proud: "gules",
     motto: "",
-    proud0: "",
-    proud1: "",
-    proud2: "",
-    ...fields,
+    ...Object.fromEntries(Object.entries(fields).filter(([k]) => !k.startsWith("proud"))),
   };
-  return postPairs(b, "/shield/edit", [...Object.entries(base), ...picks.map((p): [string, string] => ["pick", p])]);
+  const res = await postPairs(b, "/shield/edit", Object.entries(base));
+  return res.status === 303 && Object.keys(proud).length ? proudForm(b, proud) : res;
 };
-/** The journal pick references offered on the change form, in page order. */
-const offeredPicks = async (b: Browser) => [...(await (await b.fetch("/shield/edit")).text()).matchAll(/name="pick" value="([^"]+)"/g)].map((m) => m[1]!);
+/** The journal pick references offered on the proud page, in page order. */
+const offeredPicks = async (b: Browser) => [...(await (await b.fetch("/shield/proud")).text()).matchAll(/name="pick" value="([^"]+)"/g)].map((m) => m[1]!);
 const keep = async (b: Browser) => b.post("/shield/keep", { _csrf: await csrfOf(await b.fetch("/shield")) });
 const shieldRow = (sub: string = ALICE.sub) =>
   db.prepare("SELECT parts, body_enc FROM shield WHERE account_id = ?").bind(sub).first<{ parts: string; body_enc: string }>();
@@ -248,12 +254,15 @@ describe("changing the shield", () => {
 
   it("refuses a too long motto or line, and a stale form token, keeping what was typed", async () => {
     const b = await signedIn();
-    const long = await editForm(b, { motto: "m".repeat(61), proud0: "Kept typed line" });
+    const long = await editForm(b, { motto: "m".repeat(61) });
     expect(long.status).toBe(200);
-    const text = await long.text();
-    expect(text).toContain("Something is too long");
+    expect(await long.text()).toContain("The motto is too long: it can be up to 60 characters.");
+    const line = await proudForm(b, { proud0: "Kept typed line", proud1: "x".repeat(161) });
+    expect(line.status).toBe(200);
+    const text = await line.text();
+    expect(text).toContain("A line is too long: each line can be up to 160 characters.");
     expect(text).toContain('value="Kept typed line"');
-    expect(await editForm(b, { proud1: "x".repeat(161) }).then((r) => r.status)).toBe(200);
+    expect(text).toMatch(/id="proud1"[^>]*aria-invalid="true"/);
     const stale = await postPairs(b, "/shield/edit", [["_csrf", "nope"], ["motto", "Typed motto"]]);
     expect(stale.status).toBe(200);
     expect(await stale.text()).toContain('value="Typed motto"');
@@ -273,14 +282,14 @@ describe("changing the shield", () => {
     await insertGratitude(d, ["Helped a friend move", "", "Long walk"]);
     await insertGratitude(shiftDay(quarterStart(thisQ()), -1), ["Last quarter's line"]);
     await insertGratitude(d, ["Bob's gratitude"], BOB.sub).catch(() => undefined); // Bob has no account row: ignored
-    const page = await (await b.fetch("/shield/edit")).text();
+    const page = await (await b.fetch("/shield/proud")).text();
     expect(page).toContain("Helped a friend move");
     expect(page).toMatch(new RegExp(`value="${d}:2:[0-9a-f]{8}"`));
     expect(page).not.toContain("Last quarter&#39;s line");
     expect(page).not.toContain("Last quarter's line");
     const refs = await offeredPicks(b);
     expect(refs).toHaveLength(2);
-    const res = await editForm(b, { proud0: "My own line" }, refs);
+    const res = await proudForm(b, { proud0: "My own line" }, refs);
     expect(res.status).toBe(303);
     const body = await decryptJson<{ proud: string[] }>(KEY, ALICE.sub, "shield", (await shieldRow())!.body_enc);
     expect(body.proud).toEqual(["My own line", "Helped a friend move", "Long walk"]);
@@ -288,7 +297,7 @@ describe("changing the shield", () => {
 
   it("picks are read again on the server: badly formed references are ignored", async () => {
     const b = await signedIn();
-    await editForm(b, {}, ["2020-01-01:0", "<b>:0", "2020-01-01:0:XYZ"]);
+    await proudForm(b, {}, ["2020-01-01:0", "<b>:0", "2020-01-01:0:XYZ"]);
     const body = await decryptJson<{ proud: string[] }>(KEY, ALICE.sub, "shield", (await shieldRow())!.body_enc);
     expect(body.proud).toEqual([]);
   });
@@ -300,13 +309,13 @@ describe("changing the shield", () => {
     const [ref] = await offeredPicks(b);
     await db.prepare("DELETE FROM gratitude_entries WHERE account_id = ?").bind(ALICE.sub).run();
     await insertGratitude(d, ["After the edit"]);
-    const res = await editForm(b, { motto: "Typed motto" }, [ref!]);
+    const res = await proudForm(b, { proud0: "Typed line" }, [ref!]);
     expect(res.status).toBe(200);
     const text = await res.text();
     expect(text).toContain("changed or deleted since");
-    expect(text).toContain('value="Typed motto"');
+    expect(text).toContain('value="Typed line"');
     expect(await shieldRow()).toBeNull();
-    const made = await editForm(b, {}, [`${shiftDay(quarterStart(thisQ()), -1)}:0:deadbeef`]);
+    const made = await proudForm(b, {}, [`${shiftDay(quarterStart(thisQ()), -1)}:0:deadbeef`]);
     expect(made.status).toBe(200);
     expect(await shieldRow()).toBeNull();
   });
@@ -315,10 +324,51 @@ describe("changing the shield", () => {
     const b = await signedIn();
     const d = today();
     await insertGratitude(d, ["One", "Two"]);
-    const res = await editForm(b, { proud0: "a", proud1: "b" }, await offeredPicks(b));
+    const res = await proudForm(b, { proud0: "a", proud1: "b" }, await offeredPicks(b));
     expect(res.status).toBe(200);
     expect(await res.text()).toContain("more than 3 lines");
     expect(await shieldRow()).toBeNull();
+  });
+});
+
+describe("what I'm proud of on its own page (owner, 2026-12-13)", () => {
+  it("the change form has no proud lines; it links to their page, as does the shield's proud card", async () => {
+    const b = await signedIn();
+    const edit = await (await b.fetch("/shield/edit")).text();
+    expect(edit).not.toContain('name="proud0"');
+    expect(edit).not.toContain('name="pick"');
+    // After the form, so following it doesn't drop unsaved choices silently.
+    expect(edit).toMatch(/<\/form><p><a href="\/shield\/proud">Change what I&#39;m proud of<\/a><\/p>/);
+    expect(await (await b.fetch("/shield")).text()).toContain('<a href="/shield/proud">Write what I&#39;m proud of</a>');
+    await proudForm(b, { proud0: "Ran my first 5 km" });
+    const page = await (await b.fetch("/shield")).text();
+    expect(page).toContain("Ran my first 5 km");
+    expect(page).toContain('<a href="/shield/proud">Change what I&#39;m proud of</a>');
+    const proud = await (await b.fetch("/shield/proud")).text();
+    expect(proud).toContain('value="Ran my first 5 km"');
+    expect(proud).toContain('class="crisis"');
+  });
+
+  it("saving one page keeps what the other one holds", async () => {
+    const b = await signedIn();
+    await editForm(b, { sym_values: "anchor", motto: "Steady steps" });
+    expect((await proudForm(b, { proud0: "Helped a friend" })).status).toBe(303);
+    const body = async () => decryptJson(KEY, ALICE.sub, "shield", (await shieldRow())!.body_enc);
+    expect(await body()).toEqual({ motto: "Steady steps", proud: ["Helped a friend"] });
+    expect(JSON.parse((await shieldRow())!.parts)[0]).toEqual({ sym: "anchor", tint: "azure" });
+    await editForm(b, { sym_values: "sun", motto: "New motto" });
+    expect(await body()).toEqual({ motto: "New motto", proud: ["Helped a friend"] });
+  });
+
+  it("a proud post from another site or with a stale token is refused; a signed-out visit goes to sign in", async () => {
+    const b = await signedIn();
+    const token = await csrfOf(await b.fetch("/shield/proud"));
+    expect((await b.post("/shield/proud", { _csrf: token, proud0: "x" }, "https://evil.example")).status).toBe(403);
+    const stale = await b.post("/shield/proud", { _csrf: "nope", proud0: "Typed" });
+    expect(stale.status).toBe(200);
+    expect(await stale.text()).toContain('value="Typed"');
+    expect(await shieldRow()).toBeNull();
+    expect(loc(await new Browser().fetch("/shield/proud"))).toContain("/auth/sign-in");
   });
 });
 
@@ -366,6 +416,25 @@ describe("review fixes", () => {
     // A new motto typed over it is saved.
     await editForm(b, { motto: "Fresh start" });
     expect(await decryptJson(KEY, ALICE.sub, "shield", (await shieldRow())!.body_enc)).toEqual({ motto: "Fresh start", proud: [] });
+  });
+
+  it("while the motto and lines can't be opened, an empty proud save keeps them; each page says what saving replaces", async () => {
+    const b = await signedIn();
+    const wrong = await encryptJson("b3RoZXIta2V5LW90aGVyLWtleS1vdGhlci1rZXktb3RoZXItMDE=", ALICE.sub, "shield", { motto: "x", proud: [] });
+    await editForm(b, { motto: "Good motto" });
+    await db.prepare("UPDATE shield SET body_enc = ? WHERE account_id = ?").bind(wrong, ALICE.sub).run();
+    expect(await (await b.fetch("/shield/proud")).text()).toContain("Saving new lines here also clears the motto");
+    expect(await (await b.fetch("/shield/edit")).text()).toContain("Saving a new motto here also clears the lines");
+    expect(loc(await proudForm(b))).toBe("/shield?notice=saved");
+    expect((await shieldRow())!.body_enc).toBe(wrong);
+  });
+
+  it("a proud save after the session ended goes to sign-in and back to the proud page", async () => {
+    const b = await signedIn();
+    const token = await csrfOf(await b.fetch("/shield/proud"));
+    const out = new Browser();
+    const res = await out.post("/shield/proud", { _csrf: token, proud0: "x" });
+    expect(loc(res)).toBe(`/auth/sign-in?next=${encodeURIComponent("/shield/proud?interrupted=1")}`);
   });
 
   it("the kept view and the print view have the crisis box", async () => {

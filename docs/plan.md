@@ -888,3 +888,7 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   choices); "this quarter" moved to the journal picks (the lines aren't tied to a quarter), HU link "Módosítom, amire
   büszke vagyok"; two tests added (an empty proud save keeps an unreadable body; a proud save after the session ended
   goes back to the proud page).
+- **2026-12-13: "What I'm proud of" page deployed** (owner: "Commit, push, deploy"): b0e708d, Worker version
+  1c15bace, no migration; the slice review above was the only change since the last deploy. Checked live: https 200
+  with CSP, HSTS and no-store, http 301, `/health` ok, `/dev/oauth/authorize` 404, `/shield/proud` sends a signed-out
+  visit to sign-in. Not checked live signed in (the owner's account).

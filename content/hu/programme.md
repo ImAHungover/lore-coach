@@ -1,6 +1,6 @@
 # Kezdő program, 4 hét (HU)
 
-> PISZKOZAT, Claude, 2026-11-29. A tulajdonos ellenőrzi. Program: `start-4w@1`. Naponta egy feladat, kb. 5–10 perc.
+> PISZKOZAT, Claude, 2026-11-29; átdolgozva 2026-12-13 (minden feladat a Coach egy helyére mutat). A tulajdonos ellenőrzi. Program: `start-4w@1`. Naponta egy feladat, kb. 5–10 perc.
 > Ha kimarad egy nap, nem baj: a program megy tovább. Bármikor leállítható.
 
 ## Üdvözlés
@@ -11,9 +11,9 @@ megnézni a nehéz gondolatokat, és a végén saját tervvel zársz. A Coach ö
 A személyiséged kiindulópont, nem skatulya. Ezen a héten kitöltöd a Big Five tesztet, és megnézed, mit mond.
 1. Töltsd ki a Big Five tesztet (kb. 10 perc).
 2. Olvasd el az eredményeidet. Melyik lepett meg?
-3. Válassz egy erősséget az eredményeidből. Hol használtad ezen a héten?
+3. Válassz egy erősséget az eredményeidből. Hol használtad ezen a héten? Írd be a mai hálanapló megjegyzésébe.
 4. Válassz egy fejlődési ötletet a javaslatok közül, és próbáld ki ma egyszer.
-5. Kérdezd meg magadtól: milyen helyzetekben érzem magam leginkább önmagamnak?
+5. Kérdezd meg magadtól: milyen helyzetekben érzem magam leginkább önmagamnak? Aztán válassz 3–5 értéket, amelyek illenek hozzád.
 6. Írj egy mondatot arról, milyen ember szeretnél lenni egy év múlva (hálanapló, megjegyzés).
 7. Visszatekintés: nyisd meg „A heted” oldalt. Mit tudtál meg magadról?
 
@@ -40,12 +40,12 @@ Az érzések a gondolatokat követik, és a gondolatok nem mindig tények. A gon
 ## 4. hét: Összerakni
 Kipróbáltál három eszközt. Ezen a héten eldöntöd, mit tartasz meg.
 1. Olvasd el újra a Big Five eredményeidet. Változott valami abban, ahogy látod őket?
-2. Melyik eszköz segített a legtöbbet: a hála, a gondolatnapló vagy az eredményeid átgondolása?
-3. Válaszd ki az eszközt, amit megtartanál, és egy napszakot, amikor használni fogod.
-4. Írj le egy kis szokást, amit a következő hónapban megtartasz.
-5. Írj fel egy helyzetet, amikor az új szokásod nehéz lehet, és hogy mit teszel akkor.
+2. Melyik eszköz segített a legtöbbet: a hála, a gondolatnapló vagy az eredményeid átgondolása? Írd be a mai hálanapló megjegyzésébe.
+3. Válaszd ki az eszközt, amit megtartanál, és egy napszakot hozzá, majd állíts be emlékeztetőt erre az időre.
+4. Legyen egy kis szokás a negyedéves célod: kösd az egyik értékedhez (ha még nincsenek, előbb válaszd ki őket), és tervezd meg, mit teszel, ha nehéz lesz.
+5. Végezd el a heti értékelést: mennyire éltél ezen a héten az egyes értékeid szerint?
 6. Hála: három dolog, amit ez a program adott neked.
-7. Kész. Nagyjából három hónap múlva töltsd ki újra a Big Five tesztet, és nézd meg, mi változott.
+7. Kész. Nézd meg a címeredet: az értékeid, erősségeid és a célod együtt. Nagyjából három hónap múlva töltsd ki újra a Big Five tesztet.
 
 ## Befejezve
 Szép munka, hogy végigcsináltad. Tartsd meg az eszközöket, amelyek tetszettek; a többi itt marad, ha kell.

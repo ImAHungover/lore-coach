@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { encryptJson } from "../src/crypt";
 import { shiftDay, todayIn } from "../src/journal";
 import { DAYS, PROGRAMME_SOURCE_SHA256, programmeText } from "../src/programme-data";
+import { DAY_TOOLS } from "../src/programme";
 import { mondayOf } from "../src/week";
 import { parseProgramme } from "../tools/programme-parser.mjs";
 import enMd from "../content/en/programme.md?raw";
@@ -101,6 +102,20 @@ describe("4-week programme (C7)", () => {
     expect(await (await b.fetch("/programme")).text()).toContain("Day 1 of 28 · 1 done");
     await post(b, "/programme/tick", { day: "1", done: "0" });
     expect((await row())!.done_days).toBe(0);
+  });
+
+  it("every day links to a page that opens; week 4 leads to a reminder, a goal, the values check and the shield", async () => {
+    const b = new Browser();
+    await firstSignIn(b);
+    expect(DAY_TOOLS).toHaveLength(DAYS);
+    for (const href of new Set(DAY_TOOLS.map((t) => t.href))) expect([href, (await b.fetch(href)).status]).toEqual([href, 200]);
+    await post(b, "/programme/start");
+    const want: [number, string][] = [[5, 'href="/values/choose">Choose your values'], [24, 'href="/reminders">Set a reminder'],
+      [25, 'href="/goals/new">Set a goal'], [26, 'href="/values">Open your values'], [28, 'href="/shield">Open your shield']];
+    for (const [day, link] of want) {
+      await startedDaysAgo(day - 1);
+      expect([day, (await (await b.fetch("/programme")).text()).includes(link)]).toEqual([day, true]);
+    }
   });
 
   it("only today and earlier days can be ticked; bad days are refused", async () => {
@@ -225,11 +240,12 @@ describe("C7 review fixes", () => {
     expect(html).toContain('<div class="buttons"><form method="post" action="/programme/tick"');
   });
 
-  it("week 4 promises nothing that doesn't exist yet (no reminder 'is set')", () => {
+  it("week 4 asks for a reminder only on the day that links to the reminders page", () => {
     for (const l of ["en", "hu", "de"] as const) {
-      const w4 = programmeText(l).weeks[3]!.tasks.join(" ");
-      expect([l, /remind|emlékeztet|erinner/i.test(w4)]).toEqual([l, false]);
+      const days = programmeText(l).weeks[3]!.tasks.map((task, i) => (/remind|emlékeztet|erinner/i.test(task) ? 22 + i : 0)).filter(Boolean);
+      expect([l, days]).toEqual([l, [24]]);
     }
+    expect(DAY_TOOLS[23]!.href).toBe("/reminders");
   });
 });
 

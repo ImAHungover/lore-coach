@@ -32,12 +32,24 @@ const countDone = (mask: number) => {
   return n;
 };
 
-/** Each week's Coach tool. */
-const TOOLS: { href: string; label: MsgKey }[] = [
-  { href: "/results", label: "programme.tool1" },
-  { href: "/journal", label: "programme.tool2" },
-  { href: "/thoughts/new", label: "programme.tool3" },
-  { href: "/results", label: "programme.tool4" },
+/** Each day's Coach tool (days 1–28): where the task is done, so no task is left without a place to do it. */
+const T = {
+  test: { href: "/test", label: "programme.tool0" },
+  results: { href: "/results", label: "programme.tool1" },
+  journal: { href: "/journal", label: "programme.tool2" },
+  thought: { href: "/thoughts/new", label: "programme.tool3" },
+  week: { href: "/week", label: "programme.toolWeek" },
+  values: { href: "/values/choose", label: "programme.toolValues" },
+  check: { href: "/values", label: "programme.toolCheck" },
+  reminder: { href: "/reminders", label: "programme.toolReminder" },
+  goal: { href: "/goals/new", label: "programme.toolGoal" },
+  shield: { href: "/shield", label: "programme.toolShield" },
+} satisfies Record<string, { href: string; label: MsgKey }>;
+export const DAY_TOOLS: { href: string; label: MsgKey }[] = [
+  ...[T.test, T.results, T.journal, T.results, T.values, T.journal, T.week],
+  ...[T.journal, T.journal, T.journal, T.journal, T.journal, T.journal, T.week],
+  ...[T.thought, T.thought, T.thought, T.thought, T.thought, T.thought, T.week],
+  ...[T.results, T.journal, T.reminder, T.goal, T.check, T.journal, T.shield],
 ];
 
 async function load(c: Context<AppEnv>, account: Account): Promise<Row | null> {
@@ -130,8 +142,7 @@ programme.get("/", async (c) => {
   } else {
     const w = Math.floor((day - 1) / DAYS_PER_WEEK);
     const week = text.weeks[w]!;
-    // Day 1 is "take the test": its link opens the test; the rest of week 1 is about the results.
-    const tool = day === 1 ? { href: "/test", label: "programme.tool0" as MsgKey } : TOOLS[w]!;
+    const tool = DAY_TOOLS[day - 1]!;
     const todayTask = week.tasks[(day - 1) % DAYS_PER_WEEK]!;
     const todayDone = isDone(active.done_days, day);
     main = (

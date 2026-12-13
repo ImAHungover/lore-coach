@@ -782,3 +782,13 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   ok; dev stub 404; the home note without provider names. Lore Online told it can go ahead with AP5. Not checked: a real
   Apple sign-in (after AP5). Same day, before it: COACH_DATA_KEY was unusable in production ("Coach is misconfigured."
   on the first values save; nothing had been encrypted yet); the owner set a new key, and values now save encrypted.
+- 2026-12-13: **Programme gaps fixed, not committed** (owner: "fix the gaps in the programme"). Every day of the 4-week
+  programme now has its own link to where the task is done (`DAY_TOOLS` in `src/programme.tsx`, was one tool per
+  week). Reflection tasks say to write in today's journal note (week 1 day 3, week 4 day 2); week 1 day 5 ends by
+  choosing values; week 4 now sets a reminder (day 3), makes the habit a quarterly goal tied to a value with a plan for
+  hard moments (day 4, old days 4–5 merged), does the values check (day 5) and ends on the shield (day 7); the
+  look-back days open "Your week". Same `start-4w@1` and 28 days, so running programmes keep their ticks. EN/HU/DE
+  texts are drafts for the owner. Review (coach-reviewer, Opus, high): ready; minors fixed (day 25 says to pick values
+  first if there are none; "hálanapló" / "Dankbarkeitstagebuch" instead of a bare "journal"; HU "heti értékelés" as in
+  the UI; unused `programme.tool4` removed). Left: a ticked day shows today's task text, not the one ticked (no real
+  programme reaches the changed days before 2026-12-29). Not checked in a browser.

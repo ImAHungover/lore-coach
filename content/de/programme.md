@@ -1,6 +1,6 @@
 # Startprogramm, 4 Wochen (DE)
 
-> ENTWURF von Claude, 2026-11-29. Der Inhaber prüft. Programm `start-4w@1`. Eine Aufgabe pro Tag, etwa 5–10 Minuten.
+> ENTWURF von Claude, 2026-11-29; überarbeitet 2026-12-13 (jede Aufgabe führt zu einer Stelle in Coach). Der Inhaber prüft. Programm `start-4w@1`. Eine Aufgabe pro Tag, etwa 5–10 Minuten.
 > Ein ausgelassener Tag ist kein Problem: Das Programm läuft einfach weiter. Es lässt sich jederzeit beenden.
 
 ## Willkommen
@@ -12,9 +12,9 @@ Coach ist ein Werkzeug zur Selbsthilfe, keine Therapie.
 Deine Persönlichkeit ist ein Ausgangspunkt, keine Schublade. Diese Woche machst du den Big-Five-Test und siehst dir an, was er sagt.
 1. Mach den Big-Five-Test (etwa 10 Minuten).
 2. Lies deine Ergebnisse. Was hat dich überrascht?
-3. Wähle eine Stärke aus deinen Ergebnissen. Wo hast du sie diese Woche genutzt?
+3. Wähle eine Stärke aus deinen Ergebnissen. Wo hast du sie diese Woche genutzt? Schreib es in die Notiz des heutigen Dankbarkeitstagebuchs.
 4. Wähle eine Idee aus deinen Vorschlägen und probier sie heute einmal aus.
-5. Frag dich: In welchen Situationen fühle ich mich am meisten wie ich selbst?
+5. Frag dich: In welchen Situationen fühle ich mich am meisten wie ich selbst? Wähle dann 3 bis 5 Werte, die zu dir passen.
 6. Schreib einen Satz darüber, wer du in einem Jahr sein möchtest (Dankbarkeitstagebuch, Notiz).
 7. Rückblick: Öffne „Deine Woche“. Was hast du über dich gelernt?
 
@@ -41,12 +41,12 @@ Gefühle folgen Gedanken, und Gedanken sind nicht immer Tatsachen. Das Gedankenp
 ## Woche 4: Alles zusammen
 Du hast drei Werkzeuge ausprobiert. Diese Woche entscheidest du, was du behältst.
 1. Lies deine Big-Five-Ergebnisse noch einmal. Siehst du sie jetzt anders?
-2. Welches Werkzeug hat am meisten geholfen: Dankbarkeit, Gedankenprotokoll oder das Nachdenken über deine Ergebnisse?
-3. Wähle das Werkzeug, das du behalten willst, und eine Tageszeit, zu der du es nutzt.
-4. Schreib eine kleine Gewohnheit auf, die du im nächsten Monat beibehältst.
-5. Notiere eine Situation, in der die neue Gewohnheit schwer werden könnte, und was du dann tust.
+2. Welches Werkzeug hat am meisten geholfen: Dankbarkeit, Gedankenprotokoll oder das Nachdenken über deine Ergebnisse? Schreib es in die Notiz des heutigen Dankbarkeitstagebuchs.
+3. Wähle das Werkzeug, das du behalten willst, und eine Tageszeit dafür, und stell für diese Zeit eine Erinnerung ein.
+4. Mach eine kleine Gewohnheit zu deinem Ziel für dieses Quartal: Verbinde sie mit einem deiner Werte (wähle sie zuerst, falls noch nicht geschehen) und plane, was du tust, wenn es schwer wird.
+5. Mach deinen wöchentlichen Werte-Check: Wie hast du diese Woche nach jedem deiner Werte gelebt?
 6. Dankbarkeit: drei Dinge, die dir dieses Programm gegeben hat.
-7. Fertig. Mach den Big-Five-Test in etwa drei Monaten noch einmal, um zu sehen, was sich verändert hat.
+7. Fertig. Sieh dir dein Wappen an: deine Werte, Stärken und dein Ziel zusammen. Mach den Big-Five-Test in etwa drei Monaten noch einmal.
 
 ## Abgeschlossen
 Gut gemacht, dass du durchgehalten hast. Behalte die Werkzeuge, die dir gefallen; der Rest bleibt hier, wenn du ihn brauchst.

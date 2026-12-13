@@ -2,7 +2,8 @@ import { env, exports } from "cloudflare:workers";
 import safetyMd from "../content/safety.md?raw";
 import { describe, expect, it } from "vitest";
 import { Hono } from "hono";
-import { onAppError } from "../src/index";
+import { app, onAppError } from "../src/index";
+import { decryptText, encryptText } from "../src/crypt";
 import { chooseLang, securityHeaders, type AppEnv } from "../src/http";
 import { contentSecurityPolicy, safeLocalPath } from "../src/http";
 import { translator } from "../src/i18n";
@@ -180,8 +181,51 @@ describe("pages", () => {
     expect(logged).toEqual([["unhandled error", "TypeError"]]);
   });
 
-  it("health checks the database", async () => {
+  it("health checks the database and the data key", async () => {
     expect(await (await get("/health")).json()).toEqual({ ok: true });
+    const logged: unknown[][] = [];
+    const orig = console.error;
+    console.error = (...args: unknown[]) => void logged.push(args);
+    try {
+      for (const key of ["", "c2hvcnQ", "not base64 !!", undefined]) {
+        const res = await app.request("/health", {}, { ...env, COACH_DATA_KEY: key });
+        expect([key, res.status, await res.json()]).toEqual([key, 500, { ok: false }]);
+      }
+      const noDb = { prepare: () => ({ first: async () => Promise.reject(new Error("D1 down: secret detail")) }) };
+      const res = await app.request("/health", {}, { ...env, DB: noDb as unknown as D1Database });
+      expect([res.status, await res.json()]).toEqual([500, { ok: false }]);
+    } finally {
+      console.error = orig;
+    }
+    // The answer never says why; the log names the setting, never a value or a message from elsewhere.
+    expect(logged).toEqual([
+      ["health failed", "MisconfiguredError", "COACH_DATA_KEY is not set"],
+      ["health failed", "MisconfiguredError", "COACH_DATA_KEY must be at least 32 random bytes, base64"],
+      ["health failed", "MisconfiguredError", "COACH_DATA_KEY is not base64"],
+      ["health failed", "MisconfiguredError", "COACH_DATA_KEY is not set"],
+      ["health failed", "Error"],
+    ]);
+    const spaced = await app.request("/health", {}, { ...env, COACH_DATA_KEY: ` ${env.COACH_DATA_KEY}\n` });
+    expect(spaced.status).toBe(200);
+    // The same key with spaces or a line break around it opens what the plain key sealed.
+    const sealed = await encryptText(env.COACH_DATA_KEY, "acc", "gratitude", "hello");
+    expect(await decryptText(` ${env.COACH_DATA_KEY}\n`, "acc", "gratitude", sealed)).toBe("hello");
+  });
+
+  it("a misconfiguration logs which setting is wrong, never its value", async () => {
+    const test = new Hono<AppEnv>();
+    test.get("/__test/key", async (c) => c.text(await encryptText(c.env.COACH_DATA_KEY, "acc", "gratitude", "secret journal text")));
+    test.onError(onAppError);
+    const logged: unknown[][] = [];
+    const orig = console.error;
+    console.error = (...args: unknown[]) => void logged.push(args);
+    try {
+      const res = await test.request("/__test/key", {}, { ...env, COACH_DATA_KEY: "c2hvcnQ" }); // valid base64, 5 bytes
+      expect([res.status, await res.text()]).toEqual([500, "Coach is misconfigured."]);
+    } finally {
+      console.error = orig;
+    }
+    expect(logged).toEqual([["unhandled error", "MisconfiguredError", "COACH_DATA_KEY must be at least 32 random bytes, base64"]]);
   });
 });
 

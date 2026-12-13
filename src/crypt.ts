@@ -22,19 +22,31 @@ const masterCache = new Map<string, Promise<CryptoKey>>();
 const accountCache = new Map<string, Map<string, Promise<CryptoKey>>>();
 const MAX_CACHED_ACCOUNTS = 500;
 
+/** The master key's 32+ bytes, or a MisconfiguredError naming what is wrong (fixed text, never the value). */
+function masterBytes(secret: string | undefined): Uint8Array {
+  // Spaces and line breaks around the value (a paste into `wrangler secret put`) are ignored.
+  const s = secret?.trim();
+  if (!s) throw new MisconfiguredError("COACH_DATA_KEY is not set");
+  let raw: Uint8Array;
+  try {
+    raw = b64urlDecode(s.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""));
+  } catch {
+    throw new MisconfiguredError("COACH_DATA_KEY is not base64");
+  }
+  if (raw.length < 32) throw new MisconfiguredError("COACH_DATA_KEY must be at least 32 random bytes, base64");
+  return raw;
+}
+
+/** For /health: throws the MisconfiguredError naming what is wrong with COACH_DATA_KEY, or returns. */
+export function checkDataKey(secret: string | undefined): void {
+  masterBytes(secret);
+}
+
 function master(secret: string | undefined): Promise<CryptoKey> {
-  if (!secret) throw new MisconfiguredError("COACH_DATA_KEY is not set");
-  let k = masterCache.get(secret);
+  let k = secret ? masterCache.get(secret) : undefined;
   if (!k) {
-    let raw: Uint8Array;
-    try {
-      raw = b64urlDecode(secret.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""));
-    } catch {
-      raw = new Uint8Array(0);
-    }
-    if (raw.length < 32) throw new MisconfiguredError("COACH_DATA_KEY must be at least 32 random bytes, base64");
-    k = crypto.subtle.importKey("raw", raw, "HKDF", false, ["deriveKey"]);
-    masterCache.set(secret, k);
+    k = crypto.subtle.importKey("raw", masterBytes(secret), "HKDF", false, ["deriveKey"]);
+    masterCache.set(secret as string, k);
   }
   return k;
 }

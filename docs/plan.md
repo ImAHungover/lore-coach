@@ -817,3 +817,13 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   on its rule (weekly days, quarter review 7 days before quarter end), and the VTIMEZONE giving tzdata's offset for
   every hour from 2025-06 to 2032. No problems; nothing changed. Still for the owner: importing into Google, Apple
   and Outlook (alarms, re-import, times).
+- 2026-12-13: **Data key fixes built, not committed** (owner: "do the two small fixes 10 and 11"). `/health` also
+  checks that `COACH_DATA_KEY` can be used (500 and `{"ok":false}` if not, without saying why); spaces and line breaks
+  around the key are ignored; a `MisconfiguredError` logs its fixed message naming the setting (for example
+  "COACH_DATA_KEY is not base64"), never the value. Tests for each. Review (coach-reviewer, Opus, high): ready; its
+  three minors fixed (a failing /health now logs `health failed` with the reason; the reminder cron logs the same way
+  through one `logReason` helper; a database error in /health also answers `{"ok":false}`). Left as a follow-up for
+  the owner: `COACH_COOKIE_KEY` has the same weak point (not trimmed, not checked by /health).
+- 2026-12-13: **Calendar import signed off by the owner** ("calendar works well signed off"): the `.ics` files from
+  production, imported into the owner's calendar apps, work as expected. Still open from the live tests: a real
+  reminder email with the one-click unsubscribe.

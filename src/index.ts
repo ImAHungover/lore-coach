@@ -5,6 +5,8 @@ import { isLang } from "./i18n";
 import { chooseLang, isHttps, LANG_COOKIE, safeLocalPath, securityHeaders, type AppEnv } from "./http";
 import { auth, consent } from "./auth";
 import { MisconfiguredError } from "./lore/client";
+import { checkDataKey } from "./crypt";
+import { logReason } from "./errors";
 import { devStub } from "./lore/devstub";
 import { errorPage, helpPage, homePage, notFoundPage } from "./pages";
 import { loadSession } from "./session";
@@ -72,8 +74,17 @@ app.route("/api/lore-events", loreEvents);
 app.route("/dev", devStub);
 
 app.get("/health", async (c) => {
-  const row = await c.env.DB.prepare("SELECT 1 AS ok").first<{ ok: number }>();
-  return c.json({ ok: row?.ok === 1 });
+  // The database and the data key (a bad COACH_DATA_KEY otherwise shows only at the first encrypted save, 2026-12-09).
+  // The answer never says why; the log names the setting.
+  try {
+    const row = await c.env.DB.prepare("SELECT 1 AS ok").first<{ ok: number }>();
+    if (row?.ok !== 1) throw new Error("database");
+    checkDataKey(c.env.COACH_DATA_KEY);
+    return c.json({ ok: true });
+  } catch (e) {
+    console.error("health failed", ...logReason(e));
+    return c.json({ ok: false }, 500);
+  }
 });
 
 app.get(STYLESHEET_PATH, (c) => {
@@ -118,7 +129,7 @@ app.notFound(notFoundPage);
 
 // Never log request data: only that an error happened and its kind (plan §2: no bodies, no free text in logs).
 export const onAppError: ErrorHandler<AppEnv> = (err, c) => {
-  console.error("unhandled error", err instanceof Error ? err.name : "unknown");
+  console.error("unhandled error", ...logReason(err));
   if (err instanceof MisconfiguredError) return c.text("Coach is misconfigured.", 500);
   return errorPage(c);
 };
@@ -131,7 +142,7 @@ export default {
   async scheduled(controller, env) {
     // The clean-up runs even when sending fails (it deletes personal data on time).
     const sending = runReminders(env).catch((e) => {
-      console.error("reminders run failed", e instanceof Error ? e.name : "unknown");
+      console.error("reminders run failed", ...logReason(e));
     });
     try {
       if (new Date(controller.scheduledTime).getUTCMinutes() < 15) await runCleanup(env.DB, controller.scheduledTime);

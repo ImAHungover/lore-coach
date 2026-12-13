@@ -63,7 +63,9 @@ Coach session steps:
 4. Checks, stop at the first failure:
    - `curl -sI https://coach.loredungeon.com/`: 200, CSP, HSTS, `cache-control: no-store`.
    - `curl -sI http://coach.loredungeon.com/`: 301 to https.
-   - `https://coach.loredungeon.com/health`: `{"ok":true}`.
+   - `https://coach.loredungeon.com/health`: `{"ok":true}`. It checks the database and that `COACH_DATA_KEY` can be used;
+     `{"ok":false}` with status 500 means one of them is wrong; Workers Logs show `health failed` with the reason (for
+     example "COACH_DATA_KEY is not base64"), never the value.
    - `https://coach.loredungeon.com/dev/oauth/authorize`: 404.
    - Workers Logs: no request URLs or headers appear, only Coach's own lines.
    - The owner signs in (Google, then Discord), gives consent, writes an entry, opens My data, downloads, signs out;

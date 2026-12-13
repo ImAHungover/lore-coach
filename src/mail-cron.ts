@@ -11,6 +11,7 @@
 // key change, last_sent_at), so 100 stays well under D1's 1000 queries per invocation.
 import { decryptText, DecryptError } from "./crypt";
 import { sha256Hex } from "./crypto";
+import { logReason } from "./errors";
 import { translator, type Lang, isLang } from "./i18n";
 import { todayIn } from "./journal";
 import { appOrigin, sendMail } from "./mail";
@@ -120,7 +121,7 @@ export async function runReminders(env: Env, nowMs = Date.now()): Promise<{ sent
     const results = await Promise.all(
       due.slice(i, i + CONCURRENCY).map((r) =>
         sendOne(env, r, nowMs).catch((e) => {
-          console.error("reminder failed", r.kind, e instanceof Error ? e.name : "unknown");
+          console.error("reminder failed", r.kind, ...logReason(e));
           return false;
         }),
       ),

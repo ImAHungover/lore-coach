@@ -314,7 +314,7 @@ goals; no "failed", no scores of a person's worth, no streak pressure.
 **C13 Quarterly goals**
 - Quarters are calendar quarters in the account's time zone (Q8); goals can be set any day of the quarter.
 - `/goals`: this quarter's 1–3 goals (a hard cap) with progress bars; add, edit, delete. A goal has: what
-  (up to 120 characters), the value it serves (one of the person's values, or none), why (optional), and an if–then
+  (up to 120 characters), the values it serves (up to 3 of the person's values, or none; one until 2026-12-13), why (optional), and an if–then
   plan in two fields "If…" / "then I…" (all encrypted). Progress is the person's own 0–100% in steps of 10 (Q9).
 - Weekly check: progress and one optional line per goal, on the week page next to the values check; Today shows it
   when not done this week.
@@ -322,7 +322,7 @@ goals; no "failed", no scores of a person's worth, no streak pressure.
   each goal, how it went (done / partly / not this time), what helped (optional), and keep, change or let go; "keep"
   and "change" copy the goal into the next quarter. Past quarters stay readable at `/goals?q=YYYY-Qn`.
 - Reminders: a "quarter review" item in the reminders list (email and `.ics`), 7 days before the quarter ends.
-- Tables: `goals` (id, account, quarter, value, texts encrypted, outcome, review texts encrypted, times) and
+- Tables: `goals` (id, account, quarter, values as slots separated by spaces, texts encrypted, outcome, review texts encrypted, times) and
   `goal_checks` (account, goal, week, progress, note encrypted). Calendar and history show checks and reviews.
 
 **C14 Personal shield**
@@ -360,7 +360,7 @@ out and signed in, with the crisis box; quarter edges (31 March 23:30 local); ca
 
 | Idea | From | What it would touch |
 |---|---|---|
-| **A goal tied to several values** (today: one value or none) | owner, 2026-12-13: "the goal can connect to multiple values would be nice if we can bind more" | `goals.value_slot` is one column: a new migration with a `goal_values` table (goal, slot; account cascade), copying today's links. The goal form picks several values (tags, as on the values page; a limit to decide, e.g. up to 3). Removing or renaming an own value unlinks only that value. Shown everywhere a goal's value is shown today: goals page, quarter review, values page, shield and kept copies, My data export and print. Tests for each |
+| **A goal tied to several values** (built 2026-12-13, see §8; was: one value or none) | owner, 2026-12-13: "the goal can connect to multiple values would be nice if we can bind more" | Built without a new table: `goals.value_slot` holds up to 3 slots separated by spaces (no migration; carry-over copies them). The goal form picks values as tags; removing or renaming an own value takes out only that slot. Shown on the goals page and the quarter review; the export lists `values`. Not shown on the values page or the shield (goal titles only, as before) |
 | **Separate "What I'm proud of" from the shield edit** | owner, 2026-12-13: "separate the whole shield edit and what I am proud of" | Three options, from small to big. (1) Two edit pages: `/shield/edit` keeps symbols, colours and motto; a new page holds the 3 proud lines and the gratitude pick, with its own button on the shield's proud part. Same `shield` table, no migration, no privacy change. (2) Proud moments as a running, dated list of their own (like gratitude), with up to 3 picked for the shield each quarter: new table and migration, calendar and history, privacy section and DPIA updated, so Lore Online republishes the policy. (3) "Add to what I'm proud of" buttons on a gratitude entry, a goal's quarter review ("done") and the programme's last day; works with (1) or (2). Coach session's suggestion: (1) first, (3) later, (2) only if proud should become a habit of its own. Before-and-after pictures first (`coach-ux`) |
 | **Readings: short articles on Coach's topics** | owner, 2026-12-13: "add idea of contents or readings, how to store and search on the site readings and so many topics deserves more description and article" | **What:** a "Readings" library of short articles (for example what each Big Five trait means, why gratitude works, thinking traps and the thought record, values, if–then plans, habits), in EN/HU/DE, drafted by Claude and checked by the owner like the rest of `content/`. **Storage (suggested):** Markdown files in `content/<lang>/readings/*.md` with a small header (title, topics, summary, sources), built into `src/generated/` by `npm run build:content` like suggestions and programme: versioned in git, reviewed, no admin page, no database. A D1 table with an admin editor only if someone other than the owner should write. **Search (suggested):** on the server, over the built texts (title, topics, body) with a form that works without JavaScript; topic pages as lists. Enough for tens to a few hundred articles; Pagefind or similar only if it grows. **Links in:** "Read more" from Big Five suggestions, programme tasks, values, goals, the thought record and Help. **Privacy:** articles are not personal data; what someone reads or searches is not stored or logged (query strings are already redacted in logs); "save for later" or "read" marks would be personal data and need the privacy section. **Rules:** own texts, or sources with a licence that allows it, cited; "not therapy" stays; HU/DE follow the EN. Could later share texts with the Lore Dungeon book shop's planned workbooks. Open: which topics first, article length, who writes |
 
@@ -837,3 +837,34 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   Review (coach-reviewer, Opus, high): ready, no defect in the change; it found an older untruth in
   `docs/operations.md` (a new cookie key does not sign anyone out: sessions are random tokens), fixed: the leaked-key
   step now also deletes all sessions, since a leaked key could forge a sign-in.
+- **2026-12-13, reminder form fixes (built, not committed):** the owner found "Also send by email" not working: it was
+  disabled without a confirmed address, which looked broken. Now the form shows that checkbox only with a confirmed
+  address; otherwise a short offer ("Want this reminder by email too?") with a button to the email section, or, while
+  a link is on its way, a note to click it. HU/DE texts are drafts for the owner. Found while checking: a new reminder
+  opened with no days ticked (an import cycle left `ALL_DAYS` undefined in the kinds' defaults, since C10a aa734cd, live
+  since go-live 2026-12-04; only gratitude and own reminders, nothing stored was wrong);
+  `ALL_DAYS` now lives in `src/reminder-kinds.ts`. Tests for both; checked in the browser (dev stub, DE, phone width).
+- **2026-12-13, review of the reminder form fixes** (coach-reviewer, Opus, high): code ready; four minors, fixed: the
+  plan line's dating (the days bug came with C10a, not C13); an expired link gets its own line, and the pending and
+  expired panels link to the email section too; "saved either way" became "you can save this reminder now and add
+  email later" (the link leaves an unsaved form); HU uses "hivatkozás" as the other email texts. Wrong days never
+  reached stored reminders (the form always sends its days), so nothing to repair.
+- **2026-12-13, a goal tied to several values and the small issues (built, not committed; owner: "A goal tied to
+  several values solve with Known small issues together"):** a goal serves up to 3 of the person's values (tags as on
+  the values page; a fourth is refused with the picks kept). Stored in the same `goals.value_slot` column as slots
+  separated by spaces (slots never contain one), so no migration and a carried-over goal copies them; removing or
+  renaming an own value takes out only that slot. Shown as "For: Health, Honesty" on the goals page and the review;
+  the export's `value` became `values` (a list), the printable page lists them. Button rows: buttons in a `.buttons`
+  row share its height, so a wrapped HU/DE label no longer leaves one taller (stylesheet v35; checked in DE at 375px on
+  values and shield). Programme: a ticked day shows the day's text as it is now; no fix in code: production has no
+  programme, and the rule (wording fixes fine, a changed task needs a new programme id) is now a comment at
+  `PROGRAMME_ID`. "Show older" skipping part of a day stays a known limit: only thought records can reach 250 in a
+  day or two. Tests for each; checked in the browser (dev stub, DE, phone width): two values saved and shown.
+- **2026-12-13, review of the goal values and small fixes** (coach-reviewer, Opus, high): fix first, one major and two
+  minors, all fixed: plain links in a button row ("Back to values") were stretched with their text 12px above the
+  button label, now centred (`.buttons>:not(.button):not(form)`, with a test); the "up to 3" limit counted values the
+  person no longer has, now counted after dropping them; plan §6.2 and §6.3, the DPIA and the export comment now say
+  several values. Checked fine: the SQL that removes one slot (start, middle, end, alone, `care` vs `self-care`), no
+  other reader compares `value_slot` to one slot, the reminder fixes. Not checked: Lore Online's published privacy
+  text (still fine: goals store only value keys, the same kind of data). Re-check by the same reviewer:
+  ready (link level with the button label again, measured in headless Chromium).

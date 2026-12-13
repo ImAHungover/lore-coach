@@ -3,6 +3,8 @@
 import { shiftDay } from "./journal";
 
 export const MAX_GOALS = 3;
+/** Values one goal can serve (owner, 2026-12-13: "the goal can connect to multiple values"). */
+export const MAX_GOAL_VALUES = 3;
 export const MAX_WHAT = 120;
 export const MAX_WHY = 300;
 export const MAX_PLAN = 160;

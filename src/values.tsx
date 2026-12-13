@@ -345,7 +345,11 @@ values.get("/choose", (c) => choosePage(c, c.req.query("interrupted") === "1" ? 
 /** An own value removed or renamed: the slot may hold another value next, so its scores go and goals stop pointing at it. */
 const ownSlotGone = (db: D1Database, id: string, slot: string) => [
   db.prepare("DELETE FROM value_checks WHERE account_id = ? AND slot = ?").bind(id, slot),
-  db.prepare("UPDATE goals SET value_slot = NULL WHERE account_id = ? AND value_slot = ?").bind(id, slot),
+  // value_slot holds a goal's slots separated by spaces (goals.tsx): take out this one, keep the others.
+  db.prepare(
+    `UPDATE goals SET value_slot = NULLIF(trim(replace(' ' || value_slot || ' ', ' ' || ?2 || ' ', ' ')), '')
+     WHERE account_id = ?1 AND instr(' ' || value_slot || ' ', ' ' || ?2 || ' ') > 0`,
+  ).bind(id, slot),
 ];
 
 values.post("/choose", async (c) => {

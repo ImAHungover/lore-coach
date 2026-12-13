@@ -410,22 +410,36 @@ async function formPage(c: Context<AppEnv>, id: string | null, d: Draft, notice:
             ))}
           </select>
         </p>
-        <p class="check">
-          <input
-            type="checkbox"
-            id="by-email"
-            name="email"
-            value="1"
-            checked={d.email && mail.state === "verified"}
-            disabled={mail.state !== "verified"}
-            aria-describedby="by-email-note"
-          />
-          <label for="by-email">{t("reminders.alsoEmail")}</label>
-        </p>
-        <p class="note" id="by-email-note">
-          {mail.state === "verified" ? fill(t("reminders.emailTo"), { email: mail.email }) : t("reminders.emailNeedsAddress")}{" "}
-          {mail.state === "verified" ? null : <a href="/reminders#email">{t("email.title")}</a>}
-        </p>
+        {mail.state === "verified" ? (
+          <>
+            <p class="check">
+              <input type="checkbox" id="by-email" name="email" value="1" checked={d.email} aria-describedby="by-email-note" />
+              <label for="by-email">{t("reminders.alsoEmail")}</label>
+            </p>
+            <p class="note" id="by-email-note">
+              {fill(t("reminders.emailTo"), { email: mail.email })}
+            </p>
+          </>
+        ) : (
+          // No confirmed address: an offer instead of a disabled checkbox, which looked like a broken one.
+          <div class="today-task">
+            <p>
+              <strong>{t("reminders.emailOffer")}</strong>
+            </p>
+            <p>
+              {mail.state === "pending"
+                ? fill(t("reminders.emailPendingOffer"), { email: mail.email })
+                : mail.state === "expired"
+                  ? fill(t("reminders.emailExpiredOffer"), { email: mail.email })
+                  : t("reminders.emailOfferBody")}
+            </p>
+            <p>
+              <a class="button secondary small" href="/reminders#email">
+                {mail.state === "pending" || mail.state === "expired" ? t("email.title") : t("reminders.emailAdd")}
+              </a>
+            </p>
+          </div>
+        )}
         <p class="buttons">
           <button class="button" type="submit">
             {t("reminders.save")}
@@ -512,9 +526,9 @@ async function save(c: Context<AppEnv>, id: string | null) {
   if (problem) return formPage(c, id, draft, problem, rid);
   const label = kind === "custom" ? await encryptJson(c.env.COACH_DATA_KEY, account.account_id, "reminder", draft.label) : null;
   const months = kind === "big5_retake" ? RETAKE_MONTHS : null;
-  // The checkbox is disabled (so not sent) while no readable address is confirmed, e.g. a new one waiting for its link:
+  // The checkbox is not shown (so not sent) while no readable address is confirmed, e.g. a new one waiting for its link:
   // the reminder keeps what it had then, rather than losing "by email".
-  // Same test as the form: a confirmed address that can't be opened also shows the checkbox disabled.
+  // Same test as the form: a confirmed address that can't be opened also shows no checkbox.
   const mail = await emailState(c, account);
   const email = mail.state === "verified" ? (draft.email ? 1 : 0) : existing?.email ? 1 : 0;
   if (existing) {

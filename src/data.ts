@@ -62,7 +62,7 @@ export type Export = {
   values: Record<string, unknown>[];
   /** The weekly "How much did I live by this?" scores (C12). */
   valueChecks: Record<string, unknown>[];
-  /** Quarterly goals (C13): the quarter, the value it serves, the texts, and the review. */
+  /** Quarterly goals (C13): the quarter, the values it serves (a list), the texts, and the review. */
   goals: Record<string, unknown>[];
   /** Weekly goal checks (C13): the goal, the week's Monday, progress 0–100 and the optional line. */
   goalChecks: Record<string, unknown>[];
@@ -203,7 +203,7 @@ export async function exportData(db: D1Database, accountId: string, decrypt: Dec
         return {
           id: r.id,
           quarter: r.quarter,
-          value: r.value_slot ?? null,
+          values: typeof r.value_slot === "string" ? r.value_slot.split(" ").filter(Boolean) : [],
           ...(b ? { what: b.what ?? "", why: b.why ?? "", if: b.when ?? "", then: b.then ?? "" } : { entry: body }),
           outcome: r.outcome ?? null,
           nextStep: r.next_step ?? null,

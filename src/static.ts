@@ -1,7 +1,7 @@
 // The one stylesheet, served by the Worker (no CDN, no inline styles: CSP style-src 'self').
 // Bump the version in the path when the CSS changes, so the year-long cache never serves old CSS.
 
-export const STYLESHEET_PATH = "/static/app.v34.css";
+export const STYLESHEET_PATH = "/static/app.v35.css";
 
 /** Closes an open menu (Tools, New, account) on a click outside it or Esc. The menus work without it. */
 export const MENU_SCRIPT_PATH = "/static/menu.v1.js";
@@ -35,7 +35,11 @@ h2{font-size:1.2rem;margin:0 0 8px}
 .button:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .note{color:var(--muted);font-size:.9rem}
 .button.secondary{background:transparent;color:var(--accent);border:1px solid var(--accent)}
-.buttons{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+/* Buttons in a row share its height, so a label that wraps (HU/DE on a phone) doesn't leave a taller button. */
+.buttons{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch}
+.buttons .button{display:inline-flex;align-items:center;justify-content:center}
+/* A plain link in the row keeps its text level with the button labels instead of stretching. */
+.buttons>:not(.button):not(form){align-self:center}
 /* A form in a row of buttons: no line box around its button, so it lines up with the links next to it. */
 .buttons>form{display:flex;margin:0}
 .link{background:none;border:0;padding:0;margin:0;font:inherit;line-height:inherit;vertical-align:baseline;color:var(--accent);text-decoration:underline;cursor:pointer}

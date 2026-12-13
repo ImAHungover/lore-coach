@@ -15,6 +15,7 @@ import {
   isQuarter,
   MAX_CHECK_NOTE,
   MAX_GOALS,
+  MAX_GOAL_VALUES,
   MAX_HELPED,
   MAX_PLAN,
   MAX_WHAT,
@@ -57,7 +58,8 @@ type ReviewBody = { helped: string };
 export type Goal = {
   id: string;
   quarter: string;
-  valueSlot: string | null;
+  /** The values it serves, in the order of the values page (up to MAX_GOAL_VALUES). */
+  valueSlots: string[];
   body: GoalBody | "unreadable";
   outcome: Outcome | null;
   nextStep: NextStep | null;
@@ -91,7 +93,7 @@ async function toGoal(c: Context<AppEnv>, account: Account, r: Row): Promise<Goa
   return {
     id: r.id,
     quarter: r.quarter,
-    valueSlot: r.value_slot,
+    valueSlots: slotsOf(r.value_slot),
     body: await openBody<GoalBody>(c, account, "goal", r.body_enc),
     outcome: isOutcome(r.outcome) ? r.outcome : null,
     nextStep: isNextStep(r.next_step) ? r.next_step : null,
@@ -144,11 +146,20 @@ const quarterRange = (q: string, lang: Lang) =>
 export const goalTitle = (g: Pick<Goal, "body">, t: T) => (g.body === "unreadable" ? t("goals.unreadableTitle") : g.body.what);
 
 /** The word of the value a goal serves: from the person's values, else the list, else a neutral label. */
-function valueWord(slot: string | null, mine: MyValue[], lang: Lang, t: T): string | null {
-  if (!slot) return null;
+// goals.value_slot holds up to MAX_GOAL_VALUES value slots separated by spaces (slots are lowercase keys with "-",
+// or own1 / own2, so never contain a space). One column, not a link table: no migration, and a carried-over goal
+// copies its values with the row.
+const slotsOf = (column: string | null) => (column ?? "").split(" ").filter(Boolean);
+
+function valueWord(slot: string, mine: MyValue[], lang: Lang, t: T): string {
   const v = mine.find((m) => m.slot === slot);
   if (v) return v.word || t("values.unreadableName");
   return valuesText(lang).values.find((x) => x.key === slot)?.word ?? t("values.formerValue");
+}
+
+/** "Honesty, Health", or null for a goal tied to no value. */
+function valueWords(slots: string[], mine: MyValue[], lang: Lang, t: T): string | null {
+  return slots.length ? slots.map((s) => valueWord(s, mine, lang, t)).join(", ") : null;
 }
 
 // ---- notices ----
@@ -163,6 +174,7 @@ type Notice =
   | "interrupted"
   | "stale"
   | "tooLong"
+  | "tooManyValues"
   | "noWhat"
   | "full"
   | "closed"
@@ -190,6 +202,7 @@ function NoticeLine({ t, notice, account }: { t: T; notice: Notice | null; accou
     interrupted: t("goals.interrupted"),
     stale: fill(t("journal.stale"), { name: account.name }),
     tooLong: t("goals.tooLong"),
+    tooManyValues: fill(t("goals.tooManyValues"), { n: String(MAX_GOAL_VALUES) }),
     noWhat: t("goals.noWhat"),
     full: fill(t("goals.full"), { n: String(MAX_GOALS) }),
     closed: t("goals.closed"),
@@ -258,7 +271,7 @@ export function GoalCheckForm({ t, csrf, list, checks, back }: { t: T; csrf: str
 // ---- the quarter page ----
 
 function GoalCard({ g, t, lang, mine, editable }: { g: Goal; t: T; lang: Lang; mine: MyValue[]; editable: boolean }) {
-  const word = valueWord(g.valueSlot, mine, lang, t);
+  const word = valueWords(g.valueSlots, mine, lang, t);
   const b = g.body;
   return (
     <div class="goal-card">
@@ -392,7 +405,7 @@ goals.get("/", (c) => quarterPage(c, noticeFrom(c)));
 
 // ---- add and change ----
 
-type Draft = { q: string; what: string; value: string; why: string; when: string; then: string };
+type Draft = { q: string; what: string; values: string[]; why: string; when: string; then: string };
 
 async function goalForm(c: Context<AppEnv>, id: string | null, d: Draft, notice: Notice | null, rid?: string, unreadable = false) {
   const account = c.get("account") as Account;
@@ -446,20 +459,25 @@ async function goalForm(c: Context<AppEnv>, id: string | null, d: Draft, notice:
             {t("goals.whatHelp")}
           </span>
         </p>
-        <p>
-          <label for="value">{t("goals.value")}</label>
-          <br />
-          <select id="value" name="value">
-            <option value="" selected={!d.value}>
-              {t("goals.noValue")}
-            </option>
-            {mine.map((v) => (
-              <option value={v.slot} selected={d.value === v.slot}>
-                {v.word || t("values.unreadableName")}
-              </option>
-            ))}
-          </select>
-        </p>
+        <fieldset class="value-pick" aria-invalid={notice === "tooManyValues" ? "true" : undefined} aria-describedby="value-help">
+          <legend>{t("goals.value")}</legend>
+          <span class="note" id="value-help">
+            {mine.length ? fill(t("goals.valueHelp"), { n: String(MAX_GOAL_VALUES) }) : t("goals.noValuesYet")}{" "}
+            {mine.length ? null : <a href="/values">{t("nav.values")}</a>}
+          </span>
+          {mine.length ? (
+            <ul class="value-options">
+              {mine.map((v) => (
+                <li>
+                  <label>
+                    <input type="checkbox" name="value" value={v.slot} checked={d.values.includes(v.slot)} />
+                    <span class="value-word">{v.word || t("values.unreadableName")}</span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </fieldset>
         <p>
           <label for="why">{t("goals.why")}</label>
           <br />
@@ -506,11 +524,11 @@ async function goalForm(c: Context<AppEnv>, id: string | null, d: Draft, notice:
 
 function readDraft(form: FormData, q: string): { draft: Draft; problem: Notice | null } {
   const raw = { what: field(form, "what"), why: field(form, "why"), when: field(form, "when"), then: field(form, "then") };
-  const value = field(form, "value");
+  const values = [...new Set(form.getAll("value").filter((v): v is string => typeof v === "string" && v !== ""))];
   const draft: Draft = {
     q,
     what: raw.what.slice(0, MAX_WHAT),
-    value,
+    values,
     why: raw.why.slice(0, MAX_WHY),
     when: raw.when.slice(0, MAX_PLAN),
     then: raw.then.slice(0, MAX_PLAN),
@@ -522,10 +540,14 @@ function readDraft(form: FormData, q: string): { draft: Draft; problem: Notice |
 }
 
 /** The value slot to store: one of the person's values now, else none. */
-async function checkedSlot(c: Context<AppEnv>, account: Account, slot: string): Promise<string | null> {
-  if (!slot) return null;
-  const row = await c.env.DB.prepare("SELECT 1 AS x FROM value_choices WHERE account_id = ? AND slot = ?").bind(account.account_id, slot).first();
-  return row ? slot : null;
+/** The picked slots that are still among the person's values, in the values page's order. */
+async function checkedSlots(c: Context<AppEnv>, account: Account, picked: string[]): Promise<string[]> {
+  if (!picked.length) return [];
+  const { results } = await c.env.DB.prepare("SELECT slot FROM value_choices WHERE account_id = ? ORDER BY rank, slot LIMIT 20")
+    .bind(account.account_id)
+    .all<{ slot: string }>();
+  const kept = results.map((r) => r.slot).filter((s) => picked.includes(s));
+  return kept;
 }
 
 const editableQuarter = (q: string, today: string) => q >= quarterOf(today) && q <= shiftQuarter(quarterOf(today), 1);
@@ -536,7 +558,7 @@ goals.get("/new", async (c) => {
   const asked = c.req.query("q");
   const q = isQuarter(asked) && editableQuarter(asked, today) ? asked : quarterOf(today);
   const interrupted = c.req.query("interrupted") === "1" ? "interrupted" : null;
-  return goalForm(c, null, { q, what: "", value: "", why: "", when: "", then: "" }, interrupted);
+  return goalForm(c, null, { q, what: "", values: [], why: "", when: "", then: "" }, interrupted);
 });
 
 goals.post("/new", async (c) => {
@@ -551,9 +573,12 @@ goals.post("/new", async (c) => {
   const { draft, problem } = readDraft(form, q);
   if (!(await checkFormToken(c, c.get("sessionHash") as string, form.get("_csrf")))) return goalForm(c, null, draft, "stale", rid);
   if (problem) return goalForm(c, null, draft, problem, rid);
+  // Counted after dropping values the person no longer has, so the refusal matches the ticks the form shows again.
+  const kept = await checkedSlots(c, account, draft.values);
+  if (kept.length > MAX_GOAL_VALUES) return goalForm(c, null, draft, "tooManyValues", rid);
+  const slot = kept.length ? kept.join(" ") : null;
   const id = account.account_id;
   const body = await encryptJson(c.env.COACH_DATA_KEY, id, "goal", { what: draft.what, why: draft.why, when: draft.when, then: draft.then } satisfies GoalBody);
-  const slot = await checkedSlot(c, account, draft.value);
   // The row id comes from the form's random rid: the same form sent twice is one goal, its latest text wins.
   const goalId = (await hmac(cookieKey(c), "goal", `${id}|${rid}`)).slice(0, 22);
   const now = Date.now();
@@ -661,7 +686,7 @@ async function reviewPage(c: Context<AppEnv>, notice: Notice | null, typed?: Rev
               const outcome = d ? d.outcome : (g.outcome ?? "");
               const next = d ? d.next : (g.nextStep ?? "");
               const helped = d ? d.helped : g.helped === "unreadable" ? "" : g.helped;
-              const word = valueWord(g.valueSlot, mine, lang, t);
+              const word = valueWords(g.valueSlots, mine, lang, t);
               const bad = notice === "reviewIncomplete" && !!d && incomplete(d) ? "true" : undefined;
               return (
                 <section class="goal-card" aria-labelledby={`r_${g.id}`}>
@@ -813,7 +838,7 @@ goals.get(ID_PATH, async (c) => {
   const today = todayIn(account.time_zone);
   if (!editableQuarter(g.quarter, today)) return c.redirect(`/goals?q=${g.quarter}`, 303);
   const b = g.body === "unreadable" ? { what: "", why: "", when: "", then: "" } : g.body;
-  return goalForm(c, g.id, { q: g.quarter, value: g.valueSlot ?? "", ...b }, null, undefined, g.body === "unreadable");
+  return goalForm(c, g.id, { q: g.quarter, values: g.valueSlots, ...b }, null, undefined, g.body === "unreadable");
 });
 
 goals.post(ID_PATH, async (c) => {
@@ -827,8 +852,10 @@ goals.post(ID_PATH, async (c) => {
   if (!(await checkFormToken(c, c.get("sessionHash") as string, form.get("_csrf")))) return goalForm(c, g.id, draft, "stale");
   if (!editableQuarter(g.quarter, today)) return goalForm(c, g.id, draft, "closed");
   if (problem) return goalForm(c, g.id, draft, problem);
+  const kept = await checkedSlots(c, account, draft.values);
+  if (kept.length > MAX_GOAL_VALUES) return goalForm(c, g.id, draft, "tooManyValues");
+  const slot = kept.length ? kept.join(" ") : null;
   const body = await encryptJson(c.env.COACH_DATA_KEY, account.account_id, "goal", { what: draft.what, why: draft.why, when: draft.when, then: draft.then } satisfies GoalBody);
-  const slot = await checkedSlot(c, account, draft.value);
   const res = await c.env.DB.prepare("UPDATE goals SET value_slot = ?, body_enc = ?, updated_at = ? WHERE id = ? AND account_id = ?")
     .bind(slot, body, Date.now(), g.id, account.account_id)
     .run();

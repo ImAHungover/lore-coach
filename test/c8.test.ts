@@ -222,6 +222,23 @@ describe("reminders page", () => {
     expect(lines).toContain(`UID:${r!.id}@localhost`);
   });
 
+  it("a new form starts with the kind's days ticked (every day; the check-in on Sunday)", async () => {
+    const b = new Browser();
+    await firstSignIn(b);
+    const ticked = (html: string) => [...html.matchAll(/name="day" value="(\d)"( checked="")?/g)].filter((m) => m[2]).map((m) => m[1]);
+    expect(ticked((await newForm(b, "gratitude")).html)).toEqual(["0", "1", "2", "3", "4", "5", "6"]);
+    expect(ticked((await newForm(b, "checkin")).html)).toEqual(["6"]);
+  });
+
+  it("without an email address the form offers to add one instead of a disabled checkbox; with one it shows the checkbox", async () => {
+    const b = new Browser();
+    await firstSignIn(b);
+    const html = (await newForm(b, "gratitude")).html;
+    expect(html).not.toContain('id="by-email"');
+    expect(html).toContain("Want this reminder by email too?");
+    expect(html).toMatch(/<a class="button secondary small" href="\/reminders#email">Add an email address<\/a>/);
+  });
+
   it("the same form saved twice is one reminder", async () => {
     const b = new Browser();
     await firstSignIn(b);

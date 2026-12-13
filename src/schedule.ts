@@ -4,7 +4,10 @@
 import { reviewDatesFrom } from "./goals-data";
 import { shiftDay, todayIn } from "./journal";
 
-export const ALL_DAYS = 127; // bit 0 = Monday … bit 6 = Sunday
+// ALL_DAYS lives in reminder-kinds.ts, which imports nothing at run time. Defined here, it was still undefined when
+// REMINDER_META was built (import cycle reminder-kinds → schedule → journal → … → reminder-kinds), so new forms had no days ticked.
+export { ALL_DAYS } from "./reminder-kinds";
+import { ALL_DAYS } from "./reminder-kinds";
 export const RETAKE_MONTHS = 3;
 
 /** Reminder kinds that repeat on days of the week (everything except the retake). */

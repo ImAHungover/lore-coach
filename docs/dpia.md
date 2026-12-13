@@ -36,7 +36,7 @@ processors or purposes.
 | Reminders (times, labels) | `reminders` | labels encrypted | until deleted |
 | Values: the list keys picked or own names, order, "what it means to me" (C12) | `value_choices` | notes and own names encrypted | until deleted; an own value's scores go when it is removed or renamed |
 | Weekly values check: week, value, 1–5 (C12) | `value_checks` | at rest | until deleted |
-| Quarterly goals: quarter, the value it serves, what / why / if–then (C13); the review: outcome, next step, what helped | `goals` | texts encrypted; quarter, value key, outcome and next step at rest | until deleted, or the goal is deleted (its title in a kept shield stays until that copy is deleted: C14) |
+| Quarterly goals: quarter, the values it serves (up to 3), what / why / if–then (C13); the review: outcome, next step, what helped | `goals` | texts encrypted; quarter, value keys, outcome and next step at rest | until deleted, or the goal is deleted (its title in a kept shield stays until that copy is deleted: C14) |
 | Weekly goal check: goal, week, progress 0–100, an optional line (C13) | `goal_checks` | line encrypted | until deleted, or its goal is deleted |
 | Shield: a symbol and colour per part, motto, up to 3 "proud" lines (C14) | `shield` | motto and lines encrypted; symbols and colours at rest | until deleted |
 | Kept shields: one copy per quarter of what the shield showed (values, strengths lines, goal titles, motto, lines) (C14) | `shield_snapshots` | the whole copy encrypted | until deleted, or that copy is deleted |

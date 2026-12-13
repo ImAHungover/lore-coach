@@ -116,8 +116,10 @@ describe("the reminder email address", () => {
     expect(row!.verified_at).toBeNull();
     const page = await (await b.fetch("/reminders?email=sent")).text();
     expect(page).toContain("We sent a link to alice@example.com");
-    // Not confirmed yet: "by email" can't be chosen.
-    expect(await (await b.fetch("/reminders/new?kind=gratitude")).text()).toMatch(/id="by-email"[^>]*disabled/);
+    // Not confirmed yet: no "by email" checkbox, but a note that the link is on its way.
+    const form = await (await b.fetch("/reminders/new?kind=gratitude")).text();
+    expect(form).not.toContain('id="by-email"');
+    expect(form).toContain("We sent a confirmation link to alice@example.com");
   });
 
   it("refuses a bad address and a second link within 10 minutes; a failed send stores nothing but counts", async () => {
@@ -173,6 +175,9 @@ describe("the reminder email address", () => {
     await db.prepare("UPDATE reminder_email SET verify_expires_at = ?").bind(Date.now() - 1000).run();
     const page = await (await b.fetch("/reminders")).text();
     expect(page).toContain("The link sent to alice@example.com has expired");
+    const form = await (await b.fetch("/reminders/new?kind=gratitude")).text();
+    expect(form).toContain("The link sent to alice@example.com has expired. Send it again under Reminders by email");
+    expect(form).not.toContain("Add an email address");
     expect(page).toContain("Send the link again");
     await runCleanup(db, Date.now());
     expect(await mailRow()).not.toBeNull();
@@ -360,9 +365,12 @@ describe("reminders by email", () => {
   it("a reminder keeps 'by email' when saved while a new address waits for its link (C9 review)", async () => {
     const b = new Browser();
     await confirmed(b);
+    const form = await (await b.fetch("/reminders/new?kind=gratitude")).text();
+    expect(form).toMatch(/<input type="checkbox" id="by-email" name="email" value="1" aria-describedby="by-email-note"\/>/);
+    expect(form).not.toContain("Want this reminder by email too?");
     const r = await addReminder(b, { kind: "gratitude", day: "0", time: "20:00", email: "1" });
     await ageSends(11);
-    await addAddress(b, "new@example.com"); // pending: the checkbox is disabled, so the form doesn't send it
+    await addAddress(b, "new@example.com"); // pending: no checkbox, so the form doesn't send it
     const csrf = await csrfOf(await b.fetch(`/reminders/${r.id}`));
     await b.post(`/reminders/${r.id}`, { _csrf: csrf, day: "0", time: "21:00" });
     expect((await rows())[0]).toMatchObject({ email: 1, next_at: null, time_local: "21:00" });

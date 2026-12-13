@@ -92,6 +92,7 @@ const SECTIONS: [keyof Export, MsgKey][] = [
 
 function show(v: unknown): string {
   if (v === null || v === undefined) return "–";
+  if (Array.isArray(v) && v.every((x) => typeof x === "string")) return v.length ? v.join(", ") : "–";
   if (typeof v === "object") return JSON.stringify(v);
   return String(v);
 }

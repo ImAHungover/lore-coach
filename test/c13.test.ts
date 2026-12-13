@@ -19,7 +19,7 @@ import {
 } from "../src/goals-data";
 import { todayIn } from "../src/journal";
 import { nextSendAt, zonedToUtc } from "../src/schedule";
-import { ALICE, BOB, Browser, csrfOf, firstSignIn, loc } from "./helpers";
+import { ALICE, BOB, Browser, csrfOf, firstSignIn, loc, ORIGIN } from "./helpers";
 
 const db = env.DB;
 const KEY = env.COACH_DATA_KEY;
@@ -148,6 +148,37 @@ describe("goals", () => {
     const r = await goalRows();
     expect(r.map((g) => g.value_slot)).toEqual(["health", null]);
     expect(await (await b.fetch("/goals")).text()).toContain("For: Health");
+  });
+
+  it("serves up to three values, kept in the values page's order; a fourth is refused with the picks kept (owner, 2026-12-13)", async () => {
+    const b = await signedIn();
+    const now = Date.now();
+    const body = await encryptJson(KEY, ALICE.sub, "value", { note: "", name: "" });
+    for (const [slot, rank] of [["health", 1], ["family", 2], ["honesty", 3], ["courage", 4]] as const)
+      await db.prepare("INSERT INTO value_choices VALUES (?, ?, ?, ?, ?, ?)").bind(ALICE.sub, slot, rank, body, now, now).run();
+    const post = async (values: string[], n: number) => {
+      const q = thisQ();
+      const f = new URLSearchParams({ _csrf: await csrfOf(await b.fetch(`/goals/new?q=${q}`)), q, rid: rid(n), what: `Goal ${n}`, why: "", when: "", then: "" });
+      for (const v of values) f.append("value", v);
+      return b.fetch("/goals/new", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", Origin: ORIGIN }, body: f.toString() });
+    };
+    expect((await post(["honesty", "health", "spirituality"], 1)).status).toBe(303);
+    const many = await post(["health", "family", "honesty", "courage"], 2);
+    expect(many.status).toBe(400);
+    const html = await many.text();
+    expect(html).toContain("A goal can serve up to 3 values.");
+    expect(html.match(/name="value" value="[a-z]+" checked=""/g)).toHaveLength(4);
+    // A value no longer chosen (here "spirituality") doesn't count toward the limit.
+    expect((await post(["health", "family", "honesty", "spirituality"], 3)).status).toBe(303);
+    expect((await goalRows()).map((g) => g.value_slot)).toEqual(["health honesty", "health family honesty"]);
+    expect(await (await b.fetch("/goals")).text()).toContain("For: Health, Honesty");
+    const [g] = await goalRows();
+    expect(await (await b.fetch(`/goals/${g!.id}`)).text()).toMatch(/value="health" checked=""[\s\S]*value="family"\/>[\s\S]*value="honesty" checked=""/);
+    expect((await exportData(db, ALICE.sub, decryptWith(KEY))).goals).toEqual([
+      expect.objectContaining({ values: ["health", "honesty"] }),
+      expect.objectContaining({ values: ["health", "family", "honesty"] }),
+    ]);
+    expect(await (await b.fetch("/my-data/print")).text()).toContain("health, honesty");
   });
 
   it("can be changed and deleted this quarter; a past quarter's goal can't be changed", async () => {

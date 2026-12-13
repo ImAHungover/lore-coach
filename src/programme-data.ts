@@ -2,6 +2,8 @@
 import data from "./generated/programme.json";
 import type { Lang } from "./i18n";
 
+// Ticks are stored per day number only, so a ticked day shows the day's text as it is now. Wording fixes are fine;
+// changing what a day asks while people run the programme needs a new id (and the old texts kept for it).
 export const PROGRAMME_ID = "start-4w@1";
 export const WEEKS = 4;
 export const DAYS_PER_WEEK = 7;

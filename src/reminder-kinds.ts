@@ -1,13 +1,13 @@
 // The kinds of reminder (plan §3 reminders.kind) and what each is about: its name, default days and time, the Coach
 // page it opens and one line on what to do. Shared by the reminders page, the calendar file and the emails.
 import type { MsgKey } from "./i18n";
-import { ALL_DAYS } from "./schedule";
 
 export const KINDS = ["gratitude", "checkin", "big5_retake", "programme", "quarter_review", "custom"] as const;
 export type Kind = (typeof KINDS)[number];
 export const isKind = (k: unknown): k is Kind => typeof k === "string" && (KINDS as readonly string[]).includes(k);
 
-const SUNDAY = 64; // bit 0 = Monday … bit 6 = Sunday
+export const ALL_DAYS = 127; // bit 0 = Monday … bit 6 = Sunday
+const SUNDAY = 64;
 
 /**
  * Kinds without a choice of days: the retake (every 3 months), the programme (every day while it runs) and the

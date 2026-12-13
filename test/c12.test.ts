@@ -237,12 +237,13 @@ describe("the weekly check", () => {
     await goal("g1", "own1");
     await goal("g2", "own2");
     await goal("g3", "family");
+    await goal("g4", "own1 family own2");
     const slots = async () =>
       Object.fromEntries((await db.prepare("SELECT id, value_slot FROM goals WHERE account_id = ? ORDER BY id").bind(ALICE.sub).all<{ id: string; value_slot: string | null }>()).results.map((r) => [r.id, r.value_slot]));
     await choose(b, ["family", "honesty"], ["Faith", "Music"]);
-    expect(await slots()).toEqual({ g1: "own1", g2: "own2", g3: "family" });
+    expect(await slots()).toEqual({ g1: "own1", g2: "own2", g3: "family", g4: "own1 family own2" });
     await choose(b, ["family", "honesty"], ["Fitness", ""]);
-    expect(await slots()).toEqual({ g1: null, g2: null, g3: "family" });
+    expect(await slots()).toEqual({ g1: null, g2: null, g3: "family", g4: "family" });
   });
 
   it("shows a trend of the last 12 weeks", async () => {

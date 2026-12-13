@@ -830,3 +830,10 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
 - 2026-12-13: **Data key fixes deployed** (owner: "Commit, push, deploy"): commit 32411d5, Worker version
   4719ae01-2ae4-451c-b010-1ac10f584a16, no migrations. Live: https 200 with HSTS, http 301, dev stub 404, and
   `/health` `{"ok":true}` 200, which now also confirms the production `COACH_DATA_KEY` is usable.
+- 2026-12-13: **Cookie key fix built, not committed** (owner: "Yes, cookie key too"). `COACH_COOKIE_KEY` now gets
+  the same treatment as the data key through one shared `secretBytes` check in `src/crypto.ts`: spaces and line
+  breaks around it are ignored (existing cookies and unsubscribe links stay valid), `/health` checks it, and a missing
+  or bad value is a `MisconfiguredError` naming the setting ("Coach is misconfigured." page, log line), never the value.
+  Review (coach-reviewer, Opus, high): ready, no defect in the change; it found an older untruth in
+  `docs/operations.md` (a new cookie key does not sign anyone out: sessions are random tokens), fixed: the leaked-key
+  step now also deletes all sessions, since a leaked key could forge a sign-in.

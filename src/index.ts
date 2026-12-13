@@ -5,7 +5,7 @@ import { isLang } from "./i18n";
 import { chooseLang, isHttps, LANG_COOKIE, safeLocalPath, securityHeaders, type AppEnv } from "./http";
 import { auth, consent } from "./auth";
 import { MisconfiguredError } from "./lore/client";
-import { checkDataKey } from "./crypt";
+import { secretBytes } from "./crypto";
 import { logReason } from "./errors";
 import { devStub } from "./lore/devstub";
 import { errorPage, helpPage, homePage, notFoundPage } from "./pages";
@@ -74,12 +74,13 @@ app.route("/api/lore-events", loreEvents);
 app.route("/dev", devStub);
 
 app.get("/health", async (c) => {
-  // The database and the data key (a bad COACH_DATA_KEY otherwise shows only at the first encrypted save, 2026-12-09).
+  // The database and both keys: a bad key otherwise shows only at the first sign-in or encrypted save (2026-12-09).
   // The answer never says why; the log names the setting.
   try {
     const row = await c.env.DB.prepare("SELECT 1 AS ok").first<{ ok: number }>();
     if (row?.ok !== 1) throw new Error("database");
-    checkDataKey(c.env.COACH_DATA_KEY);
+    secretBytes("COACH_DATA_KEY", c.env.COACH_DATA_KEY);
+    secretBytes("COACH_COOKIE_KEY", c.env.COACH_COOKIE_KEY);
     return c.json({ ok: true });
   } catch (e) {
     console.error("health failed", ...logReason(e));

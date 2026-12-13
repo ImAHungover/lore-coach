@@ -9,6 +9,7 @@
 // - Unsubscribe: the token is an HMAC of the account ID (so the cron can put it in every email without storing it);
 //   its SHA-256 is stored to find the account. Unsubscribing deletes the address and turns email off for every
 //   reminder. Unknown tokens get the same page: nothing tells whether an address was signed up.
+import { MisconfiguredError } from "./errors";
 import { Hono, type Context } from "hono";
 import { hmac, randomToken, sha256Hex } from "./crypto";
 import { encryptText } from "./crypt";
@@ -34,7 +35,7 @@ export function validEmail(s: string): boolean {
 
 /** The unsubscribe token of an account: the same in every email, never stored (only its hash). */
 export function unsubscribeToken(env: Env, accountId: string): Promise<string> {
-  if (!env.COACH_COOKIE_KEY) throw new Error("COACH_COOKIE_KEY is not set");
+  if (!env.COACH_COOKIE_KEY) throw new MisconfiguredError("COACH_COOKIE_KEY is not set");
   return hmac(env.COACH_COOKIE_KEY, "unsubscribe-v1", accountId);
 }
 

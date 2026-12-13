@@ -1,4 +1,5 @@
 // Small crypto helpers on Web Crypto (Workers runtime).
+import { MisconfiguredError } from "./errors";
 
 const enc = new TextEncoder();
 
@@ -43,18 +44,27 @@ export function safeEqual(a: string, b: string): boolean {
   return crypto.subtle.timingSafeEqual(x, y);
 }
 
+/** A key secret's 32+ bytes, or a MisconfiguredError naming the setting and what is wrong (never the value).
+ *  Spaces and line breaks around the value (a paste into `wrangler secret put`) are ignored. */
+export function secretBytes(name: "COACH_COOKIE_KEY" | "COACH_DATA_KEY", secret: string | undefined): Uint8Array {
+  const s = secret?.trim();
+  if (!s) throw new MisconfiguredError(`${name} is not set`);
+  let raw: Uint8Array;
+  try {
+    raw = b64urlDecode(s.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""));
+  } catch {
+    throw new MisconfiguredError(`${name} is not base64`);
+  }
+  if (raw.length < 32) throw new MisconfiguredError(`${name} must be at least 32 random bytes, base64`);
+  return raw;
+}
+
 const keyCache = new Map<string, Promise<CryptoKey>>();
 
 function hmacKey(secret: string): Promise<CryptoKey> {
   let k = keyCache.get(secret);
   if (!k) {
-    let raw: Uint8Array;
-    try {
-      raw = b64urlDecode(secret.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""));
-    } catch {
-      raw = new Uint8Array(0);
-    }
-    if (raw.length < 32) throw new Error("COACH_COOKIE_KEY must be at least 32 random bytes, base64");
+    const raw = secretBytes("COACH_COOKIE_KEY", secret);
     k = crypto.subtle.importKey("raw", raw, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
     keyCache.set(secret, k);
   }

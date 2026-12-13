@@ -1,5 +1,6 @@
 // Coach's own sessions and cookies (plan §2, §5.5): 1 day, then a silent prompt=none round trip; sessions started
 // before the account's sva_s end. Also CSRF: every form POST checks Origin and a form token bound to the browser.
+import { MisconfiguredError } from "./errors";
 import type { Context, MiddlewareHandler } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import { hmac, randomToken, safeEqual, sha256Hex } from "./crypto";
@@ -41,7 +42,7 @@ export function clearHostCookie(c: Context<AppEnv>, base: string) {
 
 export function cookieKey(c: Context<AppEnv>): string {
   const k = c.env.COACH_COOKIE_KEY;
-  if (!k) throw new Error("COACH_COOKIE_KEY is not set");
+  if (!k) throw new MisconfiguredError("COACH_COOKIE_KEY is not set");
   return k;
 }
 

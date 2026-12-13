@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { Hono } from "hono";
 import { app, onAppError } from "../src/index";
 import { decryptText, encryptText } from "../src/crypt";
+import { openValue, sealValue } from "../src/crypto";
 import { chooseLang, securityHeaders, type AppEnv } from "../src/http";
 import { contentSecurityPolicy, safeLocalPath } from "../src/http";
 import { translator } from "../src/i18n";
@@ -191,6 +192,8 @@ describe("pages", () => {
         const res = await app.request("/health", {}, { ...env, COACH_DATA_KEY: key });
         expect([key, res.status, await res.json()]).toEqual([key, 500, { ok: false }]);
       }
+      const res2 = await app.request("/health", {}, { ...env, COACH_COOKIE_KEY: "c2hvcnQ" });
+      expect([res2.status, await res2.json()]).toEqual([500, { ok: false }]);
       const noDb = { prepare: () => ({ first: async () => Promise.reject(new Error("D1 down: secret detail")) }) };
       const res = await app.request("/health", {}, { ...env, DB: noDb as unknown as D1Database });
       expect([res.status, await res.json()]).toEqual([500, { ok: false }]);
@@ -203,6 +206,7 @@ describe("pages", () => {
       ["health failed", "MisconfiguredError", "COACH_DATA_KEY must be at least 32 random bytes, base64"],
       ["health failed", "MisconfiguredError", "COACH_DATA_KEY is not base64"],
       ["health failed", "MisconfiguredError", "COACH_DATA_KEY is not set"],
+      ["health failed", "MisconfiguredError", "COACH_COOKIE_KEY must be at least 32 random bytes, base64"],
       ["health failed", "Error"],
     ]);
     const spaced = await app.request("/health", {}, { ...env, COACH_DATA_KEY: ` ${env.COACH_DATA_KEY}\n` });
@@ -210,6 +214,11 @@ describe("pages", () => {
     // The same key with spaces or a line break around it opens what the plain key sealed.
     const sealed = await encryptText(env.COACH_DATA_KEY, "acc", "gratitude", "hello");
     expect(await decryptText(` ${env.COACH_DATA_KEY}\n`, "acc", "gratitude", sealed)).toBe("hello");
+    // The cookie key too: a cookie sealed with the plain key opens with the spaced one.
+    const cookie = await sealValue(env.COACH_COOKIE_KEY, "auth", { a: 1 });
+    expect(await openValue(` ${env.COACH_COOKIE_KEY}\n`, "auth", cookie)).toEqual({ a: 1 });
+    const spacedCookie = await app.request("/health", {}, { ...env, COACH_COOKIE_KEY: `${env.COACH_COOKIE_KEY}\n` });
+    expect(spacedCookie.status).toBe(200);
   });
 
   it("a misconfiguration logs which setting is wrong, never its value", async () => {

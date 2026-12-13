@@ -20,7 +20,7 @@ before the first deploy; update it with every change to the setup (`coach-docs`)
 
 | Name | What | If lost |
 |---|---|---|
-| `COACH_COOKIE_KEY` | seals sign-in cookies and form tokens | make a new one: everyone is signed out, nothing else lost |
+| `COACH_COOKIE_KEY` | seals sign-in cookies, form tokens and unsubscribe links | make a new one: sign-ins under way and open forms fail once, unsubscribe links in emails already sent stop working until the next email (the cron stores the new hash); sessions continue (they are random tokens, not signed) |
 | `LORE_CLIENT_SECRET` | client `coach`'s secret from Lore Online | ask the Lore Online session for a new one |
 | `COACH_DATA_KEY` | Coach's own encryption of journal text, thought records, reminder labels, values notes and own value names, goals and their weekly lines and reviews, the shield's motto, lines and kept copies, and email | **every encrypted entry becomes unreadable.** Keep a copy in the owner's password manager. Never change it without a planned re-encryption |
 
@@ -63,7 +63,7 @@ Coach session steps:
 4. Checks, stop at the first failure:
    - `curl -sI https://coach.loredungeon.com/`: 200, CSP, HSTS, `cache-control: no-store`.
    - `curl -sI http://coach.loredungeon.com/`: 301 to https.
-   - `https://coach.loredungeon.com/health`: `{"ok":true}`. It checks the database and that `COACH_DATA_KEY` can be used;
+   - `https://coach.loredungeon.com/health`: `{"ok":true}`. It checks the database and that `COACH_DATA_KEY` and `COACH_COOKIE_KEY` can be used;
      `{"ok":false}` with status 500 means one of them is wrong; Workers Logs show `health failed` with the reason (for
      example "COACH_DATA_KEY is not base64"), never the value.
    - `https://coach.loredungeon.com/dev/oauth/authorize`: 404.
@@ -101,7 +101,8 @@ Coach session steps:
 - **Personal data breach:** within 72 hours the controller tells the supervisory authority (Hungary: NAIH) unless
   the breach is unlikely to put people at risk; tell the people affected when the risk is high (GDPR Art. 33, 34).
   Note every breach, even unreported ones, with what happened, its effect and what was done.
-- **Key leaked:** `COACH_COOKIE_KEY` → new value (everyone signed out). `LORE_CLIENT_SECRET` → Lore Online makes a new
+- **Key leaked:** `COACH_COOKIE_KEY` → new value **and** end every session, because a leaked key can forge a
+  sign-in: `npx wrangler d1 execute DB --env production --remote --command "DELETE FROM sessions"` (everyone signs in again). `LORE_CLIENT_SECRET` → Lore Online makes a new
   one. `COACH_DATA_KEY` → treat as a breach of every encrypted entry; a planned re-encryption with a new key.
 
 ## Requests from people

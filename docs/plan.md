@@ -356,6 +356,12 @@ out and signed in, with the crisis box; quarter edges (31 March 23:30 local); ca
 **Checks:** desktop and phone (375px), light and dark, EN and DE, keyboard only; pictures first for the shield
 (`coach-ux`, a trial copy) before it is built.
 
+### 6.3 Ideas for later (captured, not planned)
+
+| Idea | From | What it would touch |
+|---|---|---|
+| **A goal tied to several values** (today: one value or none) | owner, 2026-12-13: "the goal can connect to multiple values would be nice if we can bind more" | `goals.value_slot` is one column: a new migration with a `goal_values` table (goal, slot; account cascade), copying today's links. The goal form picks several values (tags, as on the values page; a limit to decide, e.g. up to 3). Removing or renaming an own value unlinks only that value. Shown everywhere a goal's value is shown today: goals page, quarter review, values page, shield and kept copies, My data export and print. Tests for each |
+
 ## 7. Choices
 | # | Choice | Answer |
 |---|---|---|

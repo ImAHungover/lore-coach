@@ -897,3 +897,6 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   the HU drafts of the 2026-12-13 changes (email offer, goals with up to 3 values, the proud page) good ("2 is good too
   except german, I did not check it"). Still open: every German text and page, Q4 and Q6, a real reminder email, phones,
   Safari and Firefox, what Workers Logs store. HU/DE Big Five items stay marked not validated.
+- **2026-12-15: owner's live tests.** Coach on a phone "worked well" (which phone and browser not said); the "What I'm
+  proud of" page tried live, signed in: "really good". Still not tested: Safari and Firefox on a computer, a screen
+  reader, a real reminder email, what Workers Logs store.

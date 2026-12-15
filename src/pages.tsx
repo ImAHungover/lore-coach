@@ -49,6 +49,11 @@ export function helpPage(c: Context<AppEnv>) {
     <Layout {...f} title={t("help.title")} crisis>
       <h1>{t("help.title")}</h1>
       <p>{t("help.intro")}</p>
+      {c.get("account") ? (
+        <p>
+          {t("help.readings")} <a href="/readings">{t("nav.readings")}</a>
+        </p>
+      ) : null}
     </Layout>,
   );
 }

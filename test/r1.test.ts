@@ -1,0 +1,131 @@
+// R1: the Readings library (plan §6.5): built from content/, signed in only, topics, a reading with its drawing and
+// sources, the search, and that nothing about reading or searching is stored.
+import { env } from "cloudflare:workers";
+import { beforeEach, describe, expect, it } from "vitest";
+import { fold, readingsOf, READINGS_SOURCE_SHA256, searchReadings, topicsOf } from "../src/readings-data";
+import { FIGURE_NAMES } from "../src/readings-figures";
+import { checkReadings, FIGURES, parseReading, parseTopics } from "../tools/readings-parser.mjs";
+import { ALICE, Browser, firstSignIn, loc } from "./helpers";
+
+const db = env.DB;
+const files = import.meta.glob("../content/*/readings/*.md", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
+
+beforeEach(async () => {
+  await db.prepare("DELETE FROM accounts").run();
+});
+
+const signedIn = async () => {
+  const b = new Browser();
+  await firstSignIn(b, ALICE.sub);
+  return b;
+};
+const sha = async (t: string) =>
+  [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map((b) => b.toString(16).padStart(2, "0")).join("");
+
+describe("readings content (built from content/)", () => {
+  it("the built data comes from exactly the Markdown in content/<lang>/readings", async () => {
+    for (const lang of ["en", "hu", "de"] as const) {
+      const mine = Object.entries(files)
+        .filter(([p]) => p.includes(`/content/${lang}/readings/`))
+        .map(([p, text]) => [p.split("/").pop()!, text] as const)
+        .sort(([a], [b]) => (a < b ? -1 : 1));
+      expect(READINGS_SOURCE_SHA256[lang], lang).toBe(await sha(mine.map(([f, text]) => `${f}\n${text}\n`).join("")));
+    }
+  });
+
+  it("every language has the same readings, topics and drawings; each drawing exists; texts carry sources", () => {
+    expect([...FIGURE_NAMES].sort()).toEqual([...FIGURES].sort());
+    const shape = (lang: "en" | "hu" | "de") => readingsOf(lang).map((r) => `${r.topic}/${r.order}/${r.slug}`);
+    expect(shape("hu")).toEqual(shape("en"));
+    expect(shape("de")).toEqual(shape("en"));
+    expect(shape("en")).toContain("mindfulness/1/mindful-breath");
+    expect(readingsOf("en")).toHaveLength(7);
+    expect(topicsOf("de").map((t) => t.key)).toEqual(["coach", "mindfulness"]);
+    for (const r of readingsOf("en")) expect(r.basedOn.length, r.slug).toBeGreaterThan(0);
+    const figs = readingsOf("en").flatMap((r) => r.blocks.filter((b) => "fig" in b));
+    expect(figs).toHaveLength(5);
+  });
+
+  it("the parser refuses what it doesn't know", () => {
+    const ok = "# T\n- topic: mindfulness\n- order: 1\n- summary: S\n## Text\nA line.\n## Based on\n- A source\n";
+    expect(parseReading(ok, "f", "s").minutes).toBe(1);
+    expect(() => parseReading(ok.replace("## Based on\n- A source\n", ""), "f", "s")).toThrow(/Based on/);
+    expect(() => parseReading(ok.replace("A line.", "::figure dragon | x"), "f", "s")).toThrow(/unknown figure/);
+    expect(() => parseReading(ok.replace("- order: 1", "- order: x"), "f", "s")).toThrow(/order/);
+    expect(() => parseTopics("## Topics\n- Bad Key | a | b\n", "t")).toThrow(/expected/);
+    expect(() => parseReading(ok, "f", "Mindful Breath")).toThrow(/file name/);
+    const one = (text: string) => ({ topics: [{ key: "mindfulness", name: "M", line: "L" }], readings: [parseReading(text, "f", "s")] });
+    expect(() => checkReadings({ en: one(ok.replace("A line.", "A line.\n### Care\nStop if it hurts.")), hu: one(ok) })).toThrow(/structure/);
+  });
+
+  it("search folds accents and case, needs every word, and ranks title hits first", () => {
+    expect(fold("Légzés FÜSSE Füße")).toBe("legzes fusse fusse");
+    expect(searchReadings("hu", "legzes").map((r) => r.slug)[0]).toBe("mindful-breath");
+    expect(searchReadings("en", "breath").map((r) => r.slug)[0]).toBe("mindful-breath");
+    expect(searchReadings("en", "breath zebra")).toEqual([]);
+    expect(searchReadings("en", "   ")).toEqual([]);
+  });
+});
+
+describe("readings pages", () => {
+  it("are signed in only, and the way back to them drops the search words", async () => {
+    const b = new Browser();
+    let res = await b.fetch("/readings?q=panic");
+    expect(res.status).toBe(303);
+    expect(loc(res)).toBe("/auth/sign-in?next=%2Freadings");
+    res = await b.fetch("/readings/mindful-breath");
+    expect(loc(res)).toBe("/auth/sign-in?next=%2Freadings%2Fmindful-breath");
+  });
+
+  it("list topics and readings, show one with its drawing, sources and the crisis box, and 404 unknown ones", async () => {
+    const b = await signedIn();
+    const list = await (await b.fetch("/readings")).text();
+    expect(list).toContain("Mindfulness in practice");
+    expect(list).toContain('href="/readings/mindful-breath"');
+    expect(list).toContain('class="crisis"');
+    const page = await (await b.fetch("/readings/mindful-pause")).text();
+    expect(page).toContain("<h1>Feelings and the pause</h1>");
+    expect(page).toMatch(/<figure class="reading-fig"><svg viewBox="0 0 320 160" class="fig-svg" aria-hidden="true"/);
+    expect(page).toContain("<figcaption>The three-minute breathing space has the shape of an hourglass");
+    expect(page).toContain("Based on");
+    expect(page).toContain("Segal, Z. V.");
+    expect(page).toContain('class="crisis"');
+    expect(page).not.toMatch(/\sstyle=/);
+    expect((await b.fetch("/readings/topic/mindfulness")).status).toBe(200);
+    expect((await b.fetch("/readings/nope")).status).toBe(404);
+    expect((await b.fetch("/readings/topic/nope")).status).toBe(404);
+  });
+
+  it("search shows results in the reader's language and stores nothing", async () => {
+    const b = await signedIn();
+    const before = await db.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table'").first<{ n: number }>();
+    const rows = async () => {
+      let n = 0;
+      for (const { name } of (await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' AND name NOT LIKE 'd1_%'").all<{ name: string }>()).results)
+        n += (await db.prepare(`SELECT COUNT(*) AS n FROM "${name}"`).first<{ n: number }>())!.n;
+      return n;
+    };
+    const n0 = await rows();
+    const html = await (await b.fetch("/readings?q=breath")).text();
+    expect(html).toContain("Found:");
+    expect(html).toContain('href="/readings/mindful-breath"');
+    expect(html).toContain('value="breath"');
+    // The search word is only in the box: not in the language links or anywhere else on the page.
+    const odd = await (await b.fetch("/readings?q=zqxj")).text();
+    expect(odd.split("zqxj")).toHaveLength(2);
+    expect(odd).toContain('value="zqxj"');
+    expect(odd).toMatch(/href="\/lang\/hu\?next=%2Freadings"/);
+    expect(await (await b.fetch("/readings?q=zzzz")).text()).toContain("Nothing found.");
+    await b.fetch("/readings/mindful-body");
+    expect(await rows()).toBe(n0);
+    expect((await db.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table'").first<{ n: number }>())!.n).toBe(before!.n);
+  });
+
+  it("is in the Tools menu and on Help for signed-in people", async () => {
+    const b = await signedIn();
+    const today = await (await b.fetch("/")).text();
+    expect(today).toContain('href="/readings"');
+    expect(await (await b.fetch("/help")).text()).toContain('href="/readings"');
+    expect(await (await new Browser().fetch("/help")).text()).not.toContain('href="/readings"');
+  });
+});

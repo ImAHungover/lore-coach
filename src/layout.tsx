@@ -182,7 +182,7 @@ export function LangLinks({ lang, next }: { lang: Lang; next: string }) {
 }
 
 /**
- * The Tools menu, grouped: Write, Grow, Know yourself, then Reminders on its own. Each group is a list named by
+ * The Tools menu, grouped: Write, Grow, Know yourself, Learn, then Reminders on its own. Each group is a list named by
  * its heading. My results is in the top bar; the phone's More page (no top bar) lists it here too.
  * `id` keeps the headings' ids apart when the menu is on a page twice (top bar and More).
  */
@@ -200,6 +200,7 @@ export function ToolList({ t, results = false, id = "tools" }: { t: T; results?:
         ["/shield", "nav.shield", "hint.shield"],
       ],
     ],
+    ["tools.learn", [["/readings", "nav.readings", "hint.readings"]]],
   ];
   return (
     <ul class="menu-list grouped">

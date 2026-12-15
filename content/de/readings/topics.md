@@ -1,0 +1,7 @@
+# Themen der Lesestücke
+
+> DRAFT by Claude, 2026-12-15, slice R1. The owner checks before deploy. Same keys and order as `content/en/readings/topics.md`.
+
+## Topics
+- coach | Coach nutzen | Was die Lesestücke sind und wie du sie nutzt.
+- mindfulness | Achtsamkeit im Alltag | Aufmerksam sein für das Jetzt, bewusst und freundlich.

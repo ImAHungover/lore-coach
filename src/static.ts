@@ -1,7 +1,7 @@
 // The one stylesheet, served by the Worker (no CDN, no inline styles: CSP style-src 'self').
 // Bump the version in the path when the CSS changes, so the year-long cache never serves old CSS.
 
-export const STYLESHEET_PATH = "/static/app.v36.css";
+export const STYLESHEET_PATH = "/static/app.v38.css";
 
 /** Closes an open menu (Tools, New, account) on a click outside it or Esc. The menus work without it. */
 export const MENU_SCRIPT_PATH = "/static/menu.v1.js";
@@ -54,7 +54,7 @@ select{font:inherit;padding:6px 8px;max-width:100%;background:var(--bg);color:va
 .ok{color:var(--accent);font-weight:600}
 @media (prefers-color-scheme:dark){.error{color:#ff8a7a}}
 .stack p{margin:0 0 16px}
-input[type=text],input[type=email],textarea{font:inherit;width:100%;padding:8px 10px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px}
+input[type=text],input[type=email],input[type=search],textarea{font:inherit;width:100%;padding:8px 10px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px}
 textarea{resize:vertical}
 .entries{list-style:none;padding:0;margin:0}
 .days{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:0 0 16px}
@@ -377,6 +377,55 @@ fieldset.goal-check input[type=text]{width:100%}
 .shield-print-fig{max-width:300px;margin:0 auto 20px}
 .shield-print-parts{display:grid;grid-template-columns:1fr 1fr;gap:8px 24px}
 .shield-print-parts h2{font-size:1.05rem;display:flex;align-items:center;gap:8px}
+.reading-list{list-style:none;padding:0;margin:8px 0 20px}
+.reading-list li{padding:10px 0;border-bottom:1px solid var(--line)}
+.reading-list .note{margin-left:6px}
+.search{margin:8px 0 24px}
+.search label{display:block;margin-bottom:6px}
+.search-row{display:flex;gap:8px;align-items:stretch}
+.search-row input{flex:1;min-width:0}
+.reading h2{font-size:1.15rem;margin-top:1.6em}
+.reading p,.reading li{line-height:1.6}
+.based-on{margin-top:2em;padding-top:8px;border-top:1px solid var(--line);font-size:.92rem;color:var(--muted)}
+.reading-fig{margin:20px 0;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.reading-fig figcaption{font-size:.92rem;color:var(--muted);margin-top:8px}
+.fig-svg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto}
+.fig-bg{fill:color-mix(in srgb,var(--accent) 9%,var(--surface))}
+.fig-hill{fill:color-mix(in srgb,var(--accent) 22%,var(--surface))}
+.fig-grass{fill:color-mix(in srgb,var(--accent) 45%,var(--surface))}
+.fig-grass-deep{fill:color-mix(in srgb,var(--accent) 80%,var(--surface))}
+.fig-blade{fill:none;stroke:color-mix(in srgb,var(--accent) 80%,var(--surface));stroke-width:2;stroke-linecap:round}
+.fig-water{fill:color-mix(in srgb,var(--k-thought) 26%,var(--surface))}
+.fig-ripple{fill:none;stroke:color-mix(in srgb,var(--k-thought) 60%,var(--surface));stroke-width:2;stroke-linecap:round}
+.fig-mat{fill:color-mix(in srgb,var(--k-thought) 55%,var(--surface))}
+.fig-sun{fill:color-mix(in srgb,var(--k-journal) 45%,var(--surface))}
+.fig-sand{fill:none;stroke:color-mix(in srgb,var(--k-journal) 45%,var(--surface));stroke-width:2.5;stroke-dasharray:1 5;stroke-linecap:round}
+.fig-glow{fill:var(--k-journal);fill-opacity:.28;stroke:var(--k-journal);stroke-width:2}
+.fig-skin{fill:color-mix(in srgb,var(--k-journal) 55%,var(--surface))}
+.fig-legs{fill:color-mix(in srgb,var(--accent) 60%,var(--fg))}
+.fig-limb{fill:none;stroke:var(--accent);stroke-width:7;stroke-linecap:round}
+.fig-limb-dark{fill:none;stroke:color-mix(in srgb,var(--accent) 60%,var(--fg));stroke-width:7;stroke-linecap:round}
+.fig-warm{fill:var(--k-journal)}
+.fig-rust{fill:var(--k-goals)}
+.fig-rose{fill:var(--k-values)}
+.fig-muted-fill{fill:var(--muted)}
+.fig-ring{fill:var(--accent);opacity:.13}
+.fig-dot{fill:var(--surface);stroke:var(--muted);stroke-width:2}
+.fig-glass{fill:var(--surface);stroke:var(--muted);stroke-width:2}
+.fig-badge{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
+.fig-line-accent{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round}
+.fig-line-muted{fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round}
+.fig-dashed{stroke-dasharray:6 6}
+.fig-dotted{stroke-dasharray:1 5}
+.fig-accent-fill{fill:var(--accent)}
+.fig-cloud{fill:var(--surface);stroke:var(--muted);stroke-width:2}
+.fig-vein{fill:none;stroke:var(--surface);stroke-width:1.5;stroke-linecap:round}
+.fig-venn{fill-opacity:.22;stroke-width:2}
+.fig-venn-a{fill:var(--accent);stroke:var(--accent)}
+.fig-venn-b{fill:var(--k-thought);stroke:var(--k-thought)}
+.fig-venn-c{fill:var(--k-values);stroke:var(--k-values)}
+.fig-num{fill:var(--fg);font:600 14px system-ui,sans-serif}
+.fig-num-on-accent{fill:var(--accent-fg)}
 @media (max-width:760px){.shield-wrap{grid-template-columns:1fr}.shield-fig{max-width:260px;margin:0 auto;width:100%}.shield-parts,.shield-print-parts{grid-template-columns:1fr}}
 @media print{.no-print{display:none}.shield-svg{color:#000}.shield-print-parts{grid-template-columns:1fr 1fr}}
 `;

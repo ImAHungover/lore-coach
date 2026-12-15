@@ -1,0 +1,7 @@
+# Olvasmányok témái
+
+> DRAFT by Claude, 2026-12-15, slice R1. The owner checks before deploy. Same keys and order as `content/en/readings/topics.md`.
+
+## Topics
+- coach | A Coach használata | Mik az olvasmányok, és hogyan használd őket.
+- mindfulness | Mindfulness a gyakorlatban | Figyelem a jelenre, szándékosan és kedvesen.

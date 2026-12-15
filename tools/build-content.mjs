@@ -3,13 +3,14 @@
 // The parsing rules are in tools/suggestions-parser.mjs (strict: unexpected lines are errors). The output records a
 // fingerprint of the Markdown; a test fails if the JSON was built from other texts than the ones in content/.
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { LANGS, parseSuggestions } from "./suggestions-parser.mjs";
 import { parseProgramme } from "./programme-parser.mjs";
 import { parseValues } from "./values-parser.mjs";
 import { parseStrengths } from "./strengths-parser.mjs";
+import { checkReadings, parseReading, parseTopics } from "./readings-parser.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const items = JSON.parse(readFileSync(join(root, "content/big5-items.json"), "utf8"));
@@ -38,4 +39,24 @@ const strTexts = Object.fromEntries(LANGS.map((l) => [l, readFileSync(join(root,
 const strengths = Object.fromEntries(LANGS.map((l) => [l, parseStrengths(strTexts[l], `content/${l}/strengths.md`)]));
 const strSha = Object.fromEntries(LANGS.map((l) => [l, createHash("sha256").update(strTexts[l], "utf8").digest("hex")]));
 writeFileSync(join(root, "src/generated/strengths.json"), JSON.stringify({ sourceSha256: strSha, strengths }, null, 1) + "\n");
-console.log("build-content: suggestions, programme, values and strengths for", LANGS.join(", "), "→ src/generated/");
+// Readings (R1): topics.md and one file per reading; the fingerprint covers every file, in name order.
+const readings = {};
+const readSha = {};
+for (const l of LANGS) {
+  const dir = join(root, `content/${l}/readings`);
+  const names = readdirSync(dir).filter((f) => f.endsWith(".md")).sort();
+  const hash = createHash("sha256");
+  const topicsText = readFileSync(join(dir, "topics.md"), "utf8");
+  const list = [];
+  for (const f of names) {
+    const text = readFileSync(join(dir, f), "utf8");
+    hash.update(`${f}\n${text}\n`, "utf8");
+    if (f !== "topics.md") list.push(parseReading(text, `content/${l}/readings/${f}`, f.slice(0, -3)));
+  }
+  list.sort((a, b) => a.topic.localeCompare(b.topic) || a.order - b.order);
+  readings[l] = { topics: parseTopics(topicsText, `content/${l}/readings/topics.md`), readings: list };
+  readSha[l] = hash.digest("hex");
+}
+checkReadings(readings);
+writeFileSync(join(root, "src/generated/readings.json"), JSON.stringify({ sourceSha256: readSha, readings }, null, 1) + "\n");
+console.log("build-content: suggestions, programme, values, strengths and readings for", LANGS.join(", "), "→ src/generated/");

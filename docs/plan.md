@@ -231,6 +231,10 @@ deploy each wait for the owner's word (skills `coach-code`, `coach-ux`, `coach-r
 | **C12** | Values (§6.2): pick 3–5 values from a list in `content/`, a line on what each means to you; a weekly "How much did I live by this?" 1–5 on the week page; Today and the weekly reminder lead to it | C11; `content/<lang>/values.md` checked; consent text v2 names values; **before deploy:** Lore Online publishes the updated Coach privacy section (v1-consent accounts: no notice needed, owner 2026-12-05); added 2026-12-05 (owner) |
 | **C13** | Quarterly goals (§6.2): 1–3 goals a quarter, each tied to a value, with an if–then plan; a weekly progress check on the week page; an end-of-quarter review and carry-over; a new kind on Today, calendar and history | C12; added 2026-12-05 (owner) |
 | **C14** | Personal shield (§6.2): a coat of arms built from your values, Big Five strengths, this quarter's goals and what you're proud of, with symbols, colours and your own motto; kept per quarter; print and SVG download | C12, C13, C3, C5; strengths texts checked; added 2026-12-05 (owner) |
+| **R1** | Readings library (§6.4, §6.5): `/readings` by topic, one page per reading, a server-side search; signed in; the first articles; nothing new stored | C14; texts checked; added 2026-12-15 (owner) |
+| **R2a** | Programmes engine (§6.5): several programmes at once, any length (6 weeks = 42 days), reminders that name their programme; the start programme moves over unchanged; nothing new about a person | R1; added 2026-12-15 (owner) |
+| **R2b** | Mindfulness in practice, 6 weeks (§6.5): a reading a week, a practice a day, the weekly catch-up (encrypted); privacy section and DPIA updated, Lore Online republishes before deploy | R2a; texts checked; added 2026-12-15 (owner) |
+| **R3** | Boundaries with assertive communication, 6 weeks (§6.5): its readings and practices on the R2 engine and catch-up | R2b; texts checked; added 2026-12-15 (owner) |
 
 ### 6.1 C10a: home, calendar, history and entry pages
 Asked by the owner on 2026-12-03 after a UX review: today's home is a row of seven buttons, with nothing about
@@ -362,7 +366,120 @@ out and signed in, with the crisis box; quarter edges (31 March 23:30 local); ca
 |---|---|---|
 | **A goal tied to several values** (built 2026-12-13, see §8; was: one value or none) | owner, 2026-12-13: "the goal can connect to multiple values would be nice if we can bind more" | Built without a new table: `goals.value_slot` holds up to 3 slots separated by spaces (no migration; carry-over copies them). The goal form picks values as tags; removing or renaming an own value takes out only that slot. Shown on the goals page and the quarter review; the export lists `values`. Not shown on the values page or the shield (goal titles only, as before) |
 | **Separate "What I'm proud of" from the shield edit** (option 1 built 2026-12-13, see §8) | owner, 2026-12-13: "separate the whole shield edit and what I am proud of" | Three options, from small to big. (1) Two edit pages: `/shield/edit` keeps symbols, colours and motto; a new page holds the 3 proud lines and the gratitude pick, with its own button on the shield's proud part. Same `shield` table, no migration, no privacy change. (2) Proud moments as a running, dated list of their own (like gratitude), with up to 3 picked for the shield each quarter: new table and migration, calendar and history, privacy section and DPIA updated, so Lore Online republishes the policy. (3) "Add to what I'm proud of" buttons on a gratitude entry, a goal's quarter review ("done") and the programme's last day; works with (1) or (2). Coach session's suggestion: (1) first, (3) later, (2) only if proud should become a habit of its own. Before-and-after pictures first (`coach-ux`) |
-| **Readings: short articles on Coach's topics** | owner, 2026-12-13: "add idea of contents or readings, how to store and search on the site readings and so many topics deserves more description and article" | **What:** a "Readings" library of short articles (for example what each Big Five trait means, why gratitude works, thinking traps and the thought record, values, if–then plans, habits), in EN/HU/DE, drafted by Claude and checked by the owner like the rest of `content/`. **Storage (suggested):** Markdown files in `content/<lang>/readings/*.md` with a small header (title, topics, summary, sources), built into `src/generated/` by `npm run build:content` like suggestions and programme: versioned in git, reviewed, no admin page, no database. A D1 table with an admin editor only if someone other than the owner should write. **Search (suggested):** on the server, over the built texts (title, topics, body) with a form that works without JavaScript; topic pages as lists. Enough for tens to a few hundred articles; Pagefind or similar only if it grows. **Links in:** "Read more" from Big Five suggestions, programme tasks, values, goals, the thought record and Help. **Privacy:** articles are not personal data; what someone reads or searches is not stored or logged (query strings are already redacted in logs); "save for later" or "read" marks would be personal data and need the privacy section. **Rules:** own texts, or sources with a licence that allows it, cited; "not therapy" stays; HU/DE follow the EN. Could later share texts with the Lore Dungeon book shop's planned workbooks. **First topics (owner, 2026-12-14):** "Mindfulness in practice" and "Boundaries: setting them with assertive communication in practice", with readings in both areas, sliced into a programme with a weekly catch-up on them (owner: "would be nice to have articles readings in these areas and can be sliced in program and catchup weekly on that"). Suggested shape, not decided: each topic as a series of short readings (one a week, each with one small practice for the week, e.g. a 3-minute breathing pause, or saying no once with an "I" sentence), offered as a guided programme like the 4-week one, and a weekly look-back ("Your week") that asks how the practice went. Care points: mindfulness texts say it is not a treatment and may not suit everyone (e.g. after trauma, stop if it distresses you; crisis box on those pages); boundaries texts stay about one's own words and limits, not about handling abuse (point to help for that). Open: which topics first beyond these two, article length, who writes, how many weeks per topic, whether a person can run a topic programme next to the 4-week one, and whether the weekly practice answers are stored (personal data, privacy section). |
+| **Readings: short articles on Coach's topics** (refined 2026-12-15, see §6.4) | owner, 2026-12-13: "add idea of contents or readings, how to store and search on the site readings and so many topics deserves more description and article" | **What:** a "Readings" library of short articles (for example what each Big Five trait means, why gratitude works, thinking traps and the thought record, values, if–then plans, habits), in EN/HU/DE, drafted by Claude and checked by the owner like the rest of `content/`. **Storage (suggested):** Markdown files in `content/<lang>/readings/*.md` with a small header (title, topics, summary, sources), built into `src/generated/` by `npm run build:content` like suggestions and programme: versioned in git, reviewed, no admin page, no database. A D1 table with an admin editor only if someone other than the owner should write. **Search (suggested):** on the server, over the built texts (title, topics, body) with a form that works without JavaScript; topic pages as lists. Enough for tens to a few hundred articles; Pagefind or similar only if it grows. **Links in:** "Read more" from Big Five suggestions, programme tasks, values, goals, the thought record and Help. **Privacy:** articles are not personal data; what someone reads or searches is not stored or logged (query strings are already redacted in logs); "save for later" or "read" marks would be personal data and need the privacy section. **Rules:** own texts, or sources with a licence that allows it, cited; "not therapy" stays; HU/DE follow the EN. Could later share texts with the Lore Dungeon book shop's planned workbooks. **First topics (owner, 2026-12-14):** "Mindfulness in practice" and "Boundaries: setting them with assertive communication in practice", with readings in both areas, sliced into a programme with a weekly catch-up on them (owner: "would be nice to have articles readings in these areas and can be sliced in program and catchup weekly on that"). Suggested shape, not decided: each topic as a series of short readings (one a week, each with one small practice for the week, e.g. a 3-minute breathing pause, or saying no once with an "I" sentence), offered as a guided programme like the 4-week one, and a weekly look-back ("Your week") that asks how the practice went. Care points: mindfulness texts say it is not a treatment and may not suit everyone (e.g. after trauma, stop if it distresses you; crisis box on those pages); boundaries texts stay about one's own words and limits, not about handling abuse (point to help for that). Open: which topics first beyond these two, article length, who writes, how many weeks per topic, whether a person can run a topic programme next to the 4-week one, and whether the weekly practice answers are stored (personal data, privacy section). |
+
+### 6.4 Readings and topic programmes (refined 2026-12-15; slices in §6.5)
+
+The owner's Q&A of 2026-12-15 (raw note `Coach.md`, "Q&A 2026-12-15"), from the §6.3 Readings idea and the owner's
+2026-12-14 topics. Answers in the owner's choice; the "why" and "needs" are the Coach session's.
+
+| Topic | Decision |
+|---|---|
+| Readings library | A Readings page with topics and a search, **signed in only** (after Coach consent); programmes link to the same articles |
+| One reading | 3–5 minutes (about 500–800 words): one idea, an example, the practice |
+| Topic programme shape | **6 weeks**; each week opens with a reading, a small practice each day (5–10 minutes), a catch-up at the end of the week |
+| Programmes at once | **Several at once**: the 4-week start programme and topic programmes can run in parallel |
+| Weekly catch-up | 2–3 short answers (how did the practice go, what helped, what next), **stored encrypted** like journal entries, in history and My data |
+| First topics | Mindfulness in practice; boundaries set with assertive communication in practice |
+| Topics after these | Big Five traits; gratitude and thinking traps; self-compassion and stress (values and habits not picked) |
+| Writing | Claude drafts in EN, HU/DE from it, the owner checks, like the rest of `content/`; own texts with a short "Based on" list of sources, no copied text |
+| Order | R1 Readings library and search with the first articles; R2 several programmes at once + mindfulness (6 weeks) + catch-ups; R3 boundaries |
+
+**What it needs (checked against the code 2026-12-15):**
+- **Programmes table:** `programmes` has `account_id` as its primary key, so one programme per person today. Several at
+  once needs a migration (key `(account_id, programme)`), and every query in `src/programme.tsx`, Today, the calendar,
+  My data and the export that assumes one row.
+- **Day ticks:** `done_days` is a bit mask read with JavaScript's 32-bit `>>>`/`&`; 6 weeks is 42 days, past 32. Use
+  two masks, a per-week column, or `BigInt` (the D1 integer holds 64 bits).
+- **Programme texts:** `src/programme-data.ts` fixes `WEEKS = 4` and one `PROGRAMME_ID`; topic programmes need a
+  per-programme length and texts (`content/<lang>/programmes/<id>.md`, built like today's file). The existing
+  `start-4w@1` ticks stay valid.
+- **Reminders:** the `programme` reminder kind does not say which programme; with several at once it needs to (a column
+  or a kind per programme, so a migration that rebuilds `reminders` again, as C13 did).
+- **Catch-ups:** a new table keyed by `account_id` (`ON DELETE CASCADE`), answers encrypted (new purpose), in
+  `ACCOUNT_TABLES`, export, the printable page, delete, history and the calendar. New personal data: the privacy
+  section and `docs/dpia.md` change, Lore Online republishes the policy before deploy (as for C12–C14).
+- **Readings:** Markdown in `content/<lang>/readings/*.md` with a small header (title, topics, summary, minutes,
+  "Based on"), built into `src/generated/` by `npm run build:content`; pages `/readings`, `/readings/<topic>`,
+  `/readings/<slug>`; search on the server over the built texts of the reader's language (a GET form; query strings are
+  already redacted in logs). What someone reads or searches is not stored. Signed in, so they sit behind the same
+  session check as the tools.
+- **Care:** the crisis box on reading, programme and catch-up pages. Mindfulness texts say it is not a treatment and
+  may not suit everyone (after trauma, stop if it distresses you, talk to a professional); boundaries texts stay about
+  one's own words and limits and point to help for abuse instead of handling it.
+
+**Still open:** the six weekly themes of each topic; which articles R1 starts with (suggested: the six mindfulness
+readings and a short "about Readings" page, so R2 only adds the daily practices); the exact catch-up questions; how
+Today shows two programmes; whether a finished topic can be run again (a new run, old catch-ups kept); whether the
+start programme's days link to readings; reading time per language (DE runs longer).
+
+### 6.5 R1–R3: Readings, the programmes engine, mindfulness and boundaries (planned 2026-12-15)
+Asked by the owner on 2026-12-15 ("Plan R1–R3"), from the decisions in §6.4. Planned, not started. The owner's order is
+library, mindfulness, boundaries; R2 is split in two (R2a, R2b) because it is the largest change since C13: R2a
+changes how programmes are stored without new personal data, R2b adds the catch-ups, which are new personal data and
+need Lore Online's policy update. Each part is reviewed on its own.
+
+**Shared rules (all):** the rules of §6.2 (encrypted free text, `account_id` keys with `ON DELETE CASCADE`,
+`ACCOUNT_TABLES`, export and delete, a migration per slice, the crisis box, EN/HU/DE, fixed keys in URLs, nothing to
+Lore Online or logs). Texts live in `content/`, drafted by Claude, checked by the owner before the slice's deploy, each
+reading with a "Based on" list (own words, no copied text). Wording: practice, not performance; no streaks, no "you
+missed"; a skipped day is fine.
+
+**R1 Readings library**
+- Content: `content/<lang>/readings/<slug>.md`, a header (title, topic, summary, minutes, based on) and the text;
+  built into `src/generated/readings.json` by `npm run build:content`, with the source hash test like the other texts.
+  Slugs are English and fixed once live; a reading's HU/DE files share its slug.
+- Pages: `/readings` (topics, each with its readings and minutes), `/readings/topic/<topic>`, `/readings/<slug>`
+  (text, "Based on", links to the topic's other readings), a Tools-menu entry and a `hint.readings` line.
+- Search: a GET form on `/readings` (`?q=`), case-insensitive over title, summary and text of the reader's language,
+  title hits first; works without JavaScript; at most 50 results. Query strings are already redacted in logs; the
+  search is not stored. Fine for a few hundred readings; a real index only if it grows past that.
+- Signed in and consented, like the tools; the crisis box on every reading page (they touch mood and stress).
+- First articles (Q12): the six mindfulness readings and a short "About Readings" page (what they are, not therapy).
+- Not stored: what someone opened or searched. No "read" marks or bookmarks (they would be personal data).
+- No migration, no privacy change (no new data, same processor).
+
+**R2a Programmes engine**
+- Migration: rebuild `programmes` with the key `(account_id, programme)` (copy rows, keep `start-4w@1` runs and their
+  ticks); add a nullable `programme` column to `reminders` (`ALTER TABLE ... ADD COLUMN`, so no rebuild), filled with
+  `start-4w@1` for existing programme reminders.
+- Day ticks: up to 42 days; read with arithmetic (`Math.floor(mask / 2 ** (day - 1)) % 2`), not JavaScript's 32-bit
+  `>>>`/`&` (2^42 fits exactly in a JS number; SQLite's `|` and `&` are 64-bit). A test on day 33 and day 42.
+- Texts: `content/<lang>/programmes/<id>.md` with its weeks and days, built like `programme.md` (which moves there as
+  `start-4w`); `src/programme-data.ts` gives each programme its id, length and texts.
+- Pages: `/programme` lists running and available programmes; `/programme/<id>` is today's page per programme (the
+  start programme's address keeps working). Several at once; each can be stopped on its own.
+- Today (Q14): one row per running programme ("Mindfulness, day 9: …"); calendar, history, "Your week", My data and the
+  export show which programme a tick belongs to.
+- Reminders: a programme reminder names its programme; the reminder page offers one per running programme; the cron
+  and the `.ics` file name it.
+- Run again (Q15): a finished or stopped programme can start again; the run's ticks reset (as today); R2b's catch-ups
+  stay, dated.
+- Nothing new about a person (which programme someone runs is already stored), so no privacy change; the DPIA line on
+  programmes says "programmes" in the plural.
+
+**R2b Mindfulness in practice, 6 weeks**
+- Content: `content/<lang>/programmes/mindful-6w.md`: six weekly themes (Q16), each opening with its R1 reading and
+  seven short daily practices (3–10 minutes). Care text at the start: not a treatment; if it brings up distress, stop
+  and talk to someone; after trauma, with a professional.
+- Weekly catch-up (Q13): at the end of each week, three optional short answers (how did the practice go, what helped,
+  what to try next), each up to 500 characters. New table `programme_catchups` (`account_id`, `programme`, run start
+  date, week, `body_enc`, times), key `(account_id, programme, run_started_on, week)`, encrypted (purpose
+  `catchup`); edit and delete; in history, the calendar, "Your week", My data, the export and the delete.
+- Privacy: new personal data, same purpose and processor. `docs/privacy-coach.md` and `docs/dpia.md` updated in the
+  slice; Lore Online publishes the updated Coach section (EN from Coach, HU/DE checked by Coach) before deploy, as for
+  C12–C14. Consent text: v2 accounts already agreed to journals and goals; whether catch-ups need a consent notice is
+  the owner's call at review (C12's answer was no notice for the same purpose).
+
+**R3 Boundaries with assertive communication, 6 weeks**
+- Content only on the R2 engine: `content/<lang>/readings/` (six readings) and `content/<lang>/programmes/boundaries-6w.md`
+  (Q16). Care text: about one's own words and limits with everyday people; if someone hurts, threatens or controls
+  you, that is not a communication problem: links to help (the crisis box and Help). No new data, no privacy change.
+
+**Size:** R1 about the size of C12 plus 7 readings × 3 languages; R2a the largest code change (14 files read or write
+programmes today: `programme.tsx`, `activity.ts`, `today.tsx`, `calendar.tsx`, `week.tsx`, `reminders.tsx`,
+`reminder-kinds.ts`, `schedule.ts`, `mail-cron.ts`, `data.ts`, `mydata.tsx`, `ui.tsx`, `programme-data.ts`, the build
+tool); R2b like C13; R3 mostly text (6 readings and 42 practices × 3 languages).
 
 ## 7. Choices
 | # | Choice | Answer |
@@ -378,6 +495,12 @@ out and signed in, with the crisis box; quarter edges (31 March 23:30 local); ca
 | Q9 | How goal progress is measured (C13) | **Decided 2026-12-06 (owner: kept as built):** built this way in C13: the person's own 0–100% in steps of 10; no numeric targets in the first version |
 | Q10 | Shield symbols (C14) | **Decided 2026-12-06 (owner: kept as built):** built this way in C14: Coach's own 16 SVG symbols in `src/shield-data.ts` (not the ~30 first planned: the form already repeats the grid four times), 7 heraldic colours; a third-party icon set only with a licence that allows it, bundled, never loaded from elsewhere |
 | Q11 | "What I'm proud of" on the shield (C14) | **Decided 2026-12-06 (owner: kept as built):** built this way in C14: up to 3 lines of one's own, with this quarter's gratitude journal lines offered to copy from (ticked, read again on the server) |
+| Q12 | First readings in R1 | **Decided 2026-12-15 (owner: "Accept as proposed"):** the six mindfulness readings and "About Readings"; R2b then adds only the daily practices and catch-ups |
+| Q13 | Weekly catch-up questions (R2b) | **Decided 2026-12-15 (owner: "Accept as proposed"):** three optional lines, up to 500 characters each: "How did this week's practice go?", "What helped?", "What will you try next week?" No score |
+| Q14 | Today with several programmes (R2a) | **Decided 2026-12-15 (owner: "Accept as proposed"):** one row per running programme, with its name and day |
+| Q15 | Run a programme again (R2a) | **Decided 2026-12-15 (owner: "Accept as proposed"):** yes; a new run resets its ticks, past catch-ups stay with their dates |
+| Q16 | The six weekly themes (R2b, R3) | **Decided 2026-12-15 (owner: "Accept as proposed"):** drafts for the owner. Mindfulness: 1 attention and the breath; 2 the body (body scan); 3 thoughts are thoughts; 4 feelings and the pause (a 3-minute breathing space); 5 mindful everyday (eating, walking, listening); 6 kindness and keeping it going. Boundaries: 1 what a boundary is, and your own limits; 2 noticing your needs and feelings; 3 passive, aggressive, assertive; 4 "I" sentences and saying no; 5 asking for what you need and staying calm when pushed back; 6 boundaries with people close to you, and repair |
+| Q17 | Links from the tools to readings | **Decided 2026-12-15 (owner: "Accept as proposed"):** from R1, the Tools menu and Help; "Read more" from Big Five results, the journal and the thought record once those topics' readings exist (later topics) |
 
 Content for the owner to check (drafts in `content/`): the 50 items in HU and DE, scale labels, suggestion texts in
 three languages, the 4-week programme texts, crisis pointers and the "not therapy" text.
@@ -918,3 +1041,34 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   it"): `input[type=email]` joins the text-box rule, stylesheet v36; after the fix 343 px wide, 44 px tall, 16 px in
   both engines. Review (coach-reviewer, Opus, high): ready; its one minor (this line said "not fixed yet") fixed.
   Not tested: real Safari, a screen reader.
+- **2026-12-15: Readings and topic programmes refined** with the owner (Q&A, three rounds): §6.4. Not planned as slices
+  yet; nothing built.
+- **2026-12-15: R1–R3 planned** (owner: "Plan R1–R3"): §6 table, §6.5, choices Q12–Q17 proposed. R2 split into R2a
+  (programmes engine, no new personal data) and R2b (mindfulness and the encrypted catch-ups, privacy update). Nothing
+  built.
+- **2026-12-15: Q12–Q17 decided** (owner: "Accept as proposed"). The Q16 weekly themes are the outline for the
+  drafts; the texts themselves are still checked by the owner before each slice's deploy.
+- **2026-12-15: R1 Readings library built** (owner: "Start R1"; mid-slice "please also add drawings and diagrams if
+  needed"), not committed. `/readings` (topics, search), `/readings/topic/<key>`, `/readings/<slug>`; signed in, the
+  way back from sign-in drops the search words; a "Learn" group in the Tools menu, a line on Help when signed in.
+  Texts `content/<lang>/readings/` (topics, "About Readings" and the six mindfulness readings, EN/HU/DE drafts for the
+  owner), built into `src/generated/readings.json` by `tools/readings-parser.mjs` (strict; same slugs, topics, block
+  structure and sources count in every language; slugs checked). Five drawings as inline SVG without words
+  (`src/readings-figures.tsx`; captions translated, the drawing hidden from screen readers, colours by class, dark mode).
+  Search folds case and accents, needs every word, ranks title hits first; nothing stored. Stylesheet v37
+  (`input[type=search]` joins the text-box rule). No migration, no privacy change. 372 tests. Checked in Firefox and
+  WebKit (Playwright) on local dev: desktop and 375 px, light and dark, no sideways scroll.
+  Review (coach-reviewer, Opus, high): **ready**, minors fixed: the research line on Goyal et al. 2014 now says "not
+  found better than other active approaches" (was "about as much as"); an ACT source added to "Thoughts are thoughts"
+  (leaves on a stream); "About Readings" says what Coach keeps truthfully (what you write or choose, with account
+  details); "After six weeks" reworded (no programme yet); the build checks slugs and block structure across languages;
+  a test pins that the search word appears only in the search box. Left for the owner: the readings are about 350–430
+  words (shown as 2 minutes; HU "About" 1), shorter than §6.4's 3–5 minutes; lengthen them, or change §6.4.
+  **Then (owner: "Yes, lengthen them"; "also have better drawings use fable model if needed"):** each mindfulness
+  reading got "An example" (three paragraphs with a fictional person) in EN/HU/DE, so all six build as 3 minutes
+  ("About Readings" stays 1–2, an info page). The five drawings were redrawn by an agent on Fable (after the owner
+  added Fable credits): one set with a seated neutral person, hills, a stream, an hourglass and three coloured circles
+  with a heart; colours from theme tokens with `color-mix()`, no words, no style attributes; stylesheet v38. Re-check by
+  the same reviewer: **ready**; its two minors fixed (Lena's example no longer implies anxious thoughts are usually
+  wrong; an unused `.fig-white` class removed). 372 tests. Seen in WebKit, light and dark, desktop; one drawing at
+  375 px. Known: in the body-scan drawing the foot looks a bit like a small post.

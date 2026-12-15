@@ -7,6 +7,7 @@ import { fill, type Lang, type MsgKey, type T } from "./i18n";
 import { shiftDay, todayIn, type GratitudeBody } from "./journal";
 import { reviewDatesFrom } from "./goals-data";
 import { isDone, programmeById, START, taskOf, type Programme } from "./programme-data";
+import { catchupPath, type CatchupBody } from "./catchups";
 import { isKind, REMINDER_META } from "./reminder-kinds";
 import { ALL_DAYS, retakeDate } from "./schedule";
 import type { Account } from "./session";
@@ -126,7 +127,7 @@ export async function activities(
   const fromMs = Date.parse(`${shiftDay(from, -1)}T00:00:00Z`);
   const toMs = Date.parse(`${shiftDay(to, 2)}T00:00:00Z`);
   const inRange = (d: string) => d >= from && d <= to;
-  const [g, th, b5, prog, vc, gc, gr] = await Promise.all([
+  const [g, th, b5, prog, vc, gc, gr, cu] = await Promise.all([
     want("journal")
       ? db.prepare("SELECT entry_date, body_enc, created_at FROM gratitude_entries WHERE account_id = ? AND entry_date BETWEEN ? AND ? ORDER BY entry_date DESC LIMIT ?")
           .bind(id, from, to, READ_LIMIT)
@@ -160,6 +161,12 @@ export async function activities(
           .bind(id, fromMs, toMs, READ_LIMIT)
           .all<{ quarter: string; at: number; n: number }>()
       : null,
+    // Programme catch-ups (R2b), on the day they were first written.
+    want("programme")
+      ? db.prepare("SELECT programme, run_started_on, week, body_enc, created_at FROM programme_catchups WHERE account_id = ? AND created_at BETWEEN ? AND ? ORDER BY created_at DESC LIMIT ?")
+          .bind(id, fromMs, toMs, READ_LIMIT)
+          .all<{ programme: string; run_started_on: string; week: number; body_enc: string; created_at: number }>()
+      : null,
   ]);
   // A kind that hit the limit may be missing older rows: everything from its oldest day read back is left out
   // (that day may be partial), so a page never shows a gap without saying so. If even `to` was cut, `to` is kept.
@@ -172,6 +179,7 @@ export async function activities(
     ...full(vc?.results, (r) => todayIn(tz, r.at)),
     ...full(gc?.results, (r) => todayIn(tz, r.at)),
     ...full(gr?.results, (r) => todayIn(tz, r.at)),
+    ...full(cu?.results, (r) => todayIn(tz, r.created_at)),
   ].sort();
   const last = cuts[cuts.length - 1];
   // A cut before `from` fell in the read-around buffer: every day in range was read in full, so nothing is cut.
@@ -213,6 +221,16 @@ export async function activities(
     const q = { n: r.quarter.slice(6), year: r.quarter.slice(0, 4) };
     if (inRange(d) && keep(d))
       out.push({ kind: "goals", date: d, ms: r.at, title: t("act.quarterReviewed"), meta: fill(t("goals.quarterName"), q), href: `/goals?q=${r.quarter}` });
+  }
+  for (const r of cu?.results ?? []) {
+    const p = programmeById(r.programme);
+    const d = todayIn(tz, r.created_at);
+    if (!p || !inRange(d) || !keep(d)) continue;
+    const body = await openBody<CatchupBody>(c, a, "catchup", r.body_enc);
+    const first = body === "unreadable" ? "" : [body.how, body.helped, body.next].find((x) => typeof x === "string" && x) ?? "";
+    const meta = body === "unreadable" ? t("act.unreadable") : cut(firstLine(first), 70);
+    const href = catchupPath(p, r.run_started_on, r.week);
+    out.push({ kind: "programme", date: d, ms: r.created_at, title: fill(t("act.catchup"), { name: t(p.name), n: String(r.week) }), meta, href });
   }
   for (const r of prog ?? []) {
     for (let n = 1; n <= r.p.days; n++) {
@@ -285,7 +303,7 @@ export async function counts(c: Context<AppEnv>, a: Account): Promise<Record<Exc
   const db = c.env.DB;
   const id = a.account_id;
   const n = (sql: string) => db.prepare(sql).bind(id).first<{ n: number }>().then((r) => r?.n ?? 0);
-  const [journal, thought, test, prog, values, goalWeeks, reviews] = await Promise.all([
+  const [journal, thought, test, prog, values, goalWeeks, reviews, catchups] = await Promise.all([
     n("SELECT COUNT(*) AS n FROM gratitude_entries WHERE account_id = ?"),
     n("SELECT COUNT(*) AS n FROM thought_records WHERE account_id = ?"),
     n("SELECT COUNT(*) AS n FROM big5_results WHERE account_id = ?"),
@@ -293,8 +311,9 @@ export async function counts(c: Context<AppEnv>, a: Account): Promise<Record<Exc
     n("SELECT COUNT(DISTINCT week) AS n FROM value_checks WHERE account_id = ?"),
     n("SELECT COUNT(DISTINCT week) AS n FROM goal_checks WHERE account_id = ?"),
     n("SELECT COUNT(DISTINCT quarter) AS n FROM goals WHERE account_id = ? AND reviewed_at IS NOT NULL"),
+    n("SELECT COUNT(*) AS n FROM programme_catchups WHERE account_id = ?"),
   ]);
-  let programme = 0;
+  let programme = catchups;
   for (const r of prog) for (let d = 1; d <= r.p.days; d++) if (isDone(r.done_days, d)) programme++;
   return { journal, thought, test, programme, values, goals: goalWeeks + reviews };
 }
@@ -309,13 +328,14 @@ export async function firstEntryDate(c: Context<AppEnv>, a: Account, kind?: Excl
             (SELECT MIN(taken_at) FROM big5_results WHERE account_id = ?1) AS b,
             (SELECT MIN(checked_at) FROM value_checks WHERE account_id = ?1) AS v,
             MIN(COALESCE((SELECT MIN(checked_at) FROM goal_checks WHERE account_id = ?1), 9e15),
-                COALESCE((SELECT MIN(reviewed_at) FROM goals WHERE account_id = ?1), 9e15)) AS gl`,
+                COALESCE((SELECT MIN(reviewed_at) FROM goals WHERE account_id = ?1), 9e15)) AS gl,
+            (SELECT MIN(created_at) FROM programme_catchups WHERE account_id = ?1) AS cu`,
   )
     .bind(id)
-    .first<{ g: string | null; th: number | null; b: number | null; v: number | null; gl: number | null }>();
+    .first<{ g: string | null; th: number | null; b: number | null; v: number | null; gl: number | null; cu: number | null }>();
   if (!row) return null;
-  // A programme counts from its first ticked day (a programme with nothing ticked has no entries).
-  let firstTick: string | null = null;
+  // A programme counts from its first ticked day (a programme with nothing ticked has no entries) or catch-up.
+  let firstTick: string | null = row.cu !== null ? todayIn(tz, row.cu) : null;
   for (const r of await programmeRows(c, a)) {
     for (let n = 1; n <= r.p.days; n++) {
       if (!isDone(r.done_days, n)) continue;

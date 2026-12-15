@@ -10,6 +10,7 @@ export const ACCOUNT_TABLES = [
   "big5_results",
   "gratitude_entries",
   "thought_records",
+  "programme_catchups",
   "programmes",
   "reminder_email",
   "reminders",
@@ -71,6 +72,8 @@ export type Export = {
   shield: Record<string, unknown> | null;
   /** Kept shields (C14): one frozen copy per quarter, as it was shown. */
   shieldSnapshots: Record<string, unknown>[];
+  /** Weekly catch-ups in programmes (R2b): the programme, its run's start date, the week and the answers. */
+  programmeCatchups: Record<string, unknown>[];
   /** When confirmation emails were sent (the last 24 hours; kept for the sending limit). */
   confirmationEmailsSent: string[];
   /** Sign-in sessions: only how many and when, never the session hashes. */
@@ -81,7 +84,7 @@ const iso = (ms: unknown) => (typeof ms === "number" && ms > 0 ? new Date(ms).to
 
 export async function exportData(db: D1Database, accountId: string, decrypt: Decrypt): Promise<Export> {
   const all = async (sql: string) => (await db.prepare(sql).bind(accountId).all<Record<string, unknown>>()).results;
-  const [accounts, big5, gratitude, thoughts, programmes, emails, reminders, sessions, confirms, valueRows, checkRows, goalRows, goalCheckRows, shieldRows, snapshotRows] = await Promise.all([
+  const [accounts, big5, gratitude, thoughts, programmes, emails, reminders, sessions, confirms, valueRows, checkRows, goalRows, goalCheckRows, shieldRows, snapshotRows, catchupRows] = await Promise.all([
     all("SELECT * FROM accounts WHERE account_id = ?"),
     all("SELECT * FROM big5_results WHERE account_id = ? ORDER BY taken_at"),
     all("SELECT * FROM gratitude_entries WHERE account_id = ? ORDER BY entry_date"),
@@ -97,6 +100,7 @@ export async function exportData(db: D1Database, accountId: string, decrypt: Dec
     all("SELECT * FROM goal_checks WHERE account_id = ? ORDER BY week, goal_id"),
     all("SELECT * FROM shield WHERE account_id = ?"),
     all("SELECT * FROM shield_snapshots WHERE account_id = ? ORDER BY quarter"),
+    all("SELECT * FROM programme_catchups WHERE account_id = ? ORDER BY programme, run_started_on, week"),
   ]);
   const sh = shieldRows[0];
   const a = accounts[0];
@@ -240,6 +244,16 @@ export async function exportData(db: D1Database, accountId: string, decrypt: Dec
       : null,
     shieldSnapshots: await Promise.all(
       snapshotRows.map(async (r) => ({ quarter: r.quarter, keptAt: iso(r.kept_at), shield: await decrypt(accountId, "shield", String(r.data_enc)) })),
+    ),
+    programmeCatchups: await Promise.all(
+      catchupRows.map(async (r) => ({
+        programme: r.programme,
+        runStartedOn: r.run_started_on,
+        week: r.week,
+        answers: await decrypt(accountId, "catchup", String(r.body_enc)),
+        createdAt: iso(r.created_at),
+        updatedAt: iso(r.updated_at),
+      })),
     ),
     confirmationEmailsSent: confirms.map((r) => iso(r.sent_at) ?? ""),
     sessions: sessions.map((s) => ({ createdAt: iso(s.created_at) ?? "", lastSeenAt: iso(s.last_seen_at) ?? "" })),

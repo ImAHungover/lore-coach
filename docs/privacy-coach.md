@@ -22,7 +22,9 @@ Only after you agree on Coach's own consent page (see below), and only what you 
 - **Your settings:** language, time zone, and when you gave consent (and to which version of the consent text).
 - **Personality test:** your 50 answers, your five scores, the date and the language of each test.
 - **Gratitude journal and thought records:** what you write, including mood ratings, with dates.
-- **Programmes:** which programmes you started (for example the 4-week start programme or the 6-week mindfulness programme) and which of their days you have ticked off.
+- **Programmes:** which programmes you started (for example the 4-week start programme or the 6-week mindfulness programme) and which of their days you have ticked off;
+  and your weekly catch-up in a programme if you write one: up to three short answers (how the week's practice went,
+  what helped, what you will try next), with the programme, the week and the date.
 - **Values:** the 3 to 5 values you pick (from a list or in your own words), their order, what each means to you, and
   your weekly 1–5 rating of how much you lived by each.
 - **Quarterly goals:** up to 3 goals a quarter in your own words (what, why, and an "if…, then I…" plan), which of your
@@ -52,7 +54,7 @@ by deleting your Coach data (below). Withdrawing does not affect what happened b
 ### Where it is stored and who can read it
 - In Coach's own database on **Cloudflare D1, stored in the EU** ⚠ (created with Cloudflare's EU jurisdiction at go-live).
 - Cloudflare encrypts the database at rest. In addition, Coach **encrypts your journal entries, thought records, what
-  your values mean to you and the values you name yourself, your goals, weekly goal lines and reviews, your shield's motto, lines and kept copies, the names of your
+  your values mean to you and the values you name yourself, your goals, weekly goal lines and reviews, your weekly programme catch-ups, your shield's motto, lines and kept copies, the names of your
   own reminders and your reminder email address** itself, so they are not readable even in a database
   view. Test scores, mood ratings, which listed values you picked, the weekly value ratings, goal progress, how a goal went and
   what happens next, the shield's symbols and colours, and dates are not encrypted this way.

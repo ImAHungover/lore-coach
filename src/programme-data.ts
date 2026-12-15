@@ -7,7 +7,8 @@ import type { Lang, MsgKey } from "./i18n";
 export const DAYS_PER_WEEK = 7;
 
 export type ProgrammeText = { welcome: string; weeks: { title: string; intro: string; reading?: string; tasks: string[] }[]; finished: string };
-export type Programme = { id: string; slug: string; weeks: number; days: number; name: MsgKey; text: (lang: Lang) => ProgrammeText };
+/** `catchups`: topic programmes (weeks with a reading) have a weekly catch-up (R2b); the start programme has none. */
+export type Programme = { id: string; slug: string; weeks: number; days: number; name: MsgKey; catchups: boolean; text: (lang: Lang) => ProgrammeText };
 
 /** Every programme, in the order they are offered. */
 export const PROGRAMMES: Programme[] = data.programmes.map((p) => ({
@@ -16,6 +17,7 @@ export const PROGRAMMES: Programme[] = data.programmes.map((p) => ({
   weeks: p.weeks,
   days: p.weeks * DAYS_PER_WEEK,
   name: `programme.name.${p.slug}` as MsgKey,
+  catchups: (p.text as Record<Lang, ProgrammeText>).en.weeks.some((w) => w.reading),
   text: (lang: Lang) => (p.text as Record<Lang, ProgrammeText>)[lang],
 }));
 /** The 4-week start programme (C7). */
@@ -37,6 +39,16 @@ export const countDone = (mask: number, days: number) => {
   for (let d = 1; d <= days; d++) if (isDone(mask, d)) n++;
   return n;
 };
+
+/** Days from a to b (YYYY-MM-DD), both as calendar dates. */
+export function daysBetween(a: string, b: string): number {
+  return Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 86_400_000);
+}
+
+/** Today's day number (1 = the start day). A start date in the future (time zone moved west) counts as day 1. */
+export function dayOf(startedOn: string, today: string): number {
+  return Math.max(1, daysBetween(startedOn, today) + 1);
+}
 
 /** The task text of day n in the page's language. */
 export const taskOf = (p: Programme, lang: Lang, n: number): string =>

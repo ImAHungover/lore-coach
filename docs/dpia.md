@@ -17,7 +17,7 @@ processors or purposes.
 
 | | |
 |---|---|
-| Purpose | Let a person take a Big Five test, keep a gratitude journal and thought records, follow guided programmes (the 4-week start programme, and from R2a a 6-week mindfulness programme; several at once), name their values and rate weekly how they lived by them (C12), set quarterly goals, check them weekly and review them (C13), see them together on a personal shield and keep a copy each quarter (C14), and set reminders, for their own self-development. Nothing else: no profiling, ads, analytics, AI or sharing |
+| Purpose | Let a person take a Big Five test, keep a gratitude journal and thought records, follow guided programmes (the 4-week start programme, and from R2a a 6-week mindfulness programme; several at once, with an optional weekly catch-up from R2b), name their values and rate weekly how they lived by them (C12), set quarterly goals, check them weekly and review them (C13), see them together on a personal shield and keep a copy each quarter (C14), and set reminders, for their own self-development. Nothing else: no profiling, ads, analytics, AI or sharing |
 | Controller | the Lore Dungeon operator (the owner) ⚠ name and contact as in the Lore Dungeon privacy policy |
 | Processors | Cloudflare (Workers, D1, Workers Logs, Email Sending). Lore Online (the owner's own service) provides sign-in and sends account events; it receives no Coach data |
 | People | adults with a Lore Dungeon account who choose to use Coach ⚠ minimum age as in Lore Dungeon's terms |
@@ -33,6 +33,7 @@ processors or purposes.
 | Gratitude entries | `gratitude_entries` | **Coach's own encryption** (`COACH_DATA_KEY`) | until deleted (a line copied onto the shield, or into a kept shield, stays there until that is changed or deleted: C14) |
 | Thought records (text encrypted; mood before/after as numbers) | `thought_records` | Coach's encryption for text | until deleted |
 | Programme ticks (one row per programme, R2a) | `programmes` | at rest | until deleted |
+| Weekly programme catch-ups: programme, run start date, week, three optional answers (R2b) | `programme_catchups` | answers encrypted (purpose `catchup`) | until deleted, or that catch-up is deleted |
 | Reminders (times, labels) | `reminders` | labels encrypted | until deleted |
 | Values: the list keys picked or own names, order, "what it means to me" (C12) | `value_choices` | notes and own names encrypted | until deleted; an own value's scores go when it is removed or renamed |
 | Weekly values check: week, value, 1–5 (C12) | `value_checks` | at rest | until deleted |

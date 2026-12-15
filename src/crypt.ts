@@ -10,7 +10,7 @@
 // - Stored as "v1:" + base64url(nonce ‖ ciphertext+tag). The prefix lets a later key or format replace v1.
 import { b64url, b64urlDecode, secretBytes } from "./crypto";
 
-export type Purpose = "gratitude" | "thought" | "email" | "reminder" | "value" | "goal" | "shield";
+export type Purpose = "gratitude" | "thought" | "email" | "reminder" | "value" | "goal" | "shield" | "catchup";
 
 const enc = new TextEncoder();
 const dec = new TextDecoder("utf-8", { fatal: true, ignoreBOM: false });

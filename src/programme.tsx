@@ -8,23 +8,22 @@ import { fill, translator, type Lang, type MsgKey } from "./i18n";
 import { todayIn } from "./journal";
 import { Layout } from "./layout";
 import { Purpose } from "./ui";
-import { countDone, dayBit, DAYS_PER_WEEK, isDone, programmeBySlug, PROGRAMMES, type Programme } from "./programme-data";
-import { checkFormToken, formToken, requireAccount, sameOrigin, type Account } from "./session";
+import { countDone, dayBit, dayOf, daysBetween, DAYS_PER_WEEK, isDone, programmeBySlug, PROGRAMMES, type Programme } from "./programme-data";
+import { catchupPath, catchups } from "./catchups";
+import { requireAccountForWriting } from "./forms";
+import { checkFormToken, formToken, sameOrigin, type Account } from "./session";
 
 export const programme = new Hono<AppEnv>();
-programme.use("*", requireAccount);
+// A catch-up sent after the session ended comes back to its form with "interrupted"; anything else to its programme.
+programme.use(
+  "*",
+  requireAccountForWriting((path) => (path.includes("/catchup/") ? (path.endsWith("/delete") ? path.slice(0, -"/delete".length) : `${path}?interrupted=1`) : path.replace(/\/(start|tick|stop)$/, ""))),
+);
+programme.route("/", catchups);
 
 type Row = { programme: string; started_on: string; done_days: number; finished_at: number | null; stopped_at: number | null };
 
-/** Days from a to b (YYYY-MM-DD), both as calendar dates. */
-export function daysBetween(a: string, b: string): number {
-  return Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 86_400_000);
-}
-
-/** Today's day number (1 = the start day). A start date in the future (time zone moved west) counts as day 1. */
-export function dayOf(startedOn: string, today: string): number {
-  return Math.max(1, daysBetween(startedOn, today) + 1);
-}
+export { dayOf, daysBetween } from "./programme-data";
 
 /** The start programme's tool per day (days 1–28): where the task is done, so no task is left without a place to do it. */
 const T = {
@@ -125,8 +124,24 @@ programme.get("/:slug", async (c) => {
       .bind(Date.now(), account.account_id, p.id)
       .run();
   }
-  const notice = c.req.query("stopped") === "1" ? t("programme.stopped") : null;
+  const notice = c.req.query("stopped") === "1" ? t("programme.stopped") : c.req.query("catchup") === "deleted" ? t("catchup.deleted") : null;
   const base = `/programme/${p.slug}`;
+  // This run's catch-ups (R2b): which weeks have one.
+  const written = new Set(
+    row && p.catchups
+      ? (
+          await c.env.DB.prepare("SELECT week FROM programme_catchups WHERE account_id = ? AND programme = ? AND run_started_on = ?")
+            .bind(account.account_id, p.id, row.started_on)
+            .all<{ week: number }>()
+        ).results.map((r) => r.week)
+      : [],
+  );
+  const catchupLink = (week: number) =>
+    row && p.catchups ? (
+      <p class="note">
+        <a href={catchupPath(p, row.started_on, week)}>{fill(t(written.has(week) ? "catchup.open" : "catchup.writeFor"), { n: String(week) })}</a>
+      </p>
+    ) : null;
 
   const startForm = (label: MsgKey) => (
     <form method="post" action={`${base}/start`}>
@@ -187,6 +202,7 @@ programme.get("/:slug", async (c) => {
       <>
         <p class="ok">{text.finished}</p>
         <p>{fill(t("programme.summary"), { done: String(countDone(active.done_days, p.days)), total: String(p.days) })}</p>
+        {Array.from({ length: p.weeks }, (_, i) => catchupLink(i + 1))}
         {startForm("programme.startAgain")}
       </>
     );
@@ -222,10 +238,23 @@ programme.get("/:slug", async (c) => {
         </div>
         <h3>{t("programme.thisWeek")}</h3>
         {weekList(w)}
+        {/* The weekly catch-up: offered as a card on the week's last day, as a link on the other days. */}
+        {p.catchups && day % DAYS_PER_WEEK === 0 && !written.has(w + 1) ? (
+          <div class="today-task">
+            <h3>{t("catchup.title")}</h3>
+            <p>{t("catchup.due")}</p>
+            <a class="button small" href={catchupPath(p, active.started_on, w + 1)}>
+              {fill(t("catchup.writeFor"), { n: String(w + 1) })}
+            </a>
+          </div>
+        ) : (
+          catchupLink(w + 1)
+        )}
         {Array.from({ length: w }, (_, i) => w - 1 - i).map((pw) => (
           <details>
             <summary>{fill(t("programme.week"), { n: String(pw + 1), title: text.weeks[pw]!.title })}</summary>
             {weekList(pw)}
+            {catchupLink(pw + 1)}
           </details>
         ))}
         <p>

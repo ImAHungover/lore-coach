@@ -9,7 +9,8 @@ import { dateLabel, shiftDay, todayIn, validDate, type GratitudeBody } from "./j
 import { Layout } from "./layout";
 import { Purpose, ViewSwitch } from "./ui";
 import { daysBetween } from "./programme";
-import { isDone } from "./programme-data";
+import { isDone, programmeById } from "./programme-data";
+import { catchupPath } from "./catchups";
 import { programmeRows } from "./activity";
 import { formToken, requireAccount, type Account } from "./session";
 import { CheckForm, loadValues, weekScores } from "./values";
@@ -50,7 +51,7 @@ week.get("/", async (c) => {
   const local = (ms: number) => todayIn(tz, ms);
   const inWeek = (d: string) => d >= start && d <= end;
 
-  const [mine, scores, myGoals, goalChecks, pastGoals, gRows, tRows, bRows, prog] = await Promise.all([
+  const [mine, scores, myGoals, goalChecks, pastGoals, gRows, tRows, bRows, prog, cuRows] = await Promise.all([
     loadValues(c, account, lang),
     weekScores(c, account, start),
     // Goals (C13): this quarter's goals for the check; for a past week, the goals it checked.
@@ -69,6 +70,9 @@ week.get("/", async (c) => {
       .bind(id, from, to)
       .all<{ id: string; taken_at: number }>(),
     programmeRows(c, account),
+    db.prepare("SELECT programme, run_started_on, week, created_at FROM programme_catchups WHERE account_id = ? AND created_at BETWEEN ? AND ? ORDER BY created_at")
+      .bind(id, from, to)
+      .all<{ programme: string; run_started_on: string; week: number; created_at: number }>(),
   ]);
 
   const gratitude = await Promise.all(
@@ -94,7 +98,12 @@ week.get("/", async (c) => {
     }
     return days ? [{ p: r.p, days, done }] : [];
   });
-  const progDays = progWeeks.length;
+  // Catch-ups written this week (R2b): a link each, the text stays on its page.
+  const catchupsThisWeek = cuRows.results.flatMap((r) => {
+    const p = programmeById(r.programme);
+    return p && inWeek(local(r.created_at)) ? [{ p, href: catchupPath(p, r.run_started_on, r.week), week: r.week }] : [];
+  });
+  const progDays = progWeeks.length + catchupsThisWeek.length;
   const notice = c.req.query("notice");
   const pastGoalList = await Promise.all(
     pastGoals.results.map(async (r) => ({ id: r.id, progress: r.progress, body: await openBody<GoalBody>(c, account, "goal", r.body_enc) })),
@@ -185,6 +194,15 @@ week.get("/", async (c) => {
               <a href={`/programme/${w.p.slug}`}>{t("week.toProgramme")}</a>
             </p>
           ))}
+          {catchupsThisWeek.length ? (
+            <ul>
+              {catchupsThisWeek.map((x) => (
+                <li>
+                  <a href={x.href}>{fill(t("act.catchup"), { name: t(x.p.name), n: String(x.week) })}</a>
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </>
       ) : null}
 

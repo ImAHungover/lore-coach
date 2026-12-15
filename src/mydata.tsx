@@ -3,7 +3,9 @@ import { Hono, type Context } from "hono";
 import { decryptWith, deleteCoachData, exportData, type Export } from "./data";
 import { describeExported } from "./reminders";
 import type { AppEnv } from "./http";
-import { translator, type Lang, type MsgKey } from "./i18n";
+import { fill, translator, type Lang, type MsgKey } from "./i18n";
+import { ANSWERS } from "./catchups";
+import { programmeById } from "./programme-data";
 import { Layout } from "./layout";
 import { checkFormToken, clearHostCookie, formToken, requireAccount, sameOrigin, type Account } from "./session";
 
@@ -78,6 +80,7 @@ const SECTIONS: [keyof Export, MsgKey][] = [
   ["gratitudeEntries", "print.gratitude"],
   ["thoughtRecords", "print.thoughts"],
   ["programmes", "print.programme"],
+  ["programmeCatchups", "print.catchups"],
   ["values", "print.values"],
   ["valueChecks", "print.valueChecks"],
   ["goals", "print.goals"],
@@ -118,6 +121,31 @@ function GratitudeEntry({ row, t }: { row: Record<string, unknown>; t: (k: MsgKe
           ) : null}
           {note ? <p>{note}</p> : null}
         </>
+      )}
+    </div>
+  );
+}
+
+/** A weekly catch-up as written: the programme and week, then each question with its answer. */
+function CatchupEntry({ row, t, when }: { row: Record<string, unknown>; t: (k: MsgKey) => string; when: string }) {
+  const p = programmeById(String(row.programme ?? ""));
+  const a = row.answers as Record<string, unknown> | undefined;
+  return (
+    <div class="journal-entry">
+      <strong>{fill(t("act.catchup"), { name: p ? t(p.name) : String(row.programme ?? ""), n: String(row.week ?? "") })}</strong>{" "}
+      <span class="note">{when}</span>
+      {(a as { unreadable?: boolean } | undefined)?.unreadable ? (
+        <p class="note">{t("print.unreadable")}</p>
+      ) : (
+        ANSWERS.map((k) =>
+          typeof a?.[k] === "string" && a[k] ? (
+            <p>
+              <span class="note">{t(`catchup.q${ANSWERS.indexOf(k) + 1}` as MsgKey)}</span>
+              <br />
+              {a[k] as string}
+            </p>
+          ) : null,
+        )
       )}
     </div>
   );
@@ -209,6 +237,8 @@ myData.get("/print", async (c) => {
               <p class="note">{t("print.none")}</p>
             ) : key === "gratitudeEntries" ? (
               rows.map((r) => <GratitudeEntry row={r} t={t} />)
+            ) : key === "programmeCatchups" ? (
+              rows.map((r) => <CatchupEntry row={r} t={t} when={localTime(String(r.createdAt ?? ""), lang, account.time_zone)} />)
             ) : key === "thoughtRecords" ? (
               rows.map((r) => <ThoughtEntry row={r} t={t} when={localTime(String(r.createdAt ?? ""), lang, account.time_zone)} />)
             ) : key === "reminders" ? (

@@ -1092,3 +1092,20 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   deploy (the owner's call):** check the mindfulness texts and the DPIA/privacy wording ("programmes", plural; the DPIA
   was edited after its sign-off), and Lore Online republishes the privacy line; or deploy R2a together with R2b.
   Not tested: a real deploy, phone layout beyond screenshots, Safari.
+- **2026-12-15: R2b weekly catch-ups built** (owner: "go for R2b"), not committed. In topic programmes (those whose weeks
+  have a reading: mindfulness now, boundaries later; the start programme has none), each week has an optional catch-up:
+  the three Q13 questions, up to 500 characters each, encrypted (purpose `catchup`), no score; edit and delete on its
+  page `/programme/<slug>/catchup/<run start date>/<week>`, with the crisis box. The programme page offers it as a card
+  on a week's last day and as a link on other days and for past weeks. New catch-ups only for the current run and weeks
+  it has reached (a stopped run: up to its stop day); an earlier run's catch-ups stay and can be edited (Q15). Stopping
+  and starting again on the same day keeps the same run date, so that run's catch-ups stay with it (accepted edge).
+  Shown in History, the calendar and Your week; in the export (`programmeCatchups`), the printable My data page (with
+  date) and Delete. Migration 0008 (`programme_catchups`, keyed by account, programme, run start date, week). Privacy
+  text and DPIA name the catch-ups and their encryption; the programme page says catch-ups are stored. 390 tests (new
+  `test/r2b.test.ts`); browser check with the dev stub (card on day 7, save, History). Review (coach-reviewer, Opus,
+  high): **fix first, minors only, all fixed**: the encryption list in the privacy text; "only your progress is stored";
+  catch-ups limited to topic programmes; a delete after the session ended no longer says "text not saved" (and that
+  page answers 200); a stopped run counts weeks to its stop day; dates on the print page; HU/DE wording; tests for the
+  sign-in redirects, an unreadable catch-up and old or stopped runs. **Before deploy:** the owner checks the catch-up
+  texts and the privacy/DPIA wording; Lore Online republishes Coach's privacy section (programmes plural, catch-ups,
+  their encryption). Not tested: phone width, HU/DE pages in the browser.

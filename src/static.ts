@@ -1,7 +1,7 @@
 // The one stylesheet, served by the Worker (no CDN, no inline styles: CSP style-src 'self').
 // Bump the version in the path when the CSS changes, so the year-long cache never serves old CSS.
 
-export const STYLESHEET_PATH = "/static/app.v35.css";
+export const STYLESHEET_PATH = "/static/app.v36.css";
 
 /** Closes an open menu (Tools, New, account) on a click outside it or Esc. The menus work without it. */
 export const MENU_SCRIPT_PATH = "/static/menu.v1.js";
@@ -54,7 +54,7 @@ select{font:inherit;padding:6px 8px;max-width:100%;background:var(--bg);color:va
 .ok{color:var(--accent);font-weight:600}
 @media (prefers-color-scheme:dark){.error{color:#ff8a7a}}
 .stack p{margin:0 0 16px}
-input[type=text],textarea{font:inherit;width:100%;padding:8px 10px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px}
+input[type=text],input[type=email],textarea{font:inherit;width:100%;padding:8px 10px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px}
 textarea{resize:vertical}
 .entries{list-style:none;padding:0;margin:0}
 .days{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:0 0 16px}

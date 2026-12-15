@@ -905,3 +905,16 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   line in that week, although people used it (the owner's tests of 2026-12-13 and 2026-12-15). Not seen yet: what one
   of Coach's own error lines looks like in production (none happened); `/health` failures and decrypt errors would be
   the first.
+- **2026-12-15: a real reminder email tested by the owner:** "tested fine" (confirm link, reminder and one-click
+  unsubscribe; which mail apps not said).
+- **2026-12-15: Firefox and WebKit tested by the Coach session** (owner: "try it if you can do that"; Playwright's
+  Firefox 162 and WebKit 27.2, the engine inside Safari but not Safari itself; local dev with the stub, Dev Alice;
+  375 px phone and 1280 px desktop). All 15 main pages and the German proud page load signed in, a journal line saves,
+  no page scrolls sideways, the crisis box is on every journal, tool and results page, no script errors (WebKit's CSP
+  "refused stylesheet" lines came from Playwright's own screenshot style, one per screenshot, none without), focus
+  outline 3px. WebKit's Tab skips links, as Safari does unless "Press Tab to highlight each item" is on (Option+Tab).
+  **Found:** the reminder email box (`input[type=email]` on `/reminders`) has no Coach style in any browser: 13 px in
+  Firefox, 11 px in WebKit, small and narrow; an iPhone zooms in on fields under 16 px. **Fixed** (owner: "Yes, fix
+  it"): `input[type=email]` joins the text-box rule, stylesheet v36; after the fix 343 px wide, 44 px tall, 16 px in
+  both engines. Review (coach-reviewer, Opus, high): ready; its one minor (this line said "not fixed yet") fixed.
+  Not tested: real Safari, a screen reader.

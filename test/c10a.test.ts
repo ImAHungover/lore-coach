@@ -103,7 +103,9 @@ describe("navigation and the new pages", () => {
       expect(html, p).not.toMatch(/\sstyle=/);
     }
     expect(STYLESHEET).toContain(".w85{width:85%}");
-    expect(STYLESHEET_PATH).toBe("/static/app.v35.css");
+    expect(STYLESHEET_PATH).toBe("/static/app.v36.css");
+    // The reminder email box looks like the text boxes: full width, page font (an iPhone zooms in under 16px).
+    expect(STYLESHEET).toContain("input[type=text],input[type=email],textarea{font:inherit;width:100%;");
     // Buttons in a row share its height; plain links in it stay centred (review 2026-12-13).
     expect(STYLESHEET).toContain(".buttons{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch}");
     expect(STYLESHEET).toContain(".buttons>:not(.button):not(form){align-self:center}");

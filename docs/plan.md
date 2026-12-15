@@ -900,3 +900,8 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
 - **2026-12-15: owner's live tests.** Coach on a phone "worked well" (which phone and browser not said); the "What I'm
   proud of" page tried live, signed in: "really good". Still not tested: Safari and Firefox on a computer, a screen
   reader, a real reminder email, what Workers Logs store.
+- **2026-12-15: Workers Logs checked by the owner** (dashboard, Observability, last 7 days, 2026-12-09 to 2026-12-15):
+  no events, 0 success and 0 errors. So no request logs are kept (invocation logs off, as set) and Coach wrote no error
+  line in that week, although people used it (the owner's tests of 2026-12-13 and 2026-12-15). Not seen yet: what one
+  of Coach's own error lines looks like in production (none happened); `/health` failures and decrypt errors would be
+  the first.

@@ -1,6 +1,6 @@
 # Data protection impact assessment: Lore Dungeon Coach
 
-> **Draft for the owner (controller) to check and sign off**, written by the Coach session on 2026-12-04 for slice C11,
+> **Signed off by the owner (controller) on 2026-12-15** ("sign off the DPIA Approved"). Written by the Coach session on 2026-12-04 for slice C11,
 > from what the code does at that date. Lines marked ⚠ are facts to confirm at go-live. Not legal advice: if Coach
 > grows (many users, minors, new data or processors), have it looked at by someone qualified.
 
@@ -92,7 +92,7 @@ Review this DPIA when Coach adds data, a processor, a purpose, AI, sharing, or u
 
 | Signed off by the owner | date |
 |---|---|
-| ⚠ | |
+| the owner | 2026-12-15 |
 
 Changes since the draft: 2026-12-05, C12 values (two tables, same purpose and processors, notes encrypted; values
 can say a lot about a person, e.g. "spirituality", so they are treated like the other entries). 2026-12-05, C13

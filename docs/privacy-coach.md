@@ -1,7 +1,7 @@
 # Coach section for the Lore Dungeon privacy policy
 
 > Written by the Coach session, 2026-12-02, for Lore Online's shared policy (its slice A6). **Approved by the owner
-> 2026-12-02** (the full version, chosen over a short table version the same day); the ⚠ facts below still need confirming before the policy is published with them. Written from what Coach's code does today (slices C0–C3) and what the approved plan adds before Coach
+> 2026-12-02**; **the owner said the privacy text is OK on 2026-12-15** (the full version, chosen over a short table version the same day); the ⚠ facts below still need confirming before the policy is published with them. Written from what Coach's code does today (slices C0–C3) and what the approved plan adds before Coach
 > goes live (C5 encryption, C9 email reminders, C11 go-live). Lines marked ⚠ are facts the owner must confirm before
 > publishing. Only the English text lives here; Lore Online translates to HU/DE and Coach checks the translations.
 

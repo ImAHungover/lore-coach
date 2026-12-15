@@ -1,6 +1,6 @@
 # "Not therapy" box and crisis pointers
 
-> DRAFT by Claude, 2026-11-29. Owner to check every number before launch (they change; check the official sites).
+> Written by Claude, 2026-11-29; **checked by the owner 2026-12-15** (with the rest of `content/`). Numbers change: check them against the official sites now and then.
 > Shown on the journal, thought-record, check-in and results pages, in the user's language.
 
 ## EN

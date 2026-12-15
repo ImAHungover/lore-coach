@@ -892,3 +892,8 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   1c15bace, no migration; the slice review above was the only change since the last deploy. Checked live: https 200
   with CSP, HSTS and no-store, http 301, `/health` ok, `/dev/oauth/authorize` 404, `/shield/proud` sends a signed-out
   visit to sign-in. Not checked live signed in (the owner's account).
+- **2026-12-15: owner's sign-offs.** DPIA approved ("sign off the DPIA Approved"; `docs/dpia.md` dated), the privacy
+  text OK ("Privacy text is also ok"), the `content/` texts OK ("7 is also ok"; `content/safety.md` marked checked), and
+  the HU drafts of the 2026-12-13 changes (email offer, goals with up to 3 values, the proud page) good ("2 is good too
+  except german, I did not check it"). Still open: every German text and page, Q4 and Q6, a real reminder email, phones,
+  Safari and Firefox, what Workers Logs store. HU/DE Big Five items stay marked not validated.

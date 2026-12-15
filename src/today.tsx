@@ -8,8 +8,8 @@ import {
   fmtDay,
   mondayOf,
   planned,
-  programmeRow,
-  programmeTask,
+  programmeRows,
+  runs,
   timeOf,
   whenLabel,
 } from "./activity";
@@ -19,7 +19,7 @@ import { fill, translator, type MsgKey } from "./i18n";
 import { shiftDay, todayIn } from "./journal";
 import { Layout } from "./layout";
 import { dayOf } from "./programme";
-import { DAYS, PROGRAMME_ID } from "./programme-data";
+import { isDone, taskOf } from "./programme-data";
 import { quarterOf, quarterStart, REVIEW_LATE_DAYS, reviewOpen, shiftQuarter } from "./goals-data";
 import { retakeDate } from "./schedule";
 import { formToken, type Account } from "./session";
@@ -52,7 +52,7 @@ export async function todayPage(c: Context<AppEnv>) {
     activities(c, account, t, monday, sunday),
     planned(c, account, t, monday, sunday),
     planned(c, account, t, today, shiftDay(today, AHEAD_DAYS - 1)),
-    programmeRow(c, account),
+    programmeRows(c, account),
     db.prepare("SELECT * FROM big5_results WHERE account_id = ? ORDER BY taken_at DESC LIMIT 1").bind(account.account_id).first<Record<string, unknown>>(),
     db.prepare("SELECT 1 AS x FROM gratitude_entries WHERE account_id = ? AND entry_date = ?").bind(account.account_id, today).first(),
     // Values (C12): whether any are chosen, and whether this week's check is done.
@@ -76,17 +76,16 @@ export async function todayPage(c: Context<AppEnv>) {
   const greet: MsgKey = hour < 12 ? "dash.morning" : hour < 18 ? "dash.afternoon" : "dash.evening";
 
   // Today's list.
-  const progRuns = prog && prog.programme === PROGRAMME_ID && !prog.stopped_at && !prog.finished_at;
-  const progDay = progRuns ? dayOf(prog.started_on, today) : null;
-  const inProgramme = progDay !== null && progDay <= DAYS;
+  // One row per running programme (Q14), with its name and day.
+  const running = prog.filter(runs).map((r) => ({ r, day: dayOf(r.started_on, today) })).filter((x) => x.day <= x.r.p.days);
   const todos: Todo[] = [];
-  if (inProgramme) {
-    const done = ((prog!.done_days >>> (progDay - 1)) & 1) === 1;
+  for (const { r, day } of running) {
+    const done = isDone(r.done_days, day);
     todos.push({
       done,
-      title: fill(t("dash.todo.programme"), { n: String(progDay), task: programmeTask(lang, progDay) }),
+      title: fill(t("dash.todo.programme"), { name: t(r.p.name), n: String(day), task: taskOf(r.p, lang, day) }),
       meta: t(done ? "dash.todo.programmeDone" : "dash.todo.programmeOpen"),
-      href: "/programme",
+      href: `/programme/${r.p.slug}`,
       action: "dash.action.open",
     });
   }
@@ -170,7 +169,6 @@ export async function todayPage(c: Context<AppEnv>) {
           <h1>{fill(t(greet), { name: account.name })}</h1>
           <p class="note">
             {dayLong(today, lang)}
-            {inProgramme ? ` · ${fill(t("dash.progDay"), { n: String(progDay) })}` : ""}
           </p>
         </div>
         <a class="button secondary" href="/week">
@@ -215,8 +213,8 @@ export async function todayPage(c: Context<AppEnv>) {
           <a class="button secondary" href="/thoughts/new">
             {t("thoughts.new")}
           </a>
-          {inProgramme ? (
-            <a class="button secondary" href="/programme">
+          {running.length === 1 ? (
+            <a class="button secondary" href={`/programme/${running[0]!.r.p.slug}`}>
               {t("new.programme")}
             </a>
           ) : (

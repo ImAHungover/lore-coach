@@ -9,8 +9,8 @@
 
 ## Lore Dungeon Coach (coach.loredungeon.com)
 
-Coach is a free self-development app: a Big Five personality test, a gratitude journal, a thought record, a 4-week
-start programme, your values, quarterly goals, a personal shield (a coat of arms of yourself) and reminders. You sign in with your Lore Dungeon account. Coach keeps its own data, separate from
+Coach is a free self-development app: a Big Five personality test, a gratitude journal, a thought record, guided
+programmes (4 and 6 weeks), your values, quarterly goals, a personal shield (a coat of arms of yourself) and reminders. You sign in with your Lore Dungeon account. Coach keeps its own data, separate from
 the games and from your Lore Dungeon account.
 
 ### What Coach stores
@@ -22,7 +22,7 @@ Only after you agree on Coach's own consent page (see below), and only what you 
 - **Your settings:** language, time zone, and when you gave consent (and to which version of the consent text).
 - **Personality test:** your 50 answers, your five scores, the date and the language of each test.
 - **Gratitude journal and thought records:** what you write, including mood ratings, with dates.
-- **Programme:** which days of the 4-week programme you have ticked off.
+- **Programmes:** which programmes you started (for example the 4-week start programme or the 6-week mindfulness programme) and which of their days you have ticked off.
 - **Values:** the 3 to 5 values you pick (from a list or in your own words), their order, what each means to you, and
   your weekly 1–5 rating of how much you lived by each.
 - **Quarterly goals:** up to 3 goals a quarter in your own words (what, why, and an "if…, then I…" plan), which of your

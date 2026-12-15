@@ -14,7 +14,7 @@ import { todayIn } from "./journal";
 import { Layout } from "./layout";
 import { Purpose } from "./ui";
 import { dayOf } from "./programme";
-import { DAYS, PROGRAMME_ID } from "./programme-data";
+import { programmeById, programmeBySlug, PROGRAMMES, START } from "./programme-data";
 import { REVIEW_REMINDER_DAYS, reviewDatesFrom } from "./goals-data";
 import { emailState, MAX_EMAIL, type EmailState } from "./reminder-email";
 import { FIXED_DAYS, isKind, KINDS, REMINDER_META as META, type Kind } from "./reminder-kinds";
@@ -37,8 +37,9 @@ export const MAX_LABEL = 60;
 const ID = /^[A-Za-z0-9_-]{22}$/;
 const TIME = /^([01]\d|2[0-3]):(00|15|30|45)$/;
 
-type Row = { id: string; kind: string; label: string | null; days: number; every_months: number | null; time_local: string; email: number };
-type Reminder = { id: string; kind: Kind; label: string | "unreadable" | null; days: number; time: string; email: boolean };
+type Row = { id: string; kind: string; label: string | null; days: number; every_months: number | null; time_local: string; email: number; programme: string | null };
+// A programme reminder names its programme (R2a); rows from before R2a were given the start programme by the migration.
+type Reminder = { id: string; kind: Kind; label: string | "unreadable" | null; days: number; time: string; email: boolean; programme: string | null };
 
 // ---- texts ----
 
@@ -52,6 +53,7 @@ function weekdays(lang: Lang, width: "long" | "short"): string[] {
 
 function nameOf(r: Reminder, t: T): string {
   if (r.kind === "custom") return r.label === "unreadable" ? t("reminders.unreadable") : r.label || t(META.custom.name);
+  if (r.kind === "programme") return t((programmeById(r.programme ?? START.id) ?? START).name);
   return t(META[r.kind].name);
 }
 
@@ -71,7 +73,8 @@ export function describeExported(row: Record<string, unknown>, t: T, lang: Lang)
   const days = typeof row.daysMask === "number" ? row.daysMask : ALL_DAYS;
   if (!kind) return { name: String(row.kind ?? ""), when: time };
   const label = typeof row.label === "string" ? row.label : row.label ? "unreadable" : null;
-  const r: Reminder = { id: "", kind, label, days, time, email: row.byEmail === true };
+  const programme = typeof row.programme === "string" ? row.programme : null;
+  const r: Reminder = { id: "", kind, label, days, time, email: row.byEmail === true, programme };
   return { name: nameOf(r, t), when: whenText(r, t, lang) + (r.email ? ` · ${t("reminders.byEmail")}` : "") };
 }
 
@@ -80,12 +83,12 @@ export function describeExported(row: Record<string, unknown>, t: T, lang: Lang)
 async function load(c: Context<AppEnv>, account: Account, row: Row): Promise<Reminder | null> {
   if (!isKind(row.kind)) return null;
   const label = row.kind === "custom" && row.label ? await openBody<string>(c, account, "reminder", row.label) : null;
-  return { id: row.id, kind: row.kind, label, days: row.days, time: row.time_local, email: row.email === 1 };
+  return { id: row.id, kind: row.kind, label, days: row.days, time: row.time_local, email: row.email === 1, programme: row.programme };
 }
 
 async function list(c: Context<AppEnv>, account: Account): Promise<Reminder[]> {
   const rows = (
-    await c.env.DB.prepare("SELECT id, kind, label, days, every_months, time_local, email FROM reminders WHERE account_id = ? ORDER BY rowid LIMIT ?")
+    await c.env.DB.prepare("SELECT id, kind, label, days, every_months, time_local, email, programme FROM reminders WHERE account_id = ? ORDER BY rowid LIMIT ?")
       .bind(account.account_id, MAX_REMINDERS + 5)
       .all<Row>()
   ).results;
@@ -94,7 +97,7 @@ async function list(c: Context<AppEnv>, account: Account): Promise<Reminder[]> {
 
 async function one(c: Context<AppEnv>, account: Account, id: string): Promise<Reminder | null> {
   if (!ID.test(id)) return null;
-  const row = await c.env.DB.prepare("SELECT id, kind, label, days, every_months, time_local, email FROM reminders WHERE id = ? AND account_id = ?")
+  const row = await c.env.DB.prepare("SELECT id, kind, label, days, every_months, time_local, email, programme FROM reminders WHERE id = ? AND account_id = ?")
     .bind(id, account.account_id)
     .first<Row>();
   return row ? load(c, account, row) : null;
@@ -251,23 +254,31 @@ async function events(c: Context<AppEnv>, account: Account, items: Reminder[]): 
   const origin = new URL(c.req.url).origin;
   const host = new URL(c.req.url).hostname;
   let lastTest: string | null | undefined;
-  let prog: { programme: string; started_on: string; stopped_at: number | null; finished_at: number | null } | null | undefined;
+  type Run = { programme: string; started_on: string; stopped_at: number | null; finished_at: number | null };
+  let runs: Run[] | undefined;
   const out: CalendarEvent[] = [];
   for (const r of items) {
     if (r.kind === "custom" && r.label === "unreadable") continue;
     let date: string;
     let rrule: string;
+    let url = origin + META[r.kind].path;
     if (r.kind === "programme") {
-      // Every day from today to the programme's last day; nothing while no programme runs.
-      prog ??= await c.env.DB.prepare("SELECT programme, started_on, stopped_at, finished_at FROM programmes WHERE account_id = ?")
-        .bind(account.account_id)
-        .first();
-      if (!prog || prog.programme !== PROGRAMME_ID || prog.stopped_at || prog.finished_at) continue;
+      // Every day from today to its programme's last day; nothing while that programme doesn't run.
+      // NULL: a row written by code from before R2a, which had only the start programme.
+      const p = programmeById(r.programme ?? START.id);
+      runs ??= (
+        await c.env.DB.prepare("SELECT programme, started_on, stopped_at, finished_at FROM programmes WHERE account_id = ?")
+          .bind(account.account_id)
+          .all<Run>()
+      ).results;
+      const prog = runs.find((x) => x.programme === p?.id);
+      if (!p || !prog || prog.stopped_at || prog.finished_at) continue;
       // From today, or the first day when the programme starts later; up to its last day.
       date = prog.started_on > today ? prog.started_on : today;
-      const left = DAYS - dayOf(prog.started_on, date) + 1;
+      const left = p.days - dayOf(prog.started_on, date) + 1;
       if (left < 1) continue;
       rrule = `FREQ=DAILY;COUNT=${left}`;
+      url = `${origin}/programme/${p.slug}`;
     } else if (r.kind === "big5_retake") {
       if (lastTest === undefined) {
         const row = await c.env.DB.prepare("SELECT MAX(taken_at) AS at FROM big5_results WHERE account_id = ?")
@@ -285,7 +296,6 @@ async function events(c: Context<AppEnv>, account: Account, items: Reminder[]): 
       date = firstDate(r.days, today);
       rrule = weeklyRule(r.days);
     }
-    const url = origin + META[r.kind].path;
     out.push({
       uid: `${r.id}@${host}`,
       date,
@@ -320,7 +330,7 @@ reminders.get("/:id/calendar.ics", async (c) => {
 
 // ---- form ----
 
-type Draft = { kind: Kind; label: string; days: number; time: string; email: boolean };
+type Draft = { kind: Kind; label: string; days: number; time: string; email: boolean; programme: string };
 type FormNotice = "saved" | "stale" | "gone" | "days" | "label" | "time" | "full";
 
 function times(): string[] {
@@ -385,7 +395,19 @@ async function formPage(c: Context<AppEnv>, id: string | null, d: Draft, notice:
         {d.kind === "big5_retake" ? (
           <p>{fill(t("reminders.retakeHow"), { n: String(RETAKE_MONTHS) })}</p>
         ) : d.kind === "programme" ? (
-          <p>{fill(t("reminders.programmeHow"), { n: String(DAYS) })}</p>
+          <>
+            <p>
+              <label for="programme">{t("reminders.programme")}</label>
+              <select id="programme" name="programme">
+                {PROGRAMMES.map((p) => (
+                  <option value={p.id} selected={p.id === d.programme}>
+                    {t(p.name)}
+                  </option>
+                ))}
+              </select>
+            </p>
+            <p>{t("reminders.programmeHow")}</p>
+          </>
         ) : d.kind === "quarter_review" ? (
           <p>{fill(t("reminders.quarterHow"), { n: String(REVIEW_REMINDER_DAYS) })}</p>
         ) : (
@@ -462,12 +484,13 @@ async function formPage(c: Context<AppEnv>, id: string | null, d: Draft, notice:
   );
 }
 
-const defaults = (kind: Kind): Draft => ({ kind, label: "", days: META[kind].days, time: META[kind].time, email: false });
+const defaults = (kind: Kind, programme = START.id): Draft => ({ kind, label: "", days: META[kind].days, time: META[kind].time, email: false, programme });
 
 reminders.get("/new", async (c) => {
   const kind = c.req.query("kind");
   if (!isKind(kind)) return c.redirect("/reminders", 303);
-  return formPage(c, null, defaults(kind), null);
+  // A programme's page links here with its address, so the form starts on that programme.
+  return formPage(c, null, defaults(kind, programmeBySlug(c.req.query("programme") ?? "")?.id), null);
 });
 
 reminders.get("/:id", async (c) => {
@@ -475,7 +498,7 @@ reminders.get("/:id", async (c) => {
   const r = await one(c, account, c.req.param("id"));
   if (!r) return c.notFound();
   const unreadable = r.label === "unreadable";
-  const draft: Draft = { kind: r.kind, label: unreadable ? "" : (r.label ?? ""), days: r.days, time: r.time, email: r.email };
+  const draft: Draft = { kind: r.kind, label: unreadable ? "" : (r.label ?? ""), days: r.days, time: r.time, email: r.email, programme: r.programme ?? START.id };
   return formPage(c, r.id, draft, c.req.query("saved") === "1" ? "saved" : null, undefined, unreadable);
 });
 
@@ -491,6 +514,7 @@ function readForm(form: FormData, kind: Kind): { draft: Draft; problem: FormNoti
     days: fixed ? ALL_DAYS : days,
     time: TIME.test(time) ? time : META[kind].time,
     email: form.get("email") === "1",
+    programme: programmeById(field(form, "programme"))?.id ?? START.id,
   };
   let problem: FormNotice | null = null;
   if (kind === "custom" && (!label || label.length > MAX_LABEL)) problem = "label";
@@ -526,14 +550,15 @@ async function save(c: Context<AppEnv>, id: string | null) {
   if (problem) return formPage(c, id, draft, problem, rid);
   const label = kind === "custom" ? await encryptJson(c.env.COACH_DATA_KEY, account.account_id, "reminder", draft.label) : null;
   const months = kind === "big5_retake" ? RETAKE_MONTHS : null;
+  const programme = kind === "programme" ? draft.programme : null;
   // The checkbox is not shown (so not sent) while no readable address is confirmed, e.g. a new one waiting for its link:
   // the reminder keeps what it had then, rather than losing "by email".
   // Same test as the form: a confirmed address that can't be opened also shows no checkbox.
   const mail = await emailState(c, account);
   const email = mail.state === "verified" ? (draft.email ? 1 : 0) : existing?.email ? 1 : 0;
   if (existing) {
-    const res = await c.env.DB.prepare("UPDATE reminders SET label = ?, days = ?, every_months = ?, time_local = ?, email = ? WHERE id = ? AND account_id = ?")
-      .bind(label, draft.days, months, draft.time, email, existing.id, account.account_id)
+    const res = await c.env.DB.prepare("UPDATE reminders SET label = ?, days = ?, every_months = ?, time_local = ?, email = ?, programme = ? WHERE id = ? AND account_id = ?")
+      .bind(label, draft.days, months, draft.time, email, programme, existing.id, account.account_id)
       .run();
     // Deleted in another tab between reading and saving: offered as a new reminder, as above.
     if (res.meta.changes === 0) return formPage(c, null, draft, "gone", randomToken(16));
@@ -545,14 +570,14 @@ async function save(c: Context<AppEnv>, id: string | null) {
   // time and text win, so what the user last saved is what the calendar file has. A new reminder needs room under
   // MAX_REMINDERS, checked in the same statement as the insert.
   const update = c.env.DB.prepare(
-    "UPDATE reminders SET label = ?, days = ?, every_months = ?, time_local = ?, email = ? WHERE id = ? AND account_id = ? AND kind = ?",
-  ).bind(label, draft.days, months, draft.time, email, newId, account.account_id, kind);
+    "UPDATE reminders SET label = ?, days = ?, every_months = ?, time_local = ?, email = ?, programme = ? WHERE id = ? AND account_id = ? AND kind = ?",
+  ).bind(label, draft.days, months, draft.time, email, programme, newId, account.account_id, kind);
   const insert = c.env.DB.prepare(
-    `INSERT INTO reminders (id, account_id, kind, label, days, every_months, time_local, email, enabled)
-     SELECT ?, ?, ?, ?, ?, ?, ?, ?, 1
+    `INSERT INTO reminders (id, account_id, kind, label, days, every_months, time_local, email, enabled, programme)
+     SELECT ?, ?, ?, ?, ?, ?, ?, ?, 1, ?
      WHERE (SELECT COUNT(*) FROM reminders WHERE account_id = ?) < ?
      ON CONFLICT (id) DO NOTHING`,
-  ).bind(newId, account.account_id, kind, label, draft.days, months, draft.time, email, account.account_id, MAX_REMINDERS);
+  ).bind(newId, account.account_id, kind, label, draft.days, months, draft.time, email, programme, account.account_id, MAX_REMINDERS);
   const [updated, inserted] = await c.env.DB.batch([update, insert]);
   if (updated!.meta.changes === 0 && inserted!.meta.changes === 0) {
     // Not there before and not inserted: full, unless a parallel send of this same form inserted it meanwhile.

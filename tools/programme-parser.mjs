@@ -1,15 +1,21 @@
-// Parser for content/<lang>/programme.md (plan §1, slice C7). Pure, strict, line-numbered errors (like
-// tools/suggestions-parser.mjs). Shape:
+// Parser for content/<lang>/programmes/<file>.md (plan §1 slice C7, §6.5 slice R2a). Pure, strict, line-numbered
+// errors (like tools/suggestions-parser.mjs). Shape:
 //   # Title                                  (ignored)
 //   > draft notes                            (ignored, only before the first ##)
 //   ## <welcome heading>                     then one or more paragraph lines
-//   ## <week 1 heading>                      then intro line(s), then exactly "1. …" to "7. …"
-//   … weeks 2–4 the same
+//   ## <week 1 heading>                      then intro line(s), an optional "- reading: <slug>", then "1. …" to "7. …"
+//   … every week the same
 //   ## <finished heading>                    then one or more paragraph lines
 // A task may continue on indented lines. Anything else is an error.
 
-export const PROGRAMME_ID = "start-4w@1";
-export const WEEKS = 4;
+/**
+ * Every programme: its stored id (a new id when what a day asks changes, since ticks are stored per day number),
+ * its address and file name (the slug), and its length. Ids and slugs are fixed once live.
+ */
+export const PROGRAMMES = [
+  { id: "start-4w@1", slug: "start-4w", weeks: 4 },
+  { id: "mindful-6w@1", slug: "mindful-6w", weeks: 6 },
+];
 export const DAYS_PER_WEEK = 7;
 /** The fixed headings per language (week headings are "<prefix>N<suffix>: Title"). */
 export const HEADINGS = {
@@ -21,10 +27,11 @@ export const HEADINGS = {
 /**
  * @param {string} text
  * @param {"en"|"hu"|"de"} lang
- * @param {string} [file]
- * @returns {{ welcome: string, weeks: { title: string, intro: string, tasks: string[] }[], finished: string }}
+ * @param {number} WEEKS
+ * @param {string} file
+ * @returns {{ welcome: string, weeks: { title: string, intro: string, reading?: string, tasks: string[] }[], finished: string }}
  */
-export function parseProgramme(text, lang, file = `content/${lang}/programme.md`) {
+export function parseProgramme(text, lang, WEEKS, file) {
   const h = HEADINGS[lang];
   const fail = (n, msg) => {
     throw new Error(`${file}:${n}: ${msg}`);
@@ -85,6 +92,12 @@ export function parseProgramme(text, lang, file = `content/${lang}/programme.md`
       continue;
     }
     if (week.tasks.length > 0) fail(n, `a line after the tasks that belongs nowhere: "${t.slice(0, 40)}"`);
+    const r = /^- reading: ([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(t);
+    if (r) {
+      if (week.reading) fail(n, "a second reading in one week");
+      week.reading = r[1];
+      continue;
+    }
     if (/^[-*+] /.test(t)) fail(n, "tasks are numbered 1. to 7.");
     week.intro = week.intro ? `${week.intro} ${t}` : t;
   }

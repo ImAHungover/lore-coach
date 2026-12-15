@@ -1,4 +1,4 @@
-// Turns the owner-checked Markdown in content/<lang>/big5-suggestions.md, programme.md, values.md and strengths.md into src/generated/*.json
+// Turns the owner-checked Markdown in content/<lang>/big5-suggestions.md, programmes/, readings/, values.md and strengths.md into src/generated/*.json
 // (gitignored), so the texts stay easy to read and edit while the Worker gets checked, structured data.
 // The parsing rules are in tools/suggestions-parser.mjs (strict: unexpected lines are errors). The output records a
 // fingerprint of the Markdown; a test fails if the JSON was built from other texts than the ones in content/.
@@ -7,7 +7,7 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { LANGS, parseSuggestions } from "./suggestions-parser.mjs";
-import { parseProgramme } from "./programme-parser.mjs";
+import { parseProgramme, PROGRAMMES } from "./programme-parser.mjs";
 import { parseValues } from "./values-parser.mjs";
 import { parseStrengths } from "./strengths-parser.mjs";
 import { checkReadings, parseReading, parseTopics } from "./readings-parser.mjs";
@@ -22,11 +22,6 @@ const file = join(root, "src/generated/suggestions.json");
 mkdirSync(dirname(file), { recursive: true });
 writeFileSync(file, JSON.stringify({ sourceSha256, suggestions }, null, 1) + "\n");
 
-// The 4-week programme (C7), same rules.
-const progTexts = Object.fromEntries(LANGS.map((l) => [l, readFileSync(join(root, `content/${l}/programme.md`), "utf8")]));
-const programme = Object.fromEntries(LANGS.map((l) => [l, parseProgramme(progTexts[l], l)]));
-const progSha = Object.fromEntries(LANGS.map((l) => [l, createHash("sha256").update(progTexts[l], "utf8").digest("hex")]));
-writeFileSync(join(root, "src/generated/programme.json"), JSON.stringify({ sourceSha256: progSha, programme }, null, 1) + "\n");
 // The values list (C12): every language has the same keys in the same order.
 const valTexts = Object.fromEntries(LANGS.map((l) => [l, readFileSync(join(root, `content/${l}/values.md`), "utf8")]));
 const values = Object.fromEntries(LANGS.map((l) => [l, parseValues(valTexts[l], `content/${l}/values.md`)]));
@@ -58,5 +53,26 @@ for (const l of LANGS) {
   readSha[l] = hash.digest("hex");
 }
 checkReadings(readings);
+// Programmes (C7, R2a): one file per programme and language; a week's reading must exist in that language.
+const progSha = {};
+const programmes = PROGRAMMES.map((p) => ({ id: p.id, slug: p.slug, weeks: p.weeks, text: {} }));
+for (const l of LANGS) {
+  const hash = createHash("sha256");
+  const slugs = new Set(readings[l].readings.map((r) => r.slug));
+  PROGRAMMES.forEach((p, i) => {
+    const f = `content/${l}/programmes/${p.slug}.md`;
+    const text = readFileSync(join(root, f), "utf8");
+    hash.update(`${p.slug}\n${text}\n`, "utf8");
+    const parsed = parseProgramme(text, l, p.weeks, f);
+    for (const w of parsed.weeks) if (w.reading && !slugs.has(w.reading)) throw new Error(`${f}: no reading "${w.reading}"`);
+    programmes[i].text[l] = parsed;
+  });
+  progSha[l] = hash.digest("hex");
+}
+const readingsOf = (i, l) => programmes[i].text[l].weeks.map((w) => w.reading ?? "").join(",");
+programmes.forEach((p, i) => {
+  for (const l of LANGS) if (readingsOf(i, l) !== readingsOf(i, "en")) throw new Error(`content/${l}/programmes/${PROGRAMMES[i].slug}.md: readings differ from EN`);
+});
+writeFileSync(join(root, "src/generated/programme.json"), JSON.stringify({ sourceSha256: progSha, programmes }, null, 1) + "\n");
 writeFileSync(join(root, "src/generated/readings.json"), JSON.stringify({ sourceSha256: readSha, readings }, null, 1) + "\n");
 console.log("build-content: suggestions, programme, values, strengths and readings for", LANGS.join(", "), "→ src/generated/");

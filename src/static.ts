@@ -1,7 +1,7 @@
 // The one stylesheet, served by the Worker (no CDN, no inline styles: CSP style-src 'self').
 // Bump the version in the path when the CSS changes, so the year-long cache never serves old CSS.
 
-export const STYLESHEET_PATH = "/static/app.v38.css";
+export const STYLESHEET_PATH = "/static/app.v39.css";
 
 /** Closes an open menu (Tools, New, account) on a click outside it or Esc. The menus work without it. */
 export const MENU_SCRIPT_PATH = "/static/menu.v1.js";
@@ -170,6 +170,9 @@ main.wide,.bottom.wide{max-width:76rem;padding-left:24px;padding-right:24px}
 .card h2{font-size:1.1rem;margin:0}
 .card h3{font-size:.85rem;color:var(--muted);margin:14px 0 4px;text-transform:uppercase;letter-spacing:.04em}
 .card-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 10px}
+.programmes{list-style:none;padding:0;margin:0}
+.programmes h2{margin:0;font-size:1.1rem}
+.programmes .note{margin:0}
 .card-head a,.card-head .note{font-size:.9rem;font-weight:500}
 .card.flush{padding:4px 20px}
 .grid-2{display:grid;grid-template-columns:minmax(0,1fr) 22rem;gap:0 20px}

@@ -9,7 +9,8 @@ import { dateLabel, shiftDay, todayIn, validDate, type GratitudeBody } from "./j
 import { Layout } from "./layout";
 import { Purpose, ViewSwitch } from "./ui";
 import { daysBetween } from "./programme";
-import { DAYS, PROGRAMME_ID } from "./programme-data";
+import { isDone } from "./programme-data";
+import { programmeRows } from "./activity";
 import { formToken, requireAccount, type Account } from "./session";
 import { CheckForm, loadValues, weekScores } from "./values";
 import { GoalCheckForm, goalTitle, loadGoals, weekGoalChecks, type GoalBody } from "./goals";
@@ -67,9 +68,7 @@ week.get("/", async (c) => {
     db.prepare("SELECT id, taken_at FROM big5_results WHERE account_id = ? AND taken_at BETWEEN ? AND ? ORDER BY taken_at")
       .bind(id, from, to)
       .all<{ id: string; taken_at: number }>(),
-    db.prepare("SELECT programme, started_on, done_days, stopped_at FROM programmes WHERE account_id = ?")
-      .bind(id)
-      .first<{ programme: string; started_on: string; done_days: number; stopped_at: number | null }>(),
+    programmeRows(c, account),
   ]);
 
   const gratitude = await Promise.all(
@@ -81,19 +80,21 @@ week.get("/", async (c) => {
       .map(async (r) => ({ ...r, body: await openBody<ThoughtBody>(c, account, "thought", r.body_enc) })),
   );
   const tests = bRows.results.filter((r) => inWeek(local(r.taken_at)));
-  // Programme days whose date falls in this week, and how many of them were ticked.
-  let progDays = 0;
-  let progDone = 0;
-  if (prog && prog.programme === PROGRAMME_ID) {
+  // Per programme: its days whose date falls in this week, and how many of them were ticked.
+  const progWeeks = prog.flatMap((r) => {
     // Days after a stop are not "missed": they don't count.
-    const stoppedOn = prog.stopped_at ? local(prog.stopped_at) : null;
-    for (let d = 1; d <= DAYS; d++) {
-      const date = shiftDay(prog.started_on, d - 1);
+    const stoppedOn = r.stopped_at ? local(r.stopped_at) : null;
+    let days = 0;
+    let done = 0;
+    for (let d = 1; d <= r.p.days; d++) {
+      const date = shiftDay(r.started_on, d - 1);
       if (!inWeek(date) || date > today || (stoppedOn && date > stoppedOn)) continue;
-      progDays++;
-      if (((prog.done_days >>> (d - 1)) & 1) === 1) progDone++;
+      days++;
+      if (isDone(r.done_days, d)) done++;
     }
-  }
+    return days ? [{ p: r.p, days, done }] : [];
+  });
+  const progDays = progWeeks.length;
   const notice = c.req.query("notice");
   const pastGoalList = await Promise.all(
     pastGoals.results.map(async (r) => ({ id: r.id, progress: r.progress, body: await openBody<GoalBody>(c, account, "goal", r.body_enc) })),
@@ -178,9 +179,12 @@ week.get("/", async (c) => {
       {progDays ? (
         <>
           <h2>{t("programme.title")}</h2>
-          <p>
-            {fill(t("week.programme"), { done: String(progDone), days: String(progDays) })} <a href="/programme">{t("week.toProgramme")}</a>
-          </p>
+          {progWeeks.map((w) => (
+            <p>
+              {fill(t("week.programme"), { name: t(w.p.name), done: String(w.done), days: String(w.days) })}{" "}
+              <a href={`/programme/${w.p.slug}`}>{t("week.toProgramme")}</a>
+            </p>
+          ))}
         </>
       ) : null}
 

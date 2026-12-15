@@ -36,8 +36,8 @@ const big5 = (sub: string, ms: number, id = rid()) =>
   db.prepare("INSERT INTO big5_results VALUES (?, ?, ?, 'en', 'ipip-bfm-50@1', '[]', 60, 50, 40, 30, 70)").bind(id, sub, ms).run().then(() => id);
 
 const reminder = (sub: string, kind: string, days: number, time: string, o: { email?: number; enabled?: number; label?: string | null } = {}) =>
-  db.prepare("INSERT INTO reminders (id, account_id, kind, label, days, time_local, email, enabled) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
-    .bind(rid(), sub, kind, o.label ?? null, days, time, o.email ?? 0, o.enabled ?? 1)
+  db.prepare("INSERT INTO reminders (id, account_id, kind, label, days, time_local, email, enabled, programme) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+    .bind(rid(), sub, kind, o.label ?? null, days, time, o.email ?? 0, o.enabled ?? 1, kind === "programme" ? "start-4w@1" : null)
     .run();
 
 /** The day panel of the calendar page (what is listed for the chosen day). */
@@ -103,7 +103,7 @@ describe("navigation and the new pages", () => {
       expect(html, p).not.toMatch(/\sstyle=/);
     }
     expect(STYLESHEET).toContain(".w85{width:85%}");
-    expect(STYLESHEET_PATH).toBe("/static/app.v38.css");
+    expect(STYLESHEET_PATH).toBe("/static/app.v39.css");
     // The reminder email box looks like the text boxes: full width, page font (an iPhone zooms in under 16px).
     expect(STYLESHEET).toContain("input[type=text],input[type=email],input[type=search],textarea{font:inherit;width:100%;");
     // Buttons in a row share its height; plain links in it stay centred (review 2026-12-13).
@@ -135,7 +135,7 @@ describe("navigation and the new pages", () => {
     const pages: [string, string][] = [
       ["/journal", "Notice the good bits of your day."],
       ["/thoughts", "Untangle a tough moment and see it more fairly."],
-      ["/programme", "Four weeks, one small step a day."],
+      ["/programme", "Guided weeks, one small step a day."],
       ["/week", "Your week in one place, to look back on."],
       ["/test", "See where you sit on five big personality traits."],
       ["/results", "Your test results, side by side over time."],
@@ -174,7 +174,7 @@ describe("Today", () => {
     await gratitude(ALICE.sub, shiftDay(d, -1), ["<b>Sun</b>", "Tea"]);
     await reminder(ALICE.sub, "checkin", 64, "18:00");
     const html = await page(b, "/");
-    expect(html).toContain("Programme, day 3:");
+    expect(html).toContain("4-week start programme, day 3:");
     expect(html).toContain("Three good things from today"); // gratitude not written today
     expect(html).toContain("Thought record: Big talk tomorrow");
     expect(html).toContain("1 of 4 done"); // programme, gratitude, the thought record (done), the Big Five test
@@ -250,12 +250,12 @@ describe("activity data", () => {
     await db.prepare("INSERT INTO programmes (account_id, started_on, done_days, stopped_at) VALUES (?, ?, 5, ?)").bind(ALICE.sub, shiftDay(d, -3), Date.now()).run();
     await reminder(ALICE.sub, "programme", 127, "08:00");
     const html = await page(b, "/history?type=programme");
-    expect(html).toContain("Programme day 1 ticked");
-    expect(html).toContain("Programme day 3 ticked");
-    expect(html).not.toContain("Programme day 2 ticked");
-    expect(panel(await page(b, `/calendar?day=${shiftDay(d, 1)}`))).not.toContain("Programme day");
+    expect(html).toContain("4-week start programme, day 1 ticked");
+    expect(html).toContain("4-week start programme, day 3 ticked");
+    expect(html).not.toContain("4-week start programme, day 2 ticked");
+    expect(panel(await page(b, `/calendar?day=${shiftDay(d, 1)}`))).not.toContain("4-week start programme");
     await db.prepare("UPDATE programmes SET stopped_at = NULL").run();
-    expect(panel(await page(b, `/calendar?day=${shiftDay(d, 1)}`))).toContain("Programme day");
+    expect(panel(await page(b, `/calendar?day=${shiftDay(d, 1)}`))).toContain("4-week start programme");
   });
 
   it("reminders on the days they fall on: weekly days, own labels, not disabled ones, not in the past", async () => {

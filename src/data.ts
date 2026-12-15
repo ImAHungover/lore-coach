@@ -49,13 +49,14 @@ export const UNREADABLE = { unreadable: true } as const;
 
 export type Export = {
   format: "lore-dungeon-coach-export";
-  version: 1;
+  /** 2 since R2a: `programme` (one) became `programmes` (one per programme). */
+  version: 2;
   exportedAt: string;
   account: Record<string, unknown> | null;
   big5Results: Record<string, unknown>[];
   gratitudeEntries: Record<string, unknown>[];
   thoughtRecords: Record<string, unknown>[];
-  programme: Record<string, unknown> | null;
+  programmes: Record<string, unknown>[];
   reminderEmail: Record<string, unknown> | null;
   reminders: Record<string, unknown>[];
   /** The values picked (C12): the list's key or own1/own2, the place, the note, an own value's name. */
@@ -99,11 +100,10 @@ export async function exportData(db: D1Database, accountId: string, decrypt: Dec
   ]);
   const sh = shieldRows[0];
   const a = accounts[0];
-  const p = programmes[0];
   const e = emails[0];
   return {
     format: "lore-dungeon-coach-export",
-    version: 1,
+    version: 2,
     exportedAt: new Date().toISOString(),
     account: a
       ? {
@@ -150,15 +150,13 @@ export async function exportData(db: D1Database, accountId: string, decrypt: Dec
         updatedAt: iso(r.updated_at),
       })),
     ),
-    programme: p
-      ? {
-          programme: p.programme,
-          startedOn: p.started_on,
-          daysDoneMask: p.done_days,
-          finishedAt: iso(p.finished_at),
-          stoppedAt: iso(p.stopped_at),
-        }
-      : null,
+    programmes: programmes.map((p) => ({
+      programme: p.programme,
+      startedOn: p.started_on,
+      daysDoneMask: p.done_days,
+      finishedAt: iso(p.finished_at),
+      stoppedAt: iso(p.stopped_at),
+    })),
     reminderEmail: e
       ? {
           email: await decrypt(accountId, "email", String(e.email_enc)),
@@ -173,6 +171,7 @@ export async function exportData(db: D1Database, accountId: string, decrypt: Dec
       label: typeof r.label === "string" ? await decrypt(accountId, "reminder", r.label) : null,
       daysMask: r.days,
       everyMonths: r.every_months,
+      programme: r.programme,
       time: r.time_local,
       byEmail: r.email === 1,
       enabled: r.enabled === 1,

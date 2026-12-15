@@ -1,0 +1,202 @@
+// R2a: the programmes engine (plan §6.5): several programmes at once, 6 weeks (42 days), reminders per programme.
+import { env } from "cloudflare:workers";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { encryptText } from "../src/crypt";
+import { shiftDay, todayIn } from "../src/journal";
+import { setSenderForTests, type Mail } from "../src/mail";
+import { runReminders } from "../src/mail-cron";
+import { countDone, isDone, MAX_DAYS, programmeBySlug, PROGRAMMES, START } from "../src/programme-data";
+import { readingOf } from "../src/readings-data";
+import { parseProgramme } from "../tools/programme-parser.mjs";
+import enMind from "../content/en/programmes/mindful-6w.md?raw";
+import { ALICE, Browser, csrfOf, firstSignIn, loc } from "./helpers";
+
+const db = env.DB;
+const TZ = "Europe/Vienna"; // the test account's zone (firstSignIn)
+const MIND = programmeBySlug("mindful-6w")!;
+
+let outbox: Mail[] = [];
+beforeEach(async () => {
+  await db.prepare("DELETE FROM accounts").run();
+  outbox = [];
+  setSenderForTests(async (_env, m) => {
+    outbox.push(m);
+  });
+});
+afterEach(() => setSenderForTests(null));
+
+const row = (id: string) =>
+  db.prepare("SELECT * FROM programmes WHERE account_id = ? AND programme = ?").bind(ALICE.sub, id).first<{ started_on: string; done_days: number; stopped_at: number | null }>();
+const startedDaysAgo = (id: string, n: number) =>
+  db.prepare("UPDATE programmes SET started_on = ? WHERE account_id = ? AND programme = ?").bind(shiftDay(todayIn(TZ), -n), ALICE.sub, id).run();
+
+async function post(b: Browser, path: string, fields: Record<string, string> = {}) {
+  const csrf = await csrfOf(await b.fetch("/programme"));
+  return b.post(path, { _csrf: csrf, ...fields });
+}
+
+describe("programme texts (R2a)", () => {
+  it("mindfulness: 6 weeks of 7 practices, each week opening with a reading that exists, in every language", () => {
+    expect(MIND.days).toBe(42);
+    expect(MAX_DAYS).toBe(42);
+    for (const l of ["en", "hu", "de"] as const) {
+      const text = MIND.text(l);
+      expect(text.weeks.map((w) => w.tasks.length)).toEqual([7, 7, 7, 7, 7, 7]);
+      const readings = text.weeks.map((w) => w.reading);
+      expect([l, readings]).toEqual([l, ["mindful-breath", "mindful-body", "mindful-thoughts", "mindful-pause", "mindful-everyday", "mindful-kindness"]]);
+      // Day 1 of each week names its reading by the reading's own title.
+      for (const w of text.weeks) expect([l, w.tasks[0]!.includes(readingOf(l, w.reading!)!.title)]).toEqual([l, true]);
+    }
+  });
+
+  it("the parser takes one reading per week, never two", () => {
+    expect(() => parseProgramme(enMind, "en", 6, "m.md")).not.toThrow();
+    const two = enMind.replace("- reading: mindful-breath", "- reading: mindful-breath\n- reading: mindful-body");
+    expect(() => parseProgramme(two, "en", 6, "m.md")).toThrow(/a second reading/);
+    expect(() => parseProgramme(enMind, "en", 4, "m.md")).toThrow(/unexpected heading|expected "## Finished"/);
+  });
+
+  it("day bits past 32 days are read by arithmetic", () => {
+    const mask = 2 ** 32 + 2 ** 41 + 1;
+    expect([1, 2, 33, 42].map((d) => isDone(mask, d))).toEqual([true, false, true, true]);
+    expect(countDone(mask, 42)).toBe(3);
+  });
+});
+
+describe("several programmes at once (R2a)", () => {
+  it("the list shows every programme; each starts, ticks and stops on its own", async () => {
+    const b = new Browser();
+    await firstSignIn(b);
+    let list = await (await b.fetch("/programme")).text();
+    for (const p of PROGRAMMES) expect(list).toContain(`href="/programme/${p.slug}"`);
+    expect(list).not.toContain('class="tag">Running');
+
+    expect(loc(await post(b, "/programme/mindful-6w/start"))).toBe("/programme/mindful-6w");
+    await post(b, "/programme/start-4w/start");
+    await post(b, "/programme/mindful-6w/tick", { day: "1", done: "1" });
+    expect((await row(MIND.id))!.done_days).toBe(1);
+    expect((await row(START.id))!.done_days).toBe(0);
+    list = await (await b.fetch("/programme")).text();
+    expect(list.split('class="tag">Running').length - 1).toBe(2);
+
+    // Today: one row per running programme, with its name and day.
+    const today = await (await b.fetch("/")).text();
+    expect(today).toContain("4-week start programme, day 1:");
+    expect(today).toContain("Mindfulness in practice, 6 weeks, day 1:");
+
+    await post(b, "/programme/start-4w/stop");
+    expect((await row(START.id))!.stopped_at).toBeGreaterThan(0);
+    expect((await row(MIND.id))!.stopped_at).toBeNull();
+    const page = await (await b.fetch("/programme/mindful-6w")).text();
+    expect(page).toContain("Day 1 of 42 · 1 done");
+    expect(page).toContain('href="/readings/mindful-breath">Read this week&#39;s reading');
+    expect(page).toContain('href="/reminders/new?kind=programme&amp;programme=mindful-6w"');
+    expect(page).toContain('class="crisis"');
+  });
+
+  it("days 33 and 42 tick and untick (bits past 32)", async () => {
+    const b = new Browser();
+    await firstSignIn(b);
+    await post(b, "/programme/mindful-6w/start");
+    await startedDaysAgo(MIND.id, 41);
+    await post(b, "/programme/mindful-6w/tick", { day: "33", done: "1" });
+    await post(b, "/programme/mindful-6w/tick", { day: "42", done: "1" });
+    expect((await row(MIND.id))!.done_days).toBe(2 ** 32 + 2 ** 41);
+    expect(await (await b.fetch("/programme/mindful-6w")).text()).toContain("Day 42 of 42 · 2 done");
+    await post(b, "/programme/mindful-6w/tick", { day: "33", done: "0" });
+    expect((await row(MIND.id))!.done_days).toBe(2 ** 41);
+    expect((await post(b, "/programme/mindful-6w/tick", { day: "43", done: "1" })).status).toBe(400);
+    const history = await (await b.fetch("/history?type=programme")).text();
+    expect(history).toContain("Mindfulness in practice, 6 weeks, day 42 ticked");
+  });
+
+  it("an unknown programme is not found, and nothing is stored", async () => {
+    const b = new Browser();
+    await firstSignIn(b);
+    expect((await b.fetch("/programme/nope")).status).toBe(404);
+    expect((await post(b, "/programme/nope/start")).status).toBe(404);
+    expect(await db.prepare("SELECT COUNT(*) AS n FROM programmes").first<{ n: number }>()).toEqual({ n: 0 });
+  });
+
+  it("the export lists every programme", async () => {
+    const b = new Browser();
+    await firstSignIn(b);
+    await post(b, "/programme/start-4w/start");
+    await post(b, "/programme/mindful-6w/start");
+    const data = (await (await b.fetch("/my-data/export.json")).json()) as { version: number; programmes: { programme: string }[] };
+    expect(data.version).toBe(2);
+    expect(data.programmes.map((p) => p.programme).sort()).toEqual([MIND.id, START.id].sort());
+  });
+});
+
+describe("programme reminders name their programme (R2a)", () => {
+  async function addProgrammeReminder(b: Browser, slug: string, fields: Record<string, string> = {}) {
+    const page = await (await b.fetch(`/reminders/new?kind=programme&programme=${slug}`)).text();
+    const p = programmeBySlug(slug)!;
+    expect(page).toContain(`<option value="${p.id}" selected="">`);
+    const csrf = /name="_csrf" value="([^"]+)"/.exec(page)![1]!;
+    const rid = /name="rid" value="([^"]+)"/.exec(page)![1]!;
+    expect((await b.post("/reminders", { _csrf: csrf, rid, kind: "programme", time: "08:00", programme: p.id, ...fields })).status).toBe(303);
+    return db.prepare("SELECT id, programme FROM reminders WHERE account_id = ? ORDER BY rowid DESC").bind(ALICE.sub).first<{ id: string; programme: string }>();
+  }
+
+  it("stored with its programme; the calendar file only while that programme runs, and links to it", async () => {
+    const b = new Browser();
+    await firstSignIn(b);
+    const r = (await addProgrammeReminder(b, "mindful-6w"))!;
+    expect(r.programme).toBe(MIND.id);
+    expect(await (await b.fetch("/reminders")).text()).toContain("Mindfulness in practice, 6 weeks");
+    // The start programme runs, mindfulness doesn't: nothing in the file.
+    await post(b, "/programme/start-4w/start");
+    expect(await (await b.fetch(`/reminders/${r.id}/calendar.ics`)).text()).not.toContain("BEGIN:VEVENT");
+    await post(b, "/programme/mindful-6w/start");
+    await startedDaysAgo(MIND.id, 40);
+    const ics = await (await b.fetch(`/reminders/${r.id}/calendar.ics`)).text();
+    expect(ics).toContain("RRULE:FREQ=DAILY;COUNT=2");
+    expect(ics).toContain("/programme/mindful-6w");
+  });
+
+  it("a programme reminder without a programme (written by code from before R2a) works as the start programme", async () => {
+    const b = new Browser();
+    await firstSignIn(b);
+    await post(b, "/programme/start-4w/start");
+    await db.prepare("INSERT INTO reminders (id, account_id, kind, days, time_local) VALUES ('nnnnnnnnnnnnnnnnnnnnnn', ?, 'programme', 127, '08:00')").bind(ALICE.sub).run();
+    expect(await (await b.fetch("/reminders/nnnnnnnnnnnnnnnnnnnnnn/calendar.ics")).text()).toContain("/programme/start-4w");
+    expect(await (await b.fetch(`/calendar?day=${shiftDay(todayIn(TZ), 1)}`)).text()).toContain("4-week start programme");
+    const enc = await encryptText(env.COACH_DATA_KEY, ALICE.sub, "email", "alice@example.com");
+    await db.prepare("INSERT INTO reminder_email (account_id, email_enc, verified_at, unsubscribe_hash) VALUES (?, ?, ?, 'h')").bind(ALICE.sub, enc, Date.now()).run();
+    await db.prepare("UPDATE reminders SET email = 1, next_at = ?").bind(Date.now() - 1000).run();
+    await runReminders(env);
+    expect(outbox.map((m) => m.subject)).toEqual(["Coach: 4-week start programme"]);
+  });
+
+  it("an unknown programme in the form becomes the start programme", async () => {
+    const b = new Browser();
+    await firstSignIn(b);
+    const page = await (await b.fetch("/reminders/new?kind=programme")).text();
+    const csrf = /name="_csrf" value="([^"]+)"/.exec(page)![1]!;
+    const rid = /name="rid" value="([^"]+)"/.exec(page)![1]!;
+    await b.post("/reminders", { _csrf: csrf, rid, kind: "programme", time: "08:00", programme: "made-up@1" });
+    const r = await db.prepare("SELECT programme FROM reminders WHERE account_id = ?").bind(ALICE.sub).first<{ programme: string }>();
+    expect(r!.programme).toBe(START.id);
+  });
+
+  it("the email names the programme and gives that programme's task", async () => {
+    const b = new Browser();
+    await firstSignIn(b);
+    // A confirmed address, set directly (the confirmation flow has its own tests in c9).
+    const enc = await encryptText(env.COACH_DATA_KEY, ALICE.sub, "email", "alice@example.com");
+    await db.prepare("INSERT INTO reminder_email (account_id, email_enc, verified_at, unsubscribe_hash) VALUES (?, ?, ?, 'h')").bind(ALICE.sub, enc, Date.now()).run();
+    await db.prepare("INSERT INTO programmes (account_id, programme, started_on) VALUES (?, ?, ?)").bind(ALICE.sub, MIND.id, shiftDay(todayIn(TZ), -35)).run();
+    await db.prepare("INSERT INTO programmes (account_id, programme, started_on) VALUES (?, ?, ?)").bind(ALICE.sub, START.id, shiftDay(todayIn(TZ), -1)).run();
+    await db
+      .prepare("INSERT INTO reminders (id, account_id, kind, days, time_local, email, enabled, next_at, programme) VALUES ('rrrrrrrrrrrrrrrrrrrrrr', ?, 'programme', 127, '08:00', 1, 1, ?, ?)")
+      .bind(ALICE.sub, Date.now() - 1000, MIND.id)
+      .run();
+    await runReminders(env);
+    const mail = outbox.find((m) => m.subject.includes("Mindfulness"));
+    expect(mail?.subject).toBe("Coach: Mindfulness in practice, 6 weeks");
+    expect(mail!.text.split("\n")[0]).toBe(`Day 36: ${MIND.text("en").weeks[5]!.tasks[0]}`);
+    expect(mail!.text).toContain("/programme/mindful-6w");
+  });
+});

@@ -1,13 +1,14 @@
-// The 4-week start programme (plan §1, slice C7): one theme per week, one small task a day. Only progress is stored
-// (programmes: start date, a 28-bit mask of ticked days, finished/stopped times); the texts come from content/.
-// Missing days is fine: the programme just goes on. It can be stopped and started again.
+// Programmes (plan §1 slice C7, §6.5 slice R2a): guided weeks, one theme a week and one small task a day. Several can
+// run at once. Only progress is stored (programmes: one row per programme with its start date, a mask of ticked days,
+// finished/stopped times); the texts come from content/. Missing days is fine: a programme just goes on. Each can be
+// stopped and started again.
 import { Hono, type Context } from "hono";
 import type { AppEnv } from "./http";
-import { fill, translator, type MsgKey } from "./i18n";
+import { fill, translator, type Lang, type MsgKey } from "./i18n";
 import { todayIn } from "./journal";
 import { Layout } from "./layout";
 import { Purpose } from "./ui";
-import { DAYS, DAYS_PER_WEEK, PROGRAMME_ID, programmeText, WEEKS } from "./programme-data";
+import { countDone, dayBit, DAYS_PER_WEEK, isDone, programmeBySlug, PROGRAMMES, type Programme } from "./programme-data";
 import { checkFormToken, formToken, requireAccount, sameOrigin, type Account } from "./session";
 
 export const programme = new Hono<AppEnv>();
@@ -25,14 +26,7 @@ export function dayOf(startedOn: string, today: string): number {
   return Math.max(1, daysBetween(startedOn, today) + 1);
 }
 
-const isDone = (mask: number, day: number) => ((mask >>> (day - 1)) & 1) === 1;
-const countDone = (mask: number) => {
-  let n = 0;
-  for (let d = 1; d <= DAYS; d++) if (isDone(mask, d)) n++;
-  return n;
-};
-
-/** Each day's Coach tool (days 1–28): where the task is done, so no task is left without a place to do it. */
+/** The start programme's tool per day (days 1–28): where the task is done, so no task is left without a place to do it. */
 const T = {
   test: { href: "/test", label: "programme.tool0" },
   results: { href: "/results", label: "programme.tool1" },
@@ -52,33 +46,90 @@ export const DAY_TOOLS: { href: string; label: MsgKey }[] = [
   ...[T.results, T.journal, T.reminder, T.goal, T.check, T.journal, T.shield],
 ];
 
-async function load(c: Context<AppEnv>, account: Account): Promise<Row | null> {
-  return c.env.DB.prepare("SELECT programme, started_on, done_days, finished_at, stopped_at FROM programmes WHERE account_id = ?")
-    .bind(account.account_id)
+/** Day d's place in Coach: the start programme's tool, or the week's reading. */
+function toolOf(p: Programme, lang: Lang, d: number): { href: string; label: MsgKey } | null {
+  if (p.slug === "start-4w") return DAY_TOOLS[d - 1] ?? null;
+  const reading = p.text(lang).weeks[Math.floor((d - 1) / DAYS_PER_WEEK)]?.reading;
+  return reading ? { href: `/readings/${reading}`, label: "programme.toolReading" } : null;
+}
+
+async function load(c: Context<AppEnv>, account: Account, p: Programme): Promise<Row | null> {
+  return c.env.DB.prepare("SELECT programme, started_on, done_days, finished_at, stopped_at FROM programmes WHERE account_id = ? AND programme = ?")
+    .bind(account.account_id, p.id)
     .first<Row>();
 }
 
+// The list: every programme with where it stands.
 programme.get("/", async (c) => {
   const account = c.get("account") as Account;
   const lang = c.get("lang");
   const t = translator(lang);
   const csrf = await formToken(c, c.get("sessionHash") as string);
-  const text = programmeText(lang);
   const today = todayIn(account.time_zone);
-  const row = await load(c, account);
-  const active = row && !row.stopped_at && row.programme === PROGRAMME_ID ? row : null;
+  const rows = (
+    await c.env.DB.prepare("SELECT programme, started_on, done_days, finished_at, stopped_at FROM programmes WHERE account_id = ?")
+      .bind(account.account_id)
+      .all<Row>()
+  ).results;
+  const status = (p: Programme): string => {
+    const row = rows.find((r) => r.programme === p.id);
+    if (!row || row.stopped_at) return t(`programme.line.${p.slug}` as MsgKey);
+    const day = dayOf(row.started_on, today);
+    const done = String(countDone(row.done_days, p.days));
+    if (day > p.days) return fill(t("programme.summary"), { done, total: String(p.days) });
+    return fill(t("programme.progress"), { day: String(day), total: String(p.days), done });
+  };
+  const runs = (p: Programme) => {
+    const row = rows.find((r) => r.programme === p.id);
+    return !!row && !row.stopped_at && dayOf(row.started_on, today) <= p.days;
+  };
+  return c.html(
+    <Layout lang={lang} t={t} title={t("programme.title")} path="/programme" account={account} csrf={csrf} crisis>
+      <h1>{t("programme.title")}</h1>
+      <Purpose t={t} hint="programme" />
+      <p class="lead">{t("programme.intro")}</p>
+      <ul class="programmes">
+        {PROGRAMMES.map((p) => (
+          <li class="card k-programme">
+            <div class="card-head">
+              <h2>
+                <a href={`/programme/${p.slug}`}>{t(p.name)}</a>
+              </h2>
+              {runs(p) ? <span class="tag">{t("programme.running")}</span> : null}
+            </div>
+            <p class="note">{status(p)}</p>
+          </li>
+        ))}
+      </ul>
+    </Layout>,
+  );
+});
+
+// One programme: today's task, this week, earlier weeks; or how to start, or the end.
+programme.get("/:slug", async (c) => {
+  const p = programmeBySlug(c.req.param("slug"));
+  if (!p) return c.notFound();
+  const account = c.get("account") as Account;
+  const lang = c.get("lang");
+  const t = translator(lang);
+  const csrf = await formToken(c, c.get("sessionHash") as string);
+  const text = p.text(lang);
+  const today = todayIn(account.time_zone);
+  const row = await load(c, account, p);
+  const active = row && !row.stopped_at ? row : null;
   const day = active ? dayOf(active.started_on, today) : 0;
-  const finished = !!active && day > DAYS;
+  const finished = !!active && day > p.days;
   if (active && finished && !active.finished_at) {
-    // The first visit after the 28 days marks it finished (one write).
-    await c.env.DB.prepare("UPDATE programmes SET finished_at = ? WHERE account_id = ? AND finished_at IS NULL")
-      .bind(Date.now(), account.account_id)
+    // The first visit after the last day marks it finished (one write).
+    await c.env.DB.prepare("UPDATE programmes SET finished_at = ? WHERE account_id = ? AND programme = ? AND finished_at IS NULL")
+      .bind(Date.now(), account.account_id, p.id)
       .run();
   }
   const notice = c.req.query("stopped") === "1" ? t("programme.stopped") : null;
+  const base = `/programme/${p.slug}`;
 
   const startForm = (label: MsgKey) => (
-    <form method="post" action="/programme/start">
+    <form method="post" action={`${base}/start`}>
       <input type="hidden" name="_csrf" value={csrf} />
       <button class="button" type="submit">
         {t(label)}
@@ -87,7 +138,7 @@ programme.get("/", async (c) => {
   );
 
   const tickForm = (d: number, done: boolean) => (
-    <form method="post" action="/programme/tick" class="inline">
+    <form method="post" action={`${base}/tick`} class="inline">
       <input type="hidden" name="_csrf" value={csrf} />
       <input type="hidden" name="day" value={String(d)} />
       {/* The state wanted, not a toggle: a double click or a second tab can't flip it back. */}
@@ -135,21 +186,26 @@ programme.get("/", async (c) => {
     main = (
       <>
         <p class="ok">{text.finished}</p>
-        <p>{fill(t("programme.summary"), { done: String(countDone(active.done_days)), total: String(DAYS) })}</p>
+        <p>{fill(t("programme.summary"), { done: String(countDone(active.done_days, p.days)), total: String(p.days) })}</p>
         {startForm("programme.startAgain")}
       </>
     );
   } else {
     const w = Math.floor((day - 1) / DAYS_PER_WEEK);
     const week = text.weeks[w]!;
-    const tool = DAY_TOOLS[day - 1]!;
+    const tool = toolOf(p, lang, day);
     const todayTask = week.tasks[(day - 1) % DAYS_PER_WEEK]!;
     const todayDone = isDone(active.done_days, day);
     main = (
       <>
         <p class="note">
-          {fill(t("programme.progress"), { day: String(day), total: String(DAYS), done: String(countDone(active.done_days)) })}
+          {fill(t("programme.progress"), { day: String(day), total: String(p.days), done: String(countDone(active.done_days, p.days)) })}
         </p>
+        {/* The welcome holds the programme's care text: it stays one click away while the programme runs. */}
+        <details>
+          <summary>{t("programme.about")}</summary>
+          <p>{text.welcome}</p>
+        </details>
         <h2>{fill(t("programme.week"), { n: String(w + 1), title: week.title })}</h2>
         <p>{week.intro}</p>
         <div class="today-task">
@@ -157,9 +213,11 @@ programme.get("/", async (c) => {
           <p>{todayTask}</p>
           <div class="buttons">
             {tickForm(day, todayDone)}
-            <a class="button secondary small" href={tool.href}>
-              {t(tool.label)}
-            </a>
+            {tool ? (
+              <a class="button secondary small" href={tool.href}>
+                {t(tool.label)}
+              </a>
+            ) : null}
           </div>
         </div>
         <h3>{t("programme.thisWeek")}</h3>
@@ -171,9 +229,9 @@ programme.get("/", async (c) => {
           </details>
         ))}
         <p>
-          <a href="/week">{t("nav.week")}</a>
+          <a href="/week">{t("nav.week")}</a> · <a href={`/reminders/new?kind=programme&programme=${p.slug}`}>{t("programme.remind")}</a>
         </p>
-        <form method="post" action="/programme/stop">
+        <form method="post" action={`${base}/stop`}>
           <input type="hidden" name="_csrf" value={csrf} />
           <button class="link" type="submit">
             {t("programme.stop")}
@@ -184,9 +242,11 @@ programme.get("/", async (c) => {
   }
 
   return c.html(
-    <Layout lang={lang} t={t} title={t("programme.title")} path="/programme" account={account} csrf={csrf} crisis>
-      <h1>{t("programme.title")}</h1>
-      <Purpose t={t} hint="programme" />
+    <Layout lang={lang} t={t} title={t(p.name)} path={base} account={account} csrf={csrf} crisis>
+      <p class="note">
+        <a href="/programme">{t("programme.all")}</a>
+      </p>
+      <h1>{t(p.name)}</h1>
       {notice ? (
         <p class="ok" role="status">
           {notice}
@@ -204,28 +264,32 @@ async function checked(c: Context<AppEnv>): Promise<FormData | null> {
   return form;
 }
 
-// Start (or start again after stopping or finishing): from today, nothing ticked. While a programme runs, a second
-// start changes nothing (a double click doesn't reset progress).
-programme.post("/start", async (c) => {
+// Start (or start again after stopping or finishing): from today, nothing ticked. While it runs, a second start
+// changes nothing (a double click doesn't reset progress). Other programmes are not touched.
+programme.post("/:slug/start", async (c) => {
+  const p = programmeBySlug(c.req.param("slug"));
+  if (!p) return c.notFound();
   if (!(await checked(c))) return c.text("Forbidden", 403);
   const account = c.get("account") as Account;
   const today = todayIn(account.time_zone);
-  const row = await load(c, account);
-  const running = row && !row.stopped_at && row.programme === PROGRAMME_ID && daysBetween(row.started_on, today) < DAYS;
+  const row = await load(c, account, p);
+  const running = row && !row.stopped_at && daysBetween(row.started_on, today) < p.days;
   if (!running) {
     await c.env.DB.prepare(
       `INSERT INTO programmes (account_id, programme, started_on, done_days, finished_at, stopped_at) VALUES (?, ?, ?, 0, NULL, NULL)
-       ON CONFLICT (account_id) DO UPDATE SET programme = excluded.programme, started_on = excluded.started_on,
+       ON CONFLICT (account_id, programme) DO UPDATE SET started_on = excluded.started_on,
          done_days = 0, finished_at = NULL, stopped_at = NULL`,
     )
-      .bind(account.account_id, PROGRAMME_ID, today)
+      .bind(account.account_id, p.id, today)
       .run();
   }
-  return c.redirect("/programme", 303);
+  return c.redirect(`/programme/${p.slug}`, 303);
 });
 
 // Tick or untick a day: only today or an earlier day of a running programme.
-programme.post("/tick", async (c) => {
+programme.post("/:slug/tick", async (c) => {
+  const p = programmeBySlug(c.req.param("slug"));
+  if (!p) return c.notFound();
   const form = await checked(c);
   if (!form) return c.text("Forbidden", 403);
   const account = c.get("account") as Account;
@@ -233,23 +297,24 @@ programme.post("/tick", async (c) => {
   const d = typeof raw === "string" && /^\d{1,2}$/.test(raw) ? Number(raw) : 0;
   const want = form.get("done");
   if (want !== "1" && want !== "0") return c.text("Bad request", 400);
-  const row = await load(c, account);
-  if (!row || row.stopped_at || row.programme !== PROGRAMME_ID) return c.redirect("/programme", 303);
+  const row = await load(c, account, p);
+  if (!row || row.stopped_at) return c.redirect(`/programme/${p.slug}`, 303);
   const day = dayOf(row.started_on, todayIn(account.time_zone));
-  if (d < 1 || d > DAYS || d > day) return c.text("Bad request", 400);
-  // Set or clear the day's bit: the same result however often it is sent.
-  const bit = 2 ** (d - 1);
+  if (d < 1 || d > p.days || d > day) return c.text("Bad request", 400);
+  // Set or clear the day's bit: the same result however often it is sent. SQLite's | and & are 64-bit.
   const sql = want === "1" ? "done_days = done_days | ?" : "done_days = done_days & ~?";
-  await c.env.DB.prepare(`UPDATE programmes SET ${sql} WHERE account_id = ?`).bind(bit, account.account_id).run();
-  return c.redirect("/programme", 303);
+  await c.env.DB.prepare(`UPDATE programmes SET ${sql} WHERE account_id = ? AND programme = ?`).bind(dayBit(d), account.account_id, p.id).run();
+  return c.redirect(`/programme/${p.slug}`, 303);
 });
 
-programme.post("/stop", async (c) => {
+programme.post("/:slug/stop", async (c) => {
+  const p = programmeBySlug(c.req.param("slug"));
+  if (!p) return c.notFound();
   if (!(await checked(c))) return c.text("Forbidden", 403);
   const account = c.get("account") as Account;
-  await c.env.DB.prepare("UPDATE programmes SET stopped_at = ? WHERE account_id = ? AND stopped_at IS NULL")
-    .bind(Date.now(), account.account_id)
+  await c.env.DB.prepare("UPDATE programmes SET stopped_at = ? WHERE account_id = ? AND programme = ? AND stopped_at IS NULL")
+    .bind(Date.now(), account.account_id, p.id)
     .run();
-  return c.redirect("/programme?stopped=1", 303);
+  return c.redirect(`/programme/${p.slug}?stopped=1`, 303);
 });
 

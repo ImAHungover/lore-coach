@@ -16,7 +16,7 @@ import { translator, type Lang, isLang } from "./i18n";
 import { todayIn } from "./journal";
 import { appOrigin, sendMail } from "./mail";
 import { dayOf } from "./programme";
-import { DAYS, DAYS_PER_WEEK, PROGRAMME_ID, programmeText } from "./programme-data";
+import { programmeById, taskOf } from "./programme-data";
 import { REMINDER_META, isKind, type Kind } from "./reminder-kinds";
 import { unsubscribeToken } from "./reminder-email";
 import { nextSendAt } from "./schedule";
@@ -53,14 +53,14 @@ function decrypt(env: Env, accountId: string, purpose: "email" | "reminder", val
   });
 }
 
-/** Today's programme day and task, when the programme is running; null otherwise (nothing to remind of). */
-function programmeDay(r: Due, today: string, lang: Lang): { day: number; task: string } | null {
-  if (r.programme !== PROGRAMME_ID || !r.started_on || r.stopped_at || r.finished_at) return null;
+/** Today's day and task of the reminder's programme, when it runs; null otherwise (nothing to remind of). */
+function programmeDay(r: Due, today: string, lang: Lang) {
+  const p = programmeById(r.programme ?? "");
+  if (!p || !r.started_on || r.stopped_at || r.finished_at) return null;
   const day = dayOf(r.started_on, today);
-  if (day > DAYS) return null;
-  const week = programmeText(lang).weeks[Math.ceil(day / DAYS_PER_WEEK) - 1];
-  const task = week?.tasks[(day - 1) % DAYS_PER_WEEK];
-  return task ? { day, task } : null;
+  if (day > p.days) return null;
+  const task = taskOf(p, lang, day);
+  return task ? { p, day, task } : null;
 }
 
 /** Builds one reminder email; null when there is nothing to send (programme not running, unreadable text). */
@@ -69,6 +69,8 @@ async function message(env: Env, r: Due & { kind: Kind }, lang: Lang, today: str
   const origin = appOrigin(env);
   const meta = REMINDER_META[r.kind];
   const lines: string[] = [];
+  let path = meta.path;
+  let subject = t(meta.name);
   if (r.kind === "custom") {
     const text = r.label ? await decrypt(env, r.account_id, "reminder", r.label) : null;
     let label: unknown = null;
@@ -83,11 +85,13 @@ async function message(env: Env, r: Due & { kind: Kind }, lang: Lang, today: str
     const p = programmeDay(r, today, lang);
     if (!p) return null;
     lines.push(`${t("mail.reminder.day").replace("{day}", String(p.day))} ${p.task}`);
+    path = `/programme/${p.p.slug}`;
+    subject = t(p.p.name);
   } else {
     lines.push(t(meta.what));
   }
-  lines.push("", `${origin}${meta.path}`, "", "—", t("mail.reminder.why"), `${t("mail.reminder.change")} ${origin}/reminders`, `${t("mail.reminder.unsubscribe")} ${unsubscribeUrl}`, `${t("mail.reminder.notTherapy")} ${origin}/help`);
-  return { subject: `Coach: ${t(meta.name)}`, text: lines.join("\n") };
+  lines.push("", `${origin}${path}`, "", "—", t("mail.reminder.why"), `${t("mail.reminder.change")} ${origin}/reminders`, `${t("mail.reminder.unsubscribe")} ${unsubscribeUrl}`, `${t("mail.reminder.notTherapy")} ${origin}/help`);
+  return { subject: `Coach: ${subject}`, text: lines.join("\n") };
 }
 
 /**
@@ -104,11 +108,11 @@ export async function runReminders(env: Env, nowMs = Date.now()): Promise<{ sent
     await db
       .prepare(
         `SELECT r.id, r.account_id, r.kind, r.label, r.days, r.time_local, r.next_at, a.lang, a.time_zone, e.email_enc,
-                e.unsubscribe_hash, p.programme, p.started_on, p.stopped_at, p.finished_at
+                e.unsubscribe_hash, COALESCE(r.programme, 'start-4w@1') AS programme, p.started_on, p.stopped_at, p.finished_at
          FROM reminders r
          JOIN accounts a ON a.account_id = r.account_id
          JOIN reminder_email e ON e.account_id = r.account_id AND e.verified_at IS NOT NULL
-         LEFT JOIN programmes p ON p.account_id = r.account_id
+         LEFT JOIN programmes p ON p.account_id = r.account_id AND p.programme = COALESCE(r.programme, 'start-4w@1') -- NULL: written before R2a
          WHERE r.enabled = 1 AND r.email = 1 AND r.next_at IS NOT NULL AND r.next_at <= ?
          ORDER BY r.next_at LIMIT ?`,
       )

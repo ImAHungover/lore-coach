@@ -6,7 +6,7 @@ import type { AppEnv } from "./http";
 import { fill, type Lang, type MsgKey, type T } from "./i18n";
 import { shiftDay, todayIn, type GratitudeBody } from "./journal";
 import { reviewDatesFrom } from "./goals-data";
-import { DAYS, PROGRAMME_ID, programmeText } from "./programme-data";
+import { isDone, programmeById, START, taskOf, type Programme } from "./programme-data";
 import { isKind, REMINDER_META } from "./reminder-kinds";
 import { ALL_DAYS, retakeDate } from "./schedule";
 import type { Account } from "./session";
@@ -88,19 +88,21 @@ export const thoughtTitle = (b: ThoughtBody | "unreadable", t: T) => (b === "unr
 // ---- reading ----
 
 type ProgRow = { programme: string; started_on: string; done_days: number; stopped_at: number | null; finished_at: number | null };
+export type ProgRun = ProgRow & { p: Programme };
 
-export function programmeRow(c: Context<AppEnv>, a: Account) {
-  return c.env.DB.prepare("SELECT programme, started_on, done_days, stopped_at, finished_at FROM programmes WHERE account_id = ?")
+/** The account's programme rows, each with its programme (rows of a programme Coach no longer has are left out). */
+export async function programmeRows(c: Context<AppEnv>, a: Account): Promise<ProgRun[]> {
+  const rows = await c.env.DB.prepare("SELECT programme, started_on, done_days, stopped_at, finished_at FROM programmes WHERE account_id = ?")
     .bind(a.account_id)
-    .first<ProgRow>();
+    .all<ProgRow>();
+  return rows.results.flatMap((r) => {
+    const p = programmeById(r.programme);
+    return p ? [{ ...r, p }] : [];
+  });
 }
 
-/** The task text of programme day n (1–28) in the page's language. */
-export function programmeTask(lang: Lang, n: number): string {
-  return programmeText(lang).weeks[Math.floor((n - 1) / 7)]?.tasks[(n - 1) % 7] ?? "";
-}
-
-const isDone = (mask: number, n: number) => ((mask >>> (n - 1)) & 1) === 1;
+/** Whether a run is going on (not stopped, not finished); it may still be past its last day until the page is opened. */
+export const runs = (r: ProgRow) => !r.stopped_at && !r.finished_at;
 
 /** Filled in by `activities` when a kind had more than READ_LIMIT rows: entries on and before `cutAt` were left out. */
 export type ReadInfo = { cutAt?: string };
@@ -140,7 +142,7 @@ export async function activities(
           .bind(id, fromMs, toMs, READ_LIMIT)
           .all<{ id: string; taken_at: number }>()
       : null,
-    want("programme") ? programmeRow(c, a) : null,
+    want("programme") ? programmeRows(c, a) : null,
     // Values checks (C12): one item per week, on the day of its last save.
     want("values")
       ? db.prepare("SELECT week, MAX(checked_at) AS at, COUNT(*) AS n FROM value_checks WHERE account_id = ? AND checked_at BETWEEN ? AND ? GROUP BY week ORDER BY at DESC LIMIT ?")
@@ -212,17 +214,18 @@ export async function activities(
     if (inRange(d) && keep(d))
       out.push({ kind: "goals", date: d, ms: r.at, title: t("act.quarterReviewed"), meta: fill(t("goals.quarterName"), q), href: `/goals?q=${r.quarter}` });
   }
-  if (prog && prog.programme === PROGRAMME_ID) {
-    for (let n = 1; n <= DAYS; n++) {
-      const d = shiftDay(prog.started_on, n - 1);
-      if (!isDone(prog.done_days, n) || !inRange(d) || !keep(d)) continue;
-      out.push({ kind: "programme", date: d, ms: null, title: fill(t("act.programmeTicked"), { n: String(n) }), meta: cut(programmeTask(lang, n), 70), href: "/programme" });
+  for (const r of prog ?? []) {
+    for (let n = 1; n <= r.p.days; n++) {
+      const d = shiftDay(r.started_on, n - 1);
+      if (!isDone(r.done_days, n) || !inRange(d) || !keep(d)) continue;
+      const title = fill(t("act.programmeTicked"), { name: t(r.p.name), n: String(n) });
+      out.push({ kind: "programme", date: d, ms: null, title, meta: cut(taskOf(r.p, lang, n), 70), href: `/programme/${r.p.slug}` });
     }
   }
   return out.sort((x, y) => (x.date !== y.date ? (x.date < y.date ? 1 : -1) : (y.ms ?? 0) - (x.ms ?? 0)));
 }
 
-type RRow = { kind: string; label: string | null; days: number; time_local: string; email: number; enabled: number };
+type RRow = { kind: string; label: string | null; days: number; time_local: string; email: number; enabled: number; programme: string | null };
 
 /** Reminders on each day between two local dates, from today on (a reminder is not shown on past days). */
 export async function planned(c: Context<AppEnv>, a: Account, t: T, from: string, to: string): Promise<Planned[]> {
@@ -231,21 +234,25 @@ export async function planned(c: Context<AppEnv>, a: Account, t: T, from: string
   const start = from < today ? today : from;
   if (start > to) return [];
   const [rows, prog, last] = await Promise.all([
-    c.env.DB.prepare("SELECT kind, label, days, time_local, email, enabled FROM reminders WHERE account_id = ? ORDER BY rowid LIMIT 50")
+    c.env.DB.prepare("SELECT kind, label, days, time_local, email, enabled, programme FROM reminders WHERE account_id = ? ORDER BY rowid LIMIT 50")
       .bind(a.account_id)
       .all<RRow>(),
-    programmeRow(c, a),
+    programmeRows(c, a),
     c.env.DB.prepare("SELECT MAX(taken_at) AS t FROM big5_results WHERE account_id = ?").bind(a.account_id).first<{ t: number | null }>(),
   ]);
-  // Programme reminders only while the programme runs.
-  const progRuns = prog && prog.programme === PROGRAMME_ID && !prog.stopped_at && !prog.finished_at;
-  const progFirst = progRuns ? prog.started_on : null;
-  const progLast = progRuns ? shiftDay(prog.started_on, DAYS - 1) : null;
   const out: Planned[] = [];
   for (const r of rows.results) {
     if (!isKind(r.kind) || r.enabled !== 1) continue;
     const meta = REMINDER_META[r.kind];
     let title = t(meta.name);
+    let href = meta.path;
+    // A programme reminder only while its programme runs, from its first to its last day.
+    const run = r.kind === "programme" ? prog.find((x) => x.programme === (r.programme ?? START.id) && runs(x)) : undefined;
+    if (r.kind === "programme") {
+      if (!run) continue;
+      title = t(run.p.name);
+      href = `/programme/${run.p.slug}`;
+    }
     if (r.kind === "custom" && r.label) {
       const label = await openBody<string>(c, a, "reminder", r.label);
       if (label !== "unreadable" && label) title = label;
@@ -253,7 +260,7 @@ export async function planned(c: Context<AppEnv>, a: Account, t: T, from: string
     const kind: Kind =
       r.kind === "gratitude" ? "journal" : r.kind === "big5_retake" ? "test" : r.kind === "programme" ? "programme" : r.kind === "quarter_review" ? "goals" : "reminder";
     const how = r.email ? t("reminders.byEmail") : t("plan.calendarApp");
-    const base = { kind, time: r.time_local, title, how, href: meta.path };
+    const base = { kind, time: r.time_local, title, how, href };
     if (r.kind === "big5_retake") {
       const d = retakeDate(last?.t ? todayIn(tz, last.t) : null, today);
       if (d >= start && d <= to) out.push({ ...base, date: d, daily: false });
@@ -266,7 +273,7 @@ export async function planned(c: Context<AppEnv>, a: Account, t: T, from: string
     const mask = r.days & ALL_DAYS || ALL_DAYS;
     for (let d = start; d <= to; d = shiftDay(d, 1)) {
       if (!((mask >> weekdayOf(d)) & 1)) continue;
-      if (r.kind === "programme" && (!progFirst || !progLast || d < progFirst || d > progLast)) continue;
+      if (run && (d < run.started_on || d > shiftDay(run.started_on, run.p.days - 1))) continue;
       out.push({ ...base, date: d, daily: mask === ALL_DAYS });
     }
   }
@@ -282,13 +289,13 @@ export async function counts(c: Context<AppEnv>, a: Account): Promise<Record<Exc
     n("SELECT COUNT(*) AS n FROM gratitude_entries WHERE account_id = ?"),
     n("SELECT COUNT(*) AS n FROM thought_records WHERE account_id = ?"),
     n("SELECT COUNT(*) AS n FROM big5_results WHERE account_id = ?"),
-    programmeRow(c, a),
+    programmeRows(c, a),
     n("SELECT COUNT(DISTINCT week) AS n FROM value_checks WHERE account_id = ?"),
     n("SELECT COUNT(DISTINCT week) AS n FROM goal_checks WHERE account_id = ?"),
     n("SELECT COUNT(DISTINCT quarter) AS n FROM goals WHERE account_id = ? AND reviewed_at IS NOT NULL"),
   ]);
   let programme = 0;
-  if (prog && prog.programme === PROGRAMME_ID) for (let d = 1; d <= DAYS; d++) if (isDone(prog.done_days, d)) programme++;
+  for (const r of prog) for (let d = 1; d <= r.p.days; d++) if (isDone(r.done_days, d)) programme++;
   return { journal, thought, test, programme, values, goals: goalWeeks + reviews };
 }
 
@@ -302,16 +309,21 @@ export async function firstEntryDate(c: Context<AppEnv>, a: Account, kind?: Excl
             (SELECT MIN(taken_at) FROM big5_results WHERE account_id = ?1) AS b,
             (SELECT MIN(checked_at) FROM value_checks WHERE account_id = ?1) AS v,
             MIN(COALESCE((SELECT MIN(checked_at) FROM goal_checks WHERE account_id = ?1), 9e15),
-                COALESCE((SELECT MIN(reviewed_at) FROM goals WHERE account_id = ?1), 9e15)) AS gl,
-            (SELECT started_on FROM programmes WHERE account_id = ?1 AND programme = ?2) AS p,
-            (SELECT done_days FROM programmes WHERE account_id = ?1 AND programme = ?2) AS pd`,
+                COALESCE((SELECT MIN(reviewed_at) FROM goals WHERE account_id = ?1), 9e15)) AS gl`,
   )
-    .bind(id, PROGRAMME_ID)
-    .first<{ g: string | null; th: number | null; b: number | null; v: number | null; gl: number | null; p: string | null; pd: number | null }>();
+    .bind(id)
+    .first<{ g: string | null; th: number | null; b: number | null; v: number | null; gl: number | null }>();
   if (!row) return null;
-  // The programme counts from its first ticked day (a programme with nothing ticked has no entries).
+  // A programme counts from its first ticked day (a programme with nothing ticked has no entries).
   let firstTick: string | null = null;
-  if (row.p && row.pd) for (let n = 1; n <= DAYS && !firstTick; n++) if (isDone(row.pd, n)) firstTick = shiftDay(row.p, n - 1);
+  for (const r of await programmeRows(c, a)) {
+    for (let n = 1; n <= r.p.days; n++) {
+      if (!isDone(r.done_days, n)) continue;
+      const d = shiftDay(r.started_on, n - 1);
+      if (!firstTick || d < firstTick) firstTick = d;
+      break;
+    }
+  }
   const byKind: Record<Exclude<Kind, "reminder">, string | null> = {
     journal: row.g,
     thought: row.th !== null ? todayIn(tz, row.th) : null,

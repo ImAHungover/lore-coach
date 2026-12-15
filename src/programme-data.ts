@@ -1,20 +1,43 @@
-// The 4-week programme's texts (plan §1, slice C7), built from content/<lang>/programme.md by tools/build-content.mjs.
-import data from "./generated/programme.json";
-import type { Lang } from "./i18n";
-
+// The programmes (plan §1 slice C7, §6.5 slice R2a), built from content/<lang>/programmes/*.md by tools/build-content.mjs.
 // Ticks are stored per day number only, so a ticked day shows the day's text as it is now. Wording fixes are fine;
-// changing what a day asks while people run the programme needs a new id (and the old texts kept for it).
-export const PROGRAMME_ID = "start-4w@1";
-export const WEEKS = 4;
+// changing what a day asks while people run a programme needs a new id (and the old texts kept for it).
+import data from "./generated/programme.json";
+import type { Lang, MsgKey } from "./i18n";
+
 export const DAYS_PER_WEEK = 7;
-export const DAYS = WEEKS * DAYS_PER_WEEK;
 
-export type ProgrammeText = { welcome: string; weeks: { title: string; intro: string; tasks: string[] }[]; finished: string };
+export type ProgrammeText = { welcome: string; weeks: { title: string; intro: string; reading?: string; tasks: string[] }[]; finished: string };
+export type Programme = { id: string; slug: string; weeks: number; days: number; name: MsgKey; text: (lang: Lang) => ProgrammeText };
 
-const PROGRAMME = data.programme as Record<Lang, ProgrammeText>;
-/** SHA-256 of each Markdown file the data was built from (a test compares it with content/). */
+/** Every programme, in the order they are offered. */
+export const PROGRAMMES: Programme[] = data.programmes.map((p) => ({
+  id: p.id,
+  slug: p.slug,
+  weeks: p.weeks,
+  days: p.weeks * DAYS_PER_WEEK,
+  name: `programme.name.${p.slug}` as MsgKey,
+  text: (lang: Lang) => (p.text as Record<Lang, ProgrammeText>)[lang],
+}));
+/** The 4-week start programme (C7). */
+export const START = PROGRAMMES.find((p) => p.slug === "start-4w")!;
+/** The longest programme in days: ticks are a bit mask of up to this many days. */
+export const MAX_DAYS = Math.max(...PROGRAMMES.map((p) => p.days));
+
+export const programmeById = (id: string): Programme | undefined => PROGRAMMES.find((p) => p.id === id);
+export const programmeBySlug = (slug: string): Programme | undefined => PROGRAMMES.find((p) => p.slug === slug);
+
+/** SHA-256 of each language's programme files (a test compares it with content/). */
 export const PROGRAMME_SOURCE_SHA256: Record<Lang, string> = data.sourceSha256;
 
-export function programmeText(lang: Lang): ProgrammeText {
-  return PROGRAMME[lang];
-}
+// Day d's bit, by arithmetic: masks go past 32 bits (42 days), where JavaScript's >>> and & would cut them.
+export const dayBit = (d: number) => 2 ** (d - 1);
+export const isDone = (mask: number, d: number) => Math.floor(mask / dayBit(d)) % 2 === 1;
+export const countDone = (mask: number, days: number) => {
+  let n = 0;
+  for (let d = 1; d <= days; d++) if (isDone(mask, d)) n++;
+  return n;
+};
+
+/** The task text of day n in the page's language. */
+export const taskOf = (p: Programme, lang: Lang, n: number): string =>
+  p.text(lang).weeks[Math.floor((n - 1) / DAYS_PER_WEEK)]?.tasks[(n - 1) % DAYS_PER_WEEK] ?? "";

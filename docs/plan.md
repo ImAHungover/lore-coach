@@ -15,7 +15,7 @@ A free web app at **coach.loredungeon.com**, in **English, Hungarian and German*
 | **Gratitude journal** | One entry per day: up to three things, optional note |
 | **Thought record** | The 7-column CBT form: situation, moods (name + 0–100), automatic thoughts, evidence for, evidence against, balanced thought, moods after |
 | **Weekly check-in** | A weekly reminder that opens a "your week" page: that week's journal and thought-record entries, read-only. Nothing new is stored (Q3) |
-| **4-week programme** | Optional guided start: one theme per week (know yourself, gratitude, thoughts, putting it together), a short text and a small daily task; texts in `content/<lang>/programme.md` (Q5) |
+| **4-week programme** | Optional guided start: one theme per week (know yourself, gratitude, thoughts, putting it together), a short text and a small daily task; texts in `content/<lang>/programmes/start-4w.md` (Q5) |
 | **Reminders** | Daily gratitude, weekly check-in, Big Five retake every 3 months, own days and times; by email and as a calendar file (`.ics`) |
 | **My data** | Consent on first use, export everything, delete Coach data |
 
@@ -232,8 +232,8 @@ deploy each wait for the owner's word (skills `coach-code`, `coach-ux`, `coach-r
 | **C13** | Quarterly goals (§6.2): 1–3 goals a quarter, each tied to a value, with an if–then plan; a weekly progress check on the week page; an end-of-quarter review and carry-over; a new kind on Today, calendar and history | C12; added 2026-12-05 (owner) |
 | **C14** | Personal shield (§6.2): a coat of arms built from your values, Big Five strengths, this quarter's goals and what you're proud of, with symbols, colours and your own motto; kept per quarter; print and SVG download | C12, C13, C3, C5; strengths texts checked; added 2026-12-05 (owner) |
 | **R1** | Readings library (§6.4, §6.5): `/readings` by topic, one page per reading, a server-side search; signed in; the first articles; nothing new stored | C14; texts checked; added 2026-12-15 (owner) |
-| **R2a** | Programmes engine (§6.5): several programmes at once, any length (6 weeks = 42 days), reminders that name their programme; the start programme moves over unchanged; nothing new about a person | R1; added 2026-12-15 (owner) |
-| **R2b** | Mindfulness in practice, 6 weeks (§6.5): a reading a week, a practice a day, the weekly catch-up (encrypted); privacy section and DPIA updated, Lore Online republishes before deploy | R2a; texts checked; added 2026-12-15 (owner) |
+| **R2a** | Programmes engine (§6.5): several programmes at once, any length (6 weeks = 42 days), reminders that name their programme; the start programme moves over unchanged; nothing new about a person. Also the mindfulness programme's daily practices (moved from R2b while building: a real 42-day programme is needed to test the engine); before deploy: the owner checks those texts and the DPIA wording, Lore Online republishes the privacy line naming programmes in the plural | R1; added 2026-12-15 (owner) |
+| **R2b** | Mindfulness in practice, 6 weeks (§6.5): the weekly catch-up (encrypted; the readings and practices came with R1 and R2a); privacy section and DPIA updated, Lore Online republishes before deploy | R2a; texts checked; added 2026-12-15 (owner) |
 | **R3** | Boundaries with assertive communication, 6 weeks (§6.5): its readings and practices on the R2 engine and catch-up | R2b; texts checked; added 2026-12-15 (owner) |
 
 ### 6.1 C10a: home, calendar, history and entry pages
@@ -451,7 +451,7 @@ missed"; a skipped day is fine.
   start programme's address keeps working). Several at once; each can be stopped on its own.
 - Today (Q14): one row per running programme ("Mindfulness, day 9: …"); calendar, history, "Your week", My data and the
   export show which programme a tick belongs to.
-- Reminders: a programme reminder names its programme; the reminder page offers one per running programme; the cron
+- Reminders: a programme reminder names its programme; the reminder form offers every programme (built: a reminder for a programme that isn't running stays silent, and the form says so); the cron
   and the `.ics` file name it.
 - Run again (Q15): a finished or stopped programme can start again; the run's ticks reset (as today); R2b's catch-ups
   stay, dated.
@@ -610,7 +610,7 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   today's task with the week's tool, tick today or earlier days, stop and start again, finished text after 28 days;
   only start date and a 28-bit mask stored. "Your week": Monday–Sunday in the account's zone, that week's journal,
   thought records, tests and programme days, plus three look-back questions; stores nothing (Q3). Texts from
-  `content/<lang>/programme.md` (owner's drafts, owner's choice) built by a strict parser with a fingerprint test;
+  `content/<lang>/programmes/start-4w.md` (owner's drafts, owner's choice) built by a strict parser with a fingerprint test;
   168 tests). Review by `coach-reviewer` (Opus, high effort): fix first, then ready. Fixed: a double click or second
   tab could untick a day (major; ticks now set or clear, never toggle); impossible dates in `/week?start=` gave a 500;
   a start date in the future (time zone moved west) couldn't tick day 1; days after a stop counted as missed;
@@ -1072,3 +1072,23 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   the same reviewer: **ready**; its two minors fixed (Lena's example no longer implies anxious thoughts are usually
   wrong; an unused `.fig-white` class removed). 372 tests. Seen in WebKit, light and dark, desktop; one drawing at
   375 px. Known: in the body-scan drawing the foot looks a bit like a small post.
+- **2026-12-15: R2a programmes engine built** (owner: "go for next"), not committed. `/programme` lists every programme
+  (status, "Running"); `/programme/<slug>` is one programme's page (`start-4w`, `mindful-6w`), with start, tick and stop
+  per programme, "About this programme" (its care text) one click away while it runs, a link to set a reminder for it.
+  Several run at once. Migration 0007: `programmes` keyed `(account_id, programme)` (rows and ticks kept), `reminders.programme`
+  (existing programme reminders get `start-4w@1`). Day bits up to 42 read by arithmetic. Texts moved to
+  `content/<lang>/programmes/`; the parser takes any number of weeks and an optional `- reading: <slug>` per week (the
+  build checks it exists in every language). **Mindfulness 6-week practices drafted in R2a** (EN/HU/DE, for the owner),
+  not R2b, because the engine needs a real 42-day programme to test; R2b keeps the catch-ups. Today one row per running
+  programme; Your week, history, calendar, reminders, the `.ics` file and emails name the programme; export version 2
+  (`programmes` array, reminders' `programme`). Stylesheet v39. 383 tests (new `test/r2a.test.ts`: two at once, days 33
+  and 42, 404s, export, reminders, .ics and email per programme). Migration tried with sqlite3 on a copy at 0006 with
+  old rows, and on the local dev database (Dev Alice's 4-week run kept on day 13); browser check with the dev stub.
+  Review (coach-reviewer, Opus, high): **fix first, minors only**: a programme reminder with no programme (written by
+  pre-R2a code between migrate and deploy) now counts as the start programme everywhere (test added); the plan says the
+  reminder form offers every programme; stale `programme.md` paths fixed. **Deploy note:** 0007 doesn't work with the
+  previous code (its start query's `ON CONFLICT (account_id)` fails, its tick and stop touch every programme): run the
+  migration and the deploy right after each other, and a rollback past R2a needs a D1 Time Travel restore. **Before
+  deploy (the owner's call):** check the mindfulness texts and the DPIA/privacy wording ("programmes", plural; the DPIA
+  was edited after its sign-off), and Lore Online republishes the privacy line; or deploy R2a together with R2b.
+  Not tested: a real deploy, phone layout beyond screenshots, Safari.

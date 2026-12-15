@@ -49,12 +49,12 @@ describe("export (plan §1 My data)", () => {
     const data = JSON.parse(text);
     expect(data).toMatchObject({
       format: "lore-dungeon-coach-export",
-      version: 1,
+      version: 2,
       account: { accountId: ALICE.sub, name: ALICE.name, consentVersion: "coach-consent-2", timeZone: "Europe/Vienna" },
       big5Results: [{ id: "bA", answers: [1, 2, 3], scores: { extraversion: 10, intellect: 50 } }],
       gratitudeEntries: [{ id: "gA", date: "2026-11-30" }],
       thoughtRecords: [{ id: "tA", moodBefore: 60, moodAfter: 30 }],
-      programme: { startedOn: "2026-11-30" },
+      programmes: [{ startedOn: "2026-11-30" }],
       reminderEmail: { email: "mail" },
       reminders: [{ id: "rA", kind: "gratitude", time: "20:00", byEmail: false }],
     });

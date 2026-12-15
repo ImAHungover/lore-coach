@@ -77,7 +77,7 @@ const SECTIONS: [keyof Export, MsgKey][] = [
   ["big5Results", "print.big5"],
   ["gratitudeEntries", "print.gratitude"],
   ["thoughtRecords", "print.thoughts"],
-  ["programme", "print.programme"],
+  ["programmes", "print.programme"],
   ["values", "print.values"],
   ["valueChecks", "print.valueChecks"],
   ["goals", "print.goals"],

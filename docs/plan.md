@@ -1183,3 +1183,8 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   high): ready; a stale comment fixed (its note that `hint.programme` was unused was wrong: it is the Programmes page's purpose line). Left as is: "Your week" stays in Tools and is
   also Calendar's Week view; the menu has no height cap (fine for about 10 programmes). 390 tests; browser: HU desktop
   and phone, DE at 1001px. Not tested: light mode, keyboard only, a screen reader.
+- **2026-12-17: Programmes menu and History in Calendar deployed** on the owner's "Review, then deploy": 71415e6 (the
+  line above says "not committed"; it was committed and pushed as 71415e6) as Worker 1a4d8dc7, no migration.
+  Pre-deploy review (coach-reviewer, Opus, high) of fb430dd..71415e6: ready, only that docs wording. Checked live:
+  https 200, `/health` ok, dev stub 404, `app.v44.css` served, `/programme` and `/history` send signed-out visitors
+  to sign-in.

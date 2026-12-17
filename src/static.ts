@@ -1,7 +1,7 @@
 // The one stylesheet, served by the Worker (no CDN, no inline styles: CSP style-src 'self').
 // Bump the version in the path when the CSS changes, so the year-long cache never serves old CSS.
 
-export const STYLESHEET_PATH = "/static/app.v42.css";
+export const STYLESHEET_PATH = "/static/app.v43.css";
 
 /** Closes an open menu (Tools, New, account) on a click outside it or Esc. The menus work without it. */
 export const MENU_SCRIPT_PATH = "/static/menu.v1.js";
@@ -383,6 +383,16 @@ fieldset.goal-check input[type=text]{width:100%}
 .shield-print-parts{display:grid;grid-template-columns:1fr 1fr;gap:8px 24px}
 .shield-print-parts h2{font-size:1.05rem;display:flex;align-items:center;gap:8px}
 .reading-list{list-style:none;padding:0;margin:8px 0 20px}
+.toc-topic{margin:28px 0 36px}.toc-topic h2{margin-bottom:4px}
+.toc{list-style:none;counter-reset:toc;padding:0;margin:12px 0 10px;border-top:1px solid var(--line)}
+.toc li{counter-increment:toc;border-bottom:1px solid var(--line)}
+.toc a{display:flex;align-items:baseline;gap:10px;padding:11px 6px;text-decoration:none;color:var(--fg)}
+.toc a::before{content:counter(toc) / "";color:var(--muted);min-width:1.4em;text-align:right;font-variant-numeric:tabular-nums}
+.toc a:hover,.toc a:focus-visible{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.toc a:hover .toc-t{text-decoration:underline}
+.toc-t{color:var(--accent)}
+.toc-lead{flex:1;min-width:12px;border-bottom:1px dotted var(--muted);opacity:.5;transform:translateY(-4px)}
+.toc-min{color:var(--muted);font-size:.875rem;white-space:nowrap;font-variant-numeric:tabular-nums}
 .reading-list li{padding:10px 0;border-bottom:1px solid var(--line)}
 .reading-list .note{margin-left:6px}
 .search{margin:8px 0 24px}

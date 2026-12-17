@@ -80,13 +80,36 @@ readings.get("/", (c) => {
           </p>
         </section>
       ) : (
-        topicsOf(lang).map((topic) => (
-          <section aria-labelledby={`topic-${topic.key}`}>
-            <h2 id={`topic-${topic.key}`}>{topic.name}</h2>
-            <p class="muted">{topic.line}</p>
-            <ReadingList t={t} list={readingsOf(lang).filter((r) => r.topic === topic.key)} />
-          </section>
-        ))
+        topicsOf(lang).map((topic) => {
+          const list = readingsOf(lang).filter((r) => r.topic === topic.key);
+          // The programme built on this topic's readings, if any.
+          const prog = PROGRAMMES.find((p) => p.text(lang).weeks.some((w) => list.some((r) => r.slug === w.reading)));
+          return (
+            <section class="toc-topic" aria-labelledby={`topic-${topic.key}`}>
+              <h2 id={`topic-${topic.key}`}>{topic.name}</h2>
+              <p class="muted">{topic.line}</p>
+              <ol class="toc" role="list">
+                {list.map((r) => (
+                  <li>
+                    <a href={`/readings/${r.slug}`}>
+                      <span class="toc-t">{r.title}</span>{" "}
+                      <span class="toc-lead" aria-hidden="true"></span>{" "}
+                      <span class="toc-min">{fill(t("readings.min"), { n: String(r.minutes) })}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+              {prog ? (
+                <p class="note">
+                  <a href={`/programme/${prog.slug}`}>
+                    {t(prog.name)}
+                    <span aria-hidden="true"> →</span>
+                  </a>
+                </p>
+              ) : null}
+            </section>
+          );
+        })
       )}
     </>,
   );

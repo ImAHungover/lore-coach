@@ -83,6 +83,12 @@ describe("readings pages", () => {
     expect(list).toContain("Mindfulness in practice");
     expect(list).toContain('href="/readings/mindful-breath"');
     expect(list).toContain('class="crisis"');
+    // A table of contents per topic: title and minutes on one line, no summaries; the topic's programme under it.
+    expect(list).toContain('<ol class="toc" role="list"><li><a href="/readings/mindful-breath"><span class="toc-t">Attention and the breath</span> <span class="toc-lead" aria-hidden="true"></span> <span class="toc-min">3 min</span></a></li>');
+    expect(list).not.toContain("Mindfulness starts with noticing");
+    expect(list).toContain('<a href="/programme/mindful-6w">Mindfulness in practice, 6 weeks<span aria-hidden="true"> →</span></a>');
+    expect(list.split('<ol class="toc"')).toHaveLength(3); // two topics
+    expect(list.split('id="topic-coach"')[1]!.split('</section>')[0]).not.toContain('href="/programme/'); // no programme for this topic
     const page = await (await b.fetch("/readings/mindful-pause")).text();
     expect(page).toContain("<h1>Feelings and the pause</h1>");
     expect(page).toMatch(/<figure class="reading-fig"><svg viewBox="0 0 320 160" class="fig-svg" aria-hidden="true"/);

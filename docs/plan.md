@@ -1162,3 +1162,9 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   `no-store`; `/health` ok; the dev stub 404; `app.v42.css` served; http goes to https; `/readings`, a reading and
   `/week` send signed-out visitors to sign-in (one request right after the upload still met the old version and got a
   404). Not yet verified live: the owner's sign-in, a programme, a catch-up, readings, a programme reminder email.
+- **2026-12-17: Readings list as a table of contents** (owner: "Yes, apply it", after before/after pictures), not
+  committed: each topic is a numbered list, one line per reading (title, dotted leader, "3 min"), no summaries (search
+  results and the reading page keep them), and a link to the topic's programme under it. Stylesheet v43. Review
+  (coach-reviewer, Opus, high): ready; three minors fixed (`role="list"` for Safari, spaces between title and minutes
+  for screen readers, `t(prog.name)`), plus a test that a topic without a programme gets no link. 390 tests; browser:
+  HU desktop and 375px dark, DE 320px light, no sideways scroll. Not tested: keyboard only, a screen reader.

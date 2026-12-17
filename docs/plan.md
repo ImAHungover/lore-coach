@@ -1168,3 +1168,8 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   (coach-reviewer, Opus, high): ready; three minors fixed (`role="list"` for Safari, spaces between title and minutes
   for screen readers, `t(prog.name)`), plus a test that a topic without a programme gets no link. 390 tests; browser:
   HU desktop and 375px dark, DE 320px light, no sideways scroll. Not tested: keyboard only, a screen reader.
+- **2026-12-17: Readings table of contents deployed** on the owner's "Review, then deploy": fb430dd as Worker
+  9974d1e4, no migration. Pre-deploy review (coach-reviewer, Opus, high) of bfa7a96..fb430dd: ready; one cosmetic
+  minor left for later (Safari before 17.4 and Firefox before 128 drop the `content: … / ""` line, so the reading
+  numbers don't show there; a plain `content:counter(toc)` before it would fix that). Checked live: https 200 with
+  CSP, `/health` ok, dev stub 404, `app.v43.css` served, `/readings` sends signed-out visitors to sign-in.

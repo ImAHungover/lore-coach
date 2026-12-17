@@ -116,12 +116,12 @@ export function PrevNext({ t, older, newer, position }: { t: T; older: Neighbour
   );
 }
 
-/** Month · Week · List: the same switcher on the calendar, the week look-back and history, so each can go back. */
+/** Month · Week · History: the same switcher on the calendar, the week look-back and history, so each can go back. */
 export function ViewSwitch({ t, current }: { t: T; current: "month" | "week" | "list" }) {
-  const views: ["month" | "week" | "list", string, "cal.month" | "cal.week" | "cal.list"][] = [
+  const views: ["month" | "week" | "list", string, "cal.month" | "cal.week" | "nav.history"][] = [
     ["month", "/calendar", "cal.month"],
     ["week", "/week", "cal.week"],
-    ["list", "/history", "cal.list"],
+    ["list", "/history", "nav.history"],
   ];
   return (
     <nav class="switch" aria-label={t("cal.view")}>

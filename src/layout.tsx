@@ -1,6 +1,7 @@
 // Page frame: header with language switch, main, crisis box where asked, footer (plan §2).
 import type { Child } from "hono/jsx";
 import { fill, LANGS, messages, type Lang, type MsgKey, type T } from "./i18n";
+import { PROGRAMMES } from "./programme-data";
 import type { Account } from "./session";
 import { MENU_SCRIPT_PATH, STYLESHEET_PATH } from "./static";
 
@@ -76,12 +77,13 @@ export function Layout(props: {
               <a href="/calendar" aria-current={section === "calendar" ? "page" : undefined}>
                 {t("nav.calendar")}
               </a>
-              <a href="/history" aria-current={section === "history" ? "page" : undefined}>
-                {t("nav.history")}
-              </a>
               <a href="/readings" aria-current={section === "readings" ? "page" : undefined}>
                 {t("nav.readings")}
               </a>
+              <details class="menu">
+                <summary class={section === "programmes" ? "current" : undefined}>{t("nav.programme")}</summary>
+                <ProgrammeList t={t} hints={false} />
+              </details>
               <details class="menu">
                 <summary class={section === "tools" ? "current" : undefined}>{t("nav.tools")}</summary>
                 <ToolList t={t} hints={false} />
@@ -130,7 +132,7 @@ export function Layout(props: {
               <span class="ic" aria-hidden="true">❦</span>
               <span class="lbl">{t("nav.readings")}</span>
             </a>
-            <a href="/more" aria-current={section === "tools" || section === "history" || section === "more" ? "page" : undefined}>
+            <a href="/more" aria-current={section === "tools" || section === "programmes" || section === "more" ? "page" : undefined}>
               <span class="ic" aria-hidden="true">⋯</span>
               <span class="lbl">{t("nav.more")}</span>
             </a>
@@ -150,13 +152,14 @@ export function Layout(props: {
 /** Which part of the navigation a page belongs to. */
 export function sectionOf(path: string): string {
   if (path === "/") return "today";
-  if (path.startsWith("/calendar") || path.startsWith("/week")) return "calendar";
-  if (path.startsWith("/history")) return "history";
+  // History is Calendar's third view (owner, 2026-12-17).
+  if (path.startsWith("/calendar") || path.startsWith("/week") || path.startsWith("/history")) return "calendar";
+  if (path === "/programme" || path.startsWith("/programme/")) return "programmes";
   if (path === "/new") return "new";
   if (path === "/more") return "more";
   if (path === "/readings" || path.startsWith("/readings/") || path.startsWith("/readings?")) return "readings";
-  // A thought record opened from History belongs to History.
-  if (/^\/thoughts\/[A-Za-z0-9_-]{22}$/.test(path)) return "history";
+  // A thought record opened from History belongs to the calendar.
+  if (/^\/thoughts\/[A-Za-z0-9_-]{22}$/.test(path)) return "calendar";
   return "tools";
 }
 
@@ -190,7 +193,7 @@ export function ToolList({ t, hints = true, id = "tools" }: { t: T; hints?: bool
   // Each tool: address, name, and a short hint saying what it is for (owner, 2026-12-04).
   const groups: [MsgKey, [string, MsgKey, MsgKey, boolean?][]][] = [
     ["tools.write", [["/journal", "nav.journal", "hint.journal"], ["/thoughts", "nav.thoughts", "hint.thoughts"]]],
-    ["tools.grow", [["/programme", "nav.programme", "hint.programme"], ["/goals", "nav.goals", "hint.goals"], ["/week", "nav.week", "hint.week"]]],
+    ["tools.grow", [["/goals", "nav.goals", "hint.goals"], ["/week", "nav.week", "hint.week"]]],
     [
       "tools.know",
       [
@@ -239,6 +242,35 @@ export function ToolList({ t, hints = true, id = "tools" }: { t: T; hints?: bool
             ) : null}
           </span>
         </a>
+      </li>
+    </ul>
+  );
+}
+
+/**
+ * The Programmes menu (owner, 2026-12-17): its own place in the top bar, one line per programme, so it grows as
+ * programmes are added; then the overview. The phone's More page shows it with each programme's length.
+ */
+export function ProgrammeList({ t, hints = true }: { t: T; hints?: boolean }) {
+  return (
+    <ul class="menu-list">
+      {PROGRAMMES.map((p) => (
+        <li>
+          <a href={`/programme/${p.slug}`}>
+            <span class="tool">
+              <span>{t(p.short)}</span>
+              {hints ? (
+                <>
+                  {" "}
+                  <span class="hint">{fill(t("programme.weeksN"), { n: String(p.weeks) })}</span>
+                </>
+              ) : null}
+            </span>
+          </a>
+        </li>
+      ))}
+      <li class="all">
+        <a href="/programme">{t("programme.all")}</a>
       </li>
     </ul>
   );

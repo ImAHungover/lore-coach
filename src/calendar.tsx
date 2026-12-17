@@ -23,7 +23,7 @@ import {
 import type { AppEnv } from "./http";
 import { fill, translator } from "./i18n";
 import { shiftDay, todayIn } from "./journal";
-import { AccountList, LangLinks, Layout, NewList, ToolList } from "./layout";
+import { AccountList, LangLinks, Layout, NewList, ProgrammeList, ToolList } from "./layout";
 import { formToken, requireAccount, type Account } from "./session";
 import { dayWords, Dots, Legend, Rows, ViewSwitch } from "./ui";
 
@@ -337,12 +337,9 @@ views.get("/more", async (c) => {
   return c.html(
     <Layout lang={lang} t={t} title={t("nav.more")} path="/more" account={account} csrf={csrf}>
       <h1>{t("nav.more")}</h1>
+      <h2>{t("nav.programme")}</h2>
       <div class="sheet">
-        <ul class="menu-list">
-          <li>
-            <a href="/history">{t("nav.history")}</a>
-          </li>
-        </ul>
+        <ProgrammeList t={t} />
       </div>
       <h2>{t("nav.tools")}</h2>
       <div class="sheet">

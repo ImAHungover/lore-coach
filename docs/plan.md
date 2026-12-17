@@ -1173,3 +1173,13 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   minor left for later (Safari before 17.4 and Firefox before 128 drop the `content: … / ""` line, so the reading
   numbers don't show there; a plain `content:counter(toc)` before it would fix that). Checked live: https 200 with
   CSP, `/health` ok, dev stub 404, `app.v43.css` served, `/readings` sends signed-out visitors to sign-in.
+- **2026-12-17: Programmes menu, History in Calendar** (owner: "programs out from tools … deserve a new whole menu",
+  "as we have many programs and will have", "history should be part of the calendar"; "Yes, apply it" after
+  before/after pictures), not committed. Top bar Today · Calendar · Readings · Programmes ▾ · Tools ▾: the
+  Programmes menu lists every programme by short name, then "All programmes"; Programmes left Tools. The phone's More
+  page starts with Programmes (with their length). History is Calendar's third view (Month · Week · History) and
+  marks Calendar; the History box on More is gone. Older Safari/Firefox keep the reading numbers. Stylesheet v44.
+  This replaces the top bar and switch described in the earlier 2026-12-17 lines. Review (coach-reviewer, Opus,
+  high): ready; a stale comment fixed (its note that `hint.programme` was unused was wrong: it is the Programmes page's purpose line). Left as is: "Your week" stays in Tools and is
+  also Calendar's Week view; the menu has no height cap (fine for about 10 programmes). 390 tests; browser: HU desktop
+  and phone, DE at 1001px. Not tested: light mode, keyboard only, a screen reader.

@@ -1,7 +1,7 @@
 // The one stylesheet, served by the Worker (no CDN, no inline styles: CSP style-src 'self').
 // Bump the version in the path when the CSS changes, so the year-long cache never serves old CSS.
 
-export const STYLESHEET_PATH = "/static/app.v43.css";
+export const STYLESHEET_PATH = "/static/app.v44.css";
 
 /** Closes an open menu (Tools, New, account) on a click outside it or Esc. The menus work without it. */
 export const MENU_SCRIPT_PATH = "/static/menu.v1.js";
@@ -155,7 +155,8 @@ meter{width:100%;height:20px}
 .menu>.menu-list.grouped{min-width:290px}
 .purpose{display:inline-block;margin:0 0 8px;padding:4px 12px;border-radius:999px;background:var(--accent-soft);color:var(--fg);font-size:.9rem}
 .menu-list .note{margin:0;padding:6px 12px}
-.menu-list ul{list-style:none;padding:0;margin:0}.menu-list .sub a{padding-left:28px;min-height:36px}.menu-list .sub a::before{content:"↳" / "";color:var(--muted);margin-left:-16px}
+.menu-list ul{list-style:none;padding:0;margin:0}.menu-list .all{border-top:1px solid var(--line);margin-top:4px;padding-top:4px}
+.menu-list .sub a{padding-left:28px;min-height:36px}.menu-list .sub a::before{content:"↳" / "";color:var(--muted);margin-left:-16px}
 .menu-list .group-h{display:block;font-size:.75rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:10px 12px 2px}
 .menu-list.grouped>li+li{border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
 .menu-list .sep{border-top:1px solid var(--line);margin-top:4px;padding-top:4px}
@@ -387,7 +388,7 @@ fieldset.goal-check input[type=text]{width:100%}
 .toc{list-style:none;counter-reset:toc;padding:0;margin:12px 0 10px;border-top:1px solid var(--line)}
 .toc li{counter-increment:toc;border-bottom:1px solid var(--line)}
 .toc a{display:flex;align-items:baseline;gap:10px;padding:11px 6px;text-decoration:none;color:var(--fg)}
-.toc a::before{content:counter(toc) / "";color:var(--muted);min-width:1.4em;text-align:right;font-variant-numeric:tabular-nums}
+.toc a::before{content:counter(toc);content:counter(toc) / "";color:var(--muted);min-width:1.4em;text-align:right;font-variant-numeric:tabular-nums}
 .toc a:hover,.toc a:focus-visible{background:color-mix(in srgb,var(--accent) 10%,transparent)}
 .toc a:hover .toc-t{text-decoration:underline}
 .toc-t{color:var(--accent)}

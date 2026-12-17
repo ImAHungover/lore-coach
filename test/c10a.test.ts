@@ -80,10 +80,21 @@ describe("navigation and the new pages", () => {
     expect(bar.match(/href="\/results"/g)).toHaveLength(1);
     expect(bar).not.toContain('<a href="/results">My results</a>'); // not as a top-bar link
     expect(html.split('class="tabs"')[1]).toContain('href="/readings"');
-    expect(html.split('class="tabs"')[1]).not.toContain('href="/history"'); // History moved to More
+    expect(html.split('class="tabs"')[1]).not.toContain('href="/history"');
+    // Programmes has its own top-bar menu, one line per programme, then the overview (owner, 2026-12-17).
+    expect(bar).toContain('<summary>Programmes</summary><ul class="menu-list"><li><a href="/programme/start-4w"><span class="tool"><span>Starter programme</span></span></a></li><li><a href="/programme/mindful-6w">');
+    expect(bar).toContain('<li class="all"><a href="/programme">All programmes</a></li>');
+    expect(bar.split("<summary>Tools</summary>")[1]).not.toContain('href="/programme'); // not in Tools any more
+    // History is Calendar's third view: not in the bar or on More; its page marks Calendar.
+    expect(bar).not.toContain('href="/history"');
+    const hist = await page(b, "/history");
+    expect(hist).toContain('<a href="/calendar" aria-current="page">Calendar</a>');
+    expect(hist.split('class="tabs"')[1]).toContain('<a href="/calendar" aria-current="page">');
+    expect(await page(b, "/programme/mindful-6w")).toContain('<summary class="current">Programmes</summary>');
     const more = await page(b, "/more");
     expect(more).toContain('href="/results"');
-    expect(more).toContain('<a href="/history">History</a>');
+    expect(more).not.toContain('<a href="/history">History</a>');
+    expect(more).toContain('<span>Mindfulness</span> <span class="hint">6 weeks</span>');
     // The desktop Tools menu has names only; the More page keeps the hints.
     expect(bar).not.toContain('class="hint"');
     expect(more).toContain('class="hint"');
@@ -117,7 +128,7 @@ describe("navigation and the new pages", () => {
       expect(html, p).not.toMatch(/\sstyle=/);
     }
     expect(STYLESHEET).toContain(".w85{width:85%}");
-    expect(STYLESHEET_PATH).toBe("/static/app.v43.css");
+    expect(STYLESHEET_PATH).toBe("/static/app.v44.css");
     // Phones and narrow windows get the tab bar below 1000px, and one "+ New" (review 2026-12-17).
     expect(STYLESHEET).toContain("@media (max-width:1000px){\n.primary,.top .new-menu,");
     expect(STYLESHEET).toContain("@media (max-width:1000px){.grid-2,"); // one column at the same width
@@ -132,7 +143,7 @@ describe("navigation and the new pages", () => {
     expect(STYLESHEET).toContain(".top .menu{display:grid;grid-template-rows:auto 0;margin:0}");
   });
 
-  it("Month · Week · List is on all three views, with the current one marked, so each can switch back", async () => {
+  it("Month · Week · History is on all three views, with the current one marked, so each can switch back", async () => {
     const b = await signedIn();
     for (const [p, current] of [["/calendar", "/calendar"], ["/week", "/week"], ["/history", "/history"]] as const) {
       const html = await page(b, p);
@@ -142,6 +153,7 @@ describe("navigation and the new pages", () => {
       expect(nav, p).toContain('href="/history"');
       expect(nav.match(/aria-current="true"/g)?.length, p).toBe(1);
       expect(nav, p).toContain(`<a href="${current}" aria-current="true">`);
+      expect(nav, p).toContain(">History</a>"); // the list view is History (owner, 2026-12-17)
     }
   });
 

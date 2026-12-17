@@ -1147,3 +1147,18 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   Older/Newer bar matches v39 again). Left from that check and then fixed: tab labels were cut on both sides at
   320px (now one label span with an ellipsis, "Olvasmá…" at 320px in HU), and the unused `readings.more` text was
   removed. Stylesheet v42 (v40 and v41 never shipped).
+- **2026-12-17: release prepared** (not deployed). In it, since b0e708d (Worker 1c15bace): f077a7b (email box),
+  1fcc769 (R1 Readings), 0579693 (R2a programmes, migration 0007), 242589b (R2b catch-ups, migration 0008), bfa7a96
+  (UX redesign, stylesheet v42). Production has 0001–0006; `npm run db:migrate:prod` then `npm run deploy`, back to
+  back. 390 tests; predeploy guard and a dry-run bundle pass, no new bindings. Privacy section live on Lore Online
+  (2026-12-17). Pre-deploy review (coach-reviewer, Opus, high): **ready**, no blocker or major. Accepted minors: in
+  the seconds between migrate and deploy the old code can't start a programme (500); a programme tab opened before
+  the deploy gets a 404 on its old buttons (reload fixes it); no test yet for a programme reminder with
+  `programme = NULL` (only the old code writes one, and the new code reads it as the start programme). Rollback after
+  0007 is the old Worker plus D1 Time Travel, not a Worker rollback alone. Not tested: a real programme reminder email,
+  Safari, a screen reader, light mode on the new pages, the German texts.
+- **2026-12-17: deployed** on the owner's "Deploy now": migrations 0007 and 0008 on the EU database, then bfa7a96
+  as Worker 481b928b (R1, R2a, R2b, the UX redesign and f077a7b). Checked live: https 200 with CSP, HSTS and
+  `no-store`; `/health` ok; the dev stub 404; `app.v42.css` served; http goes to https; `/readings`, a reading and
+  `/week` send signed-out visitors to sign-in (one request right after the upload still met the old version and got a
+  404). Not yet verified live: the owner's sign-in, a programme, a catch-up, readings, a programme reminder email.

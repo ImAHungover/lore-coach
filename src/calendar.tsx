@@ -337,9 +337,16 @@ views.get("/more", async (c) => {
   return c.html(
     <Layout lang={lang} t={t} title={t("nav.more")} path="/more" account={account} csrf={csrf}>
       <h1>{t("nav.more")}</h1>
+      <div class="sheet">
+        <ul class="menu-list">
+          <li>
+            <a href="/history">{t("nav.history")}</a>
+          </li>
+        </ul>
+      </div>
       <h2>{t("nav.tools")}</h2>
       <div class="sheet">
-        <ToolList t={t} results id="more-tools" />
+        <ToolList t={t} id="more-tools" />
       </div>
       <h2>{t("more.account")}</h2>
       <div class="sheet">

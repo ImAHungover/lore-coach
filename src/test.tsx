@@ -61,10 +61,16 @@ function NotValidated({ itemLang }: { itemLang: Lang }) {
 async function intro(c: Context<AppEnv>, restarted: boolean) {
   const { lang, t, account } = frame(c);
   const csrf = await formToken(c, c.get("sessionHash") as string);
+  const taken = await c.env.DB.prepare("SELECT 1 FROM big5_results WHERE account_id = ? LIMIT 1").bind(account.account_id).first();
   return c.html(
     <Layout lang={lang} t={t} title={t("test.title")} path="/test" account={account} csrf={csrf} crisis>
       <h1>{t("test.title")}</h1>
       <Purpose t={t} hint="test" />
+      {taken ? (
+        <p>
+          <a href="/results">{t("nav.results")} →</a>
+        </p>
+      ) : null}
       {restarted ? (
         <p class="error" role="alert">
           {t("test.restart")}

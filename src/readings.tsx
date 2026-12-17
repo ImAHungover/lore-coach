@@ -5,6 +5,7 @@ import type { Child } from "hono/jsx";
 import type { AppEnv } from "./http";
 import { fill, translator, type T } from "./i18n";
 import { Layout } from "./layout";
+import { PROGRAMMES } from "./programme-data";
 import { readingOf, readingsOf, searchReadings, topicOf, topicsOf, MAX_QUERY, type Reading } from "./readings-data";
 import { ReadingFigure } from "./readings-figures";
 import { formToken, type Account } from "./session";
@@ -81,9 +82,7 @@ readings.get("/", (c) => {
       ) : (
         topicsOf(lang).map((topic) => (
           <section aria-labelledby={`topic-${topic.key}`}>
-            <h2 id={`topic-${topic.key}`}>
-              <a href={`/readings/topic/${topic.key}`}>{topic.name}</a>
-            </h2>
+            <h2 id={`topic-${topic.key}`}>{topic.name}</h2>
             <p class="muted">{topic.line}</p>
             <ReadingList t={t} list={readingsOf(lang).filter((r) => r.topic === topic.key)} />
           </section>
@@ -93,24 +92,10 @@ readings.get("/", (c) => {
   );
 });
 
+// Topic pages were folded into the Readings page (owner, 2026-12-17): old links land on the topic there.
 readings.get("/topic/:key", (c) => {
-  const lang = c.get("lang");
-  const t = translator(lang);
-  const topic = topicOf(lang, c.req.param("key"));
-  if (!topic) return c.notFound();
-  return page(
-    c,
-    topic.name,
-    `/readings/topic/${topic.key}`,
-    <>
-      <p class="note">
-        <a href="/readings">{t("nav.readings")}</a>
-      </p>
-      <h1>{topic.name}</h1>
-      <p class="lead">{topic.line}</p>
-      <ReadingList t={t} list={readingsOf(lang).filter((r) => r.topic === topic.key)} />
-    </>,
-  );
+  const topic = topicOf(c.get("lang"), c.req.param("key"));
+  return topic ? c.redirect(`/readings#topic-${topic.key}`, 301) : c.notFound();
 });
 
 readings.get("/:slug", (c) => {
@@ -118,21 +103,23 @@ readings.get("/:slug", (c) => {
   const t = translator(lang);
   const r = readingOf(lang, c.req.param("slug"));
   if (!r) return c.notFound();
-  const topic = topicOf(lang, r.topic);
-  const others = readingsOf(lang).filter((o) => o.topic === r.topic && o.slug !== r.slug);
+  // Previous and next within the topic, in the topic's order (the programme weeks follow it).
+  const inTopic = readingsOf(lang).filter((o) => o.topic === r.topic);
+  const at = inTopic.findIndex((o) => o.slug === r.slug);
+  const prev = inTopic[at - 1];
+  const next = inTopic[at + 1];
+  // The programme week this reading opens, if any.
+  const week = PROGRAMMES.flatMap((p) => p.text(lang).weeks.map((w, i) => ({ p, n: i + 1, reading: w.reading }))).find((w) => w.reading === r.slug);
   return page(
     c,
     r.title,
     `/readings/${r.slug}`,
     <article class="reading">
       <p class="note">
-        <a href="/readings">{t("nav.readings")}</a>
-        {topic ? (
-          <>
-            {" · "}
-            <a href={`/readings/topic/${topic.key}`}>{topic.name}</a>
-          </>
-        ) : null}
+        <a href="/readings">
+          <span aria-hidden="true">← </span>
+          {t("nav.readings")}
+        </a>
       </p>
       <h1>{r.title}</h1>
       <p class="lead">{r.summary}</p>
@@ -160,11 +147,34 @@ readings.get("/:slug", (c) => {
           ))}
         </ul>
       </section>
-      {others.length ? (
-        <section aria-labelledby="more-h">
-          <h2 id="more-h">{t("readings.more")}</h2>
-          <ReadingList t={t} list={others} />
-        </section>
+      {week ? (
+        <p class="note">
+          <a href={`/programme/${week.p.slug}`}>{fill(t("readings.inProgramme"), { n: String(week.n), name: t(week.p.short) })}</a>
+        </p>
+      ) : null}
+      {prev || next ? (
+        <nav class="read-nav" aria-label={t("readings.prevNext")}>
+          {prev ? (
+            <a href={`/readings/${prev.slug}`} rel="prev">
+              <span class="note">{t("readings.prev")}</span>
+              <span>
+                <span aria-hidden="true">← </span>
+                {prev.title}
+              </span>
+            </a>
+          ) : (
+            <span></span>
+          )}
+          {next ? (
+            <a href={`/readings/${next.slug}`} rel="next" class="next">
+              <span class="note">{t("readings.next")}</span>
+              <span>
+                {next.title}
+                <span aria-hidden="true"> →</span>
+              </span>
+            </a>
+          ) : null}
+        </nav>
       ) : null}
     </article>,
   );

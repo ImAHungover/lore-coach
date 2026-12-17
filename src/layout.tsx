@@ -79,12 +79,12 @@ export function Layout(props: {
               <a href="/history" aria-current={section === "history" ? "page" : undefined}>
                 {t("nav.history")}
               </a>
-              <a href="/results" aria-current={section === "results" ? "page" : undefined}>
-                {t("nav.results")}
+              <a href="/readings" aria-current={section === "readings" ? "page" : undefined}>
+                {t("nav.readings")}
               </a>
               <details class="menu">
                 <summary class={section === "tools" ? "current" : undefined}>{t("nav.tools")}</summary>
-                <ToolList t={t} />
+                <ToolList t={t} hints={false} />
               </details>
             </nav>
           ) : null}
@@ -116,23 +116,23 @@ export function Layout(props: {
           <nav class="tabs" aria-label={t("nav.main")}>
             <a href="/" aria-current={section === "today" ? "page" : undefined}>
               <span class="ic" aria-hidden="true">⌂</span>
-              {t("nav.today")}
+              <span class="lbl">{t("nav.today")}</span>
             </a>
             <a href="/calendar" aria-current={section === "calendar" ? "page" : undefined}>
               <span class="ic" aria-hidden="true">▦</span>
-              {t("nav.calendar")}
+              <span class="lbl">{t("nav.calendar")}</span>
             </a>
             <a href="/new" class="plus" aria-current={section === "new" ? "page" : undefined}>
               <span class="ic" aria-hidden="true">+</span>
-              {t("nav.new")}
+              <span class="lbl">{t("nav.new")}</span>
             </a>
-            <a href="/history" aria-current={section === "history" ? "page" : undefined}>
-              <span class="ic" aria-hidden="true">☰</span>
-              {t("nav.history")}
+            <a href="/readings" aria-current={section === "readings" ? "page" : undefined}>
+              <span class="ic" aria-hidden="true">❦</span>
+              <span class="lbl">{t("nav.readings")}</span>
             </a>
-            <a href="/more" aria-current={section === "tools" || section === "results" || section === "more" ? "page" : undefined}>
+            <a href="/more" aria-current={section === "tools" || section === "history" || section === "more" ? "page" : undefined}>
               <span class="ic" aria-hidden="true">⋯</span>
-              {t("nav.more")}
+              <span class="lbl">{t("nav.more")}</span>
             </a>
           </nav>
         ) : null}
@@ -154,8 +154,7 @@ export function sectionOf(path: string): string {
   if (path.startsWith("/history")) return "history";
   if (path === "/new") return "new";
   if (path === "/more") return "more";
-  // The Big Five: the test's results and each result are "My results" in the top bar.
-  if (path === "/results" || path.startsWith("/results/") || path.startsWith("/results?")) return "results";
+  if (path === "/readings" || path.startsWith("/readings/") || path.startsWith("/readings?")) return "readings";
   // A thought record opened from History belongs to History.
   if (/^\/thoughts\/[A-Za-z0-9_-]{22}$/.test(path)) return "history";
   return "tools";
@@ -182,25 +181,25 @@ export function LangLinks({ lang, next }: { lang: Lang; next: string }) {
 }
 
 /**
- * The Tools menu, grouped: Write, Grow, Know yourself, Learn, then Reminders on its own. Each group is a list named by
- * its heading. My results is in the top bar; the phone's More page (no top bar) lists it here too.
+ * The Tools menu, grouped: Write, Grow, Know yourself, then Reminders on its own. Each group is a list named by its
+ * heading. My results sits under the test (owner, 2026-12-17). The desktop dropdown shows names only (`hints={false}`);
+ * the phone's More page shows the hints.
  * `id` keeps the headings' ids apart when the menu is on a page twice (top bar and More).
  */
-export function ToolList({ t, results = false, id = "tools" }: { t: T; results?: boolean; id?: string }) {
+export function ToolList({ t, hints = true, id = "tools" }: { t: T; hints?: boolean; id?: string }) {
   // Each tool: address, name, and a short hint saying what it is for (owner, 2026-12-04).
-  const groups: [MsgKey, [string, MsgKey, MsgKey][]][] = [
+  const groups: [MsgKey, [string, MsgKey, MsgKey, boolean?][]][] = [
     ["tools.write", [["/journal", "nav.journal", "hint.journal"], ["/thoughts", "nav.thoughts", "hint.thoughts"]]],
     ["tools.grow", [["/programme", "nav.programme", "hint.programme"], ["/goals", "nav.goals", "hint.goals"], ["/week", "nav.week", "hint.week"]]],
     [
       "tools.know",
       [
         ["/test", "nav.test", "hint.test"],
-        ...(results ? [["/results", "nav.results", "hint.results"] as [string, MsgKey, MsgKey]] : []),
+        ["/results", "nav.results", "hint.results", true],
         ["/values", "nav.values", "hint.values"],
         ["/shield", "nav.shield", "hint.shield"],
       ],
     ],
-    ["tools.learn", [["/readings", "nav.readings", "hint.readings"]]],
   ];
   return (
     <ul class="menu-list grouped">
@@ -210,12 +209,17 @@ export function ToolList({ t, results = false, id = "tools" }: { t: T; results?:
             {t(head)}
           </span>
           <ul aria-labelledby={`${id}-g${i + 1}`}>
-            {links.map(([href, label, hint]) => (
-              <li>
+            {links.map(([href, label, hint, sub]) => (
+              <li class={sub ? "sub" : undefined}>
                 <a href={href}>
                   <span class="tool">
-                    <span>{t(label)}</span>{" "}
-                    <span class="hint">{t(hint)}</span>
+                    <span>{t(label)}</span>
+                    {hints ? (
+                      <>
+                        {" "}
+                        <span class="hint">{t(hint)}</span>
+                      </>
+                    ) : null}
                   </span>
                 </a>
               </li>
@@ -226,8 +230,13 @@ export function ToolList({ t, results = false, id = "tools" }: { t: T; results?:
       <li>
         <a href="/reminders">
           <span class="tool">
-            <span>{t("nav.reminders")}</span>{" "}
-            <span class="hint">{t("hint.reminders")}</span>
+            <span>{t("nav.reminders")}</span>
+            {hints ? (
+              <>
+                {" "}
+                <span class="hint">{t("hint.reminders")}</span>
+              </>
+            ) : null}
           </span>
         </a>
       </li>
@@ -272,9 +281,6 @@ export function AccountList({ t, csrf, name }: { t: T; csrf: string; name: strin
       <li class="note">{name}</li>
       <li>
         <a href="/settings">{t("home.settings")}</a>
-      </li>
-      <li>
-        <a href="/reminders">{t("nav.reminders")}</a>
       </li>
       <li>
         <a href="/my-data">{t("mydata.title")}</a>

@@ -91,7 +91,13 @@ describe("readings pages", () => {
     expect(page).toContain("Segal, Z. V.");
     expect(page).toContain('class="crisis"');
     expect(page).not.toMatch(/\sstyle=/);
-    expect((await b.fetch("/readings/topic/mindfulness")).status).toBe(200);
+    // Topic pages were folded into the list: old links land on the topic there.
+    const topic = await b.fetch("/readings/topic/mindfulness");
+    expect([topic.status, topic.headers.get("location")]).toEqual([301, "/readings#topic-mindfulness"]);
+    // Previous / next within the topic, and the programme week this reading opens.
+    expect(page).toMatch(/<nav class="read-nav" aria-label="Previous and next readings"><a href="\/readings\/mindful-thoughts" rel="prev">[\s\S]*?<a href="\/readings\/mindful-everyday" rel="next"/);
+    expect(page).toContain('<a href="/programme/mindful-6w">Week 4 of Mindfulness</a>');
+    expect(page).not.toContain("More on this topic</h2>");
     expect((await b.fetch("/readings/nope")).status).toBe(404);
     expect((await b.fetch("/readings/topic/nope")).status).toBe(404);
   });

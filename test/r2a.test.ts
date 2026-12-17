@@ -81,8 +81,8 @@ describe("several programmes at once (R2a)", () => {
 
     // Today: one row per running programme, with its name and day.
     const today = await (await b.fetch("/")).text();
-    expect(today).toContain("4-week start programme, day 1:");
-    expect(today).toContain("Mindfulness in practice, 6 weeks, day 1:");
+    expect(today).toContain("Starter programme · day 1");
+    expect(today).toContain("Mindfulness · day 1");
 
     await post(b, "/programme/start-4w/stop");
     expect((await row(START.id))!.stopped_at).toBeGreaterThan(0);

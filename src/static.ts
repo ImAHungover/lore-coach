@@ -1,7 +1,7 @@
 // The one stylesheet, served by the Worker (no CDN, no inline styles: CSP style-src 'self').
 // Bump the version in the path when the CSS changes, so the year-long cache never serves old CSS.
 
-export const STYLESHEET_PATH = "/static/app.v39.css";
+export const STYLESHEET_PATH = "/static/app.v42.css";
 
 /** Closes an open menu (Tools, New, account) on a click outside it or Esc. The menus work without it. */
 export const MENU_SCRIPT_PATH = "/static/menu.v1.js";
@@ -155,7 +155,7 @@ meter{width:100%;height:20px}
 .menu>.menu-list.grouped{min-width:290px}
 .purpose{display:inline-block;margin:0 0 8px;padding:4px 12px;border-radius:999px;background:var(--accent-soft);color:var(--fg);font-size:.9rem}
 .menu-list .note{margin:0;padding:6px 12px}
-.menu-list ul{list-style:none;padding:0;margin:0}
+.menu-list ul{list-style:none;padding:0;margin:0}.menu-list .sub a{padding-left:28px;min-height:36px}.menu-list .sub a::before{content:"↳" / "";color:var(--muted);margin-left:-16px}
 .menu-list .group-h{display:block;font-size:.75rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:10px 12px 2px}
 .menu-list.grouped>li+li{border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
 .menu-list .sep{border-top:1px solid var(--line);margin-top:4px;padding-top:4px}
@@ -284,16 +284,18 @@ a.row-title:hover{text-decoration:underline}
 /* Header menus take no page margin (details{margin-bottom} would lift Tools 6px off the links' line), and an open <details> must not grow (Firefox lays its content out as a row of its own): the summary is the only
    row with height, so Tools stays level with the links beside it and the list hangs below it. */
 .top .menu{display:grid;grid-template-rows:auto 0;margin:0}.top .menu>summary:not(.avatar){display:block}.primary>a{display:block}
+.read-nav{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 0}.read-nav a{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);text-decoration:none}.read-nav .next{text-align:right}
 .more-langs{display:flex;gap:16px;padding:10px 12px}
 .tabs{display:none}
-@media (max-width:900px){.grid-2,.cal-layout,.entry-layout{grid-template-columns:1fr}.hist-layout{grid-template-columns:1fr;gap:8px}}
-@media (max-width:720px){
-.primary,.new-menu,.signed-in .right>.langs{display:none}
+@media (max-width:1000px){.grid-2,.cal-layout,.entry-layout{grid-template-columns:1fr}.hist-layout{grid-template-columns:1fr;gap:8px}}
+@media (max-width:1000px){
+.primary,.top .new-menu,.signed-in .right>.langs{display:none}
 .top{padding:10px 16px}
 main.wide,.bottom.wide{padding-left:16px;padding-right:16px}
 body{padding-bottom:76px}
-.tabs{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;bottom:0;left:0;right:0;z-index:30;background:var(--surface);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
-.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.7rem;color:var(--muted);text-decoration:none;padding:4px 0;min-height:44px}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;bottom:0;left:0;right:0;z-index:30;background:var(--surface);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.7rem;min-width:0;color:var(--muted);text-decoration:none;padding:4px 0;min-height:44px}
+.tabs .lbl{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tabs .ic{font-size:1.2rem;line-height:1.2}
 .tabs [aria-current]{color:var(--accent);font-weight:700}
 .tabs .plus .ic{width:44px;height:44px;margin-top:-18px;border-radius:50%;background:var(--accent);color:var(--accent-fg);display:grid;place-items:center;font-size:1.6rem;box-shadow:0 2px 8px rgb(0 0 0/.2)}

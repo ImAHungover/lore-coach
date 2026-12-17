@@ -1109,3 +1109,41 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   sign-in redirects, an unreadable catch-up and old or stopped runs. **Before deploy:** the owner checks the catch-up
   texts and the privacy/DPIA wording; Lore Online republishes Coach's privacy section (programmes plural, catch-ups,
   their encryption). Not tested: phone width, HU/DE pages in the browser.
+- **2026-12-17: privacy and DPIA wording for R2a and R2b approved by the owner** ("yes, approved"): programmes in the
+  plural, the 6-week mindfulness programme, weekly catch-ups and their encryption (`docs/privacy-coach.md`,
+  `docs/dpia.md` as of 242589b). Sent to Lore Online to republish Coach's section (EN verbatim, HU/DE checked by the
+  Coach session, then the owner's OK on their version).
+- **2026-12-17: Lore Online published Coach's updated privacy section** (EN verbatim; HU/DE checked by the Coach
+  session, three fixes; the owner: "looks good"): `/privacy` dated 2026-12-17 in EN/HU/DE, checked live by the Coach
+  session (Lore Online Worker b5c29143, commit 4643805). R2a/R2b no longer wait on Lore Online; they still wait for the
+  owner's check of the mindfulness practices and catch-up texts, the pre-deploy review and the owner's word.
+- **2026-12-17: the owner checked the R1 readings: "readings are ok"** (texts). The owner wants to rethink the UX
+  design of the layout next (open).
+- **2026-12-17: the owner checked the mindfulness programme texts: "mindfulness texts are ok too"** (EN/HU practices,
+  care text, catch-up questions). R1, R2a and R2b now wait only for the pre-deploy review and the owner's word
+  (German texts still unchecked, as for the rest of Coach).
+- **2026-12-17: UX review of navigation, menus, Today and readings** (owner's request; independent reviewer, Opus,
+  high; desktop, 721px and 375px, DE/HU, dark). Findings: the Tools menu is taller than the screen (hints under every
+  item); the top bar overflows between 721 and ~1000px; "+ New" shows twice on phones (bug); Reminders twice on More;
+  programme rows on Today carry the whole task (two lines, cut off); readings have a long "More on this topic" list and
+  separate topic pages. **Owner's choices:** My results into Tools, Readings into the main bar; on phones Readings
+  replaces History in the bottom bar; hint lines only on the phone's More page (desktop Tools menu names only); remove
+  the topic pages (previous / next within a topic, one "← Readings" link). Open: Today rows option A (short name and
+  day) or B (plus the task on one line). Not built yet.
+- **2026-12-17: UX redesign built** (owner: "Yes, apply it", after before/after pictures of a trial copy and one
+  change: My results back under the Big Five test), not committed. Top bar Today · Calendar · History · Readings ·
+  Tools; My results sits in Tools under Personality test (↳), and the test page links to it; desktop Tools menu names
+  only, short hints on the phone's More page and as each tool's start-page line (shortened EN/HU/DE); phone tab bar
+  Today · Calendar · + · Readings · More, History first on More; phone layout below 1000px (the bar overflowed at
+  721–1000px), one "+ New" on phones (bug), Reminders no longer twice; Today's programme rows show the short name and
+  day (option A: "Mindfulness · day 9", `programme.short.*`); readings: one "← Readings" link, previous / next within
+  the topic, a link to the programme week; topic pages removed (301 to the list's anchor, unknown 404). Stylesheet v42.
+  390 tests; browser check (desktop HU, phone 375px, 950px). Review (coach-reviewer, Opus, high): **fix first**: one
+  major (the readings nav reused `.prev-next` and broke the Older/Newer bar on entry pages) and minors (one-column
+  layouts at the same 1000px, a silent "↳", the nav's own label and hidden arrows, wording: "Starter programme",
+  DE "Vorheriges"/"{name}, Woche {n}", HU "Eredményeid időrendben", shorter readings hint; even tab columns); all
+  fixed. Not tested: light mode, keyboard only, 320px, Safari, a screen reader.
+- **2026-12-17: UX redesign re-checked by the reviewer: ready.** The major fix was reproduced in WebKit (the
+  Older/Newer bar matches v39 again). Left from that check and then fixed: tab labels were cut on both sides at
+  320px (now one label span with an ellipsis, "Olvasmá…" at 320px in HU), and the unused `readings.more` text was
+  removed. Stylesheet v42 (v40 and v41 never shipped).

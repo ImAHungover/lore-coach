@@ -74,18 +74,32 @@ describe("navigation and the new pages", () => {
       expect(html, href).toContain(`href="${href}"`);
     }
     expect(html).toContain('<a href="/calendar" aria-current="page">Calendar</a>');
-    // My results sits in the top bar (not twice: the Tools menu leaves it out); the phone's More page lists it.
-    expect(html.split('class="primary"')[1]!.split("</nav>")[0]!.match(/href="\/results"/g)).toHaveLength(1);
+    // Readings sits in the top bar and the phone tab bar; My results sits in Tools, under the test (owner, 2026-12-17).
+    const bar = html.split('class="primary"')[1]!.split("</nav>")[0]!;
+    expect(bar).toContain('<a href="/readings">Readings</a>');
+    expect(bar.match(/href="\/results"/g)).toHaveLength(1);
+    expect(bar).not.toContain('<a href="/results">My results</a>'); // not as a top-bar link
+    expect(html.split('class="tabs"')[1]).toContain('href="/readings"');
+    expect(html.split('class="tabs"')[1]).not.toContain('href="/history"'); // History moved to More
     const more = await page(b, "/more");
     expect(more).toContain('href="/results"');
+    expect(more).toContain('<a href="/history">History</a>');
+    // The desktop Tools menu has names only; the More page keeps the hints.
+    expect(bar).not.toContain('class="hint"');
+    expect(more).toContain('class="hint"');
+    // Reminders is in Tools, not again in the account menu.
+    expect(more.split(`id="more-tools-g1"`)[1]!.match(/href="\/reminders"/g)).toHaveLength(1);
     // Tools is grouped: Write, Grow, Know yourself (each a list named by its heading), then Reminders.
     expect(html).toContain('<span class="group-h" id="tools-g1">Write</span><ul aria-labelledby="tools-g1">');
     expect(html).toContain('aria-labelledby="tools-g3"><li><a href="/test"><span class="tool"><span>Personality test</span>');
-    expect(html).not.toMatch(/aria-labelledby="tools-g3">[\s\S]*?href="\/results"[\s\S]*?<\/ul>/); // results only on More
+    expect(html).toContain('<li class="sub"><a href="/results"><span class="tool"><span>My results</span>');
     expect(more).toContain('<span class="group-h" id="more-tools-g3">Know yourself</span>');
     expect(more.match(/id="tools-g1"/g)).toHaveLength(1);
     const rid1 = await big5(ALICE.sub, Date.now() - 60_000);
-    expect(await page(b, `/results/${rid1}`)).toContain('<a href="/results" aria-current="page">My results</a>');
+    // Results pages belong to Tools; the test page links to them once a test is taken.
+    expect(await page(b, `/results/${rid1}`)).toContain('<summary class="current">Tools</summary>');
+    expect(await page(b, "/test")).toContain('<a href="/results">My results →</a>');
+    expect(await page(b, "/readings")).toContain('<a href="/readings" aria-current="page">Readings</a>');
     expect(html).toContain('action="/auth/sign-out"');
     expect(html).toContain(`<script src="${MENU_SCRIPT_PATH}" defer=""></script>`);
     const js = await b.fetch(MENU_SCRIPT_PATH);
@@ -103,7 +117,13 @@ describe("navigation and the new pages", () => {
       expect(html, p).not.toMatch(/\sstyle=/);
     }
     expect(STYLESHEET).toContain(".w85{width:85%}");
-    expect(STYLESHEET_PATH).toBe("/static/app.v39.css");
+    expect(STYLESHEET_PATH).toBe("/static/app.v42.css");
+    // Phones and narrow windows get the tab bar below 1000px, and one "+ New" (review 2026-12-17).
+    expect(STYLESHEET).toContain("@media (max-width:1000px){\n.primary,.top .new-menu,");
+    expect(STYLESHEET).toContain("@media (max-width:1000px){.grid-2,"); // one column at the same width
+    // The entry pages' Older/Newer bar keeps its one rule; the readings use their own (review 2026-12-17).
+    expect(STYLESHEET).not.toMatch(/\.prev-next\{display:grid/);
+    expect(STYLESHEET).toContain(".read-nav{display:grid");
     // The reminder email box looks like the text boxes: full width, page font (an iPhone zooms in under 16px).
     expect(STYLESHEET).toContain("input[type=text],input[type=email],input[type=search],textarea{font:inherit;width:100%;");
     // Buttons in a row share its height; plain links in it stay centred (review 2026-12-13).
@@ -127,19 +147,18 @@ describe("navigation and the new pages", () => {
 
   it("each tool says what it is for: in the Tools menu, on the phone's More page and under its page heading", async () => {
     const b = await signedIn();
-    const home = await page(b, "/");
-    for (const hint of ["Notice the good bits of your day.", "A nudge at the times you pick.", "See where you sit on five big personality traits."]) {
-      expect(home).toContain(`<span class="hint">${hint}</span>`);
+    const more = await page(b, "/more");
+    for (const hint of ["Three good things a day", "Nudges at times you pick", "Five big traits, 50 questions", "Your results over time"]) {
+      expect(more).toContain(`<span class="hint">${hint}</span>`);
     }
-    expect(await page(b, "/more")).toContain('<span class="hint">Your test results, side by side over time.</span>');
     const pages: [string, string][] = [
-      ["/journal", "Notice the good bits of your day."],
-      ["/thoughts", "Untangle a tough moment and see it more fairly."],
-      ["/programme", "Guided weeks, one small step a day."],
-      ["/week", "Your week in one place, to look back on."],
-      ["/test", "See where you sit on five big personality traits."],
-      ["/results", "Your test results, side by side over time."],
-      ["/reminders", "A nudge at the times you pick."],
+      ["/journal", "Three good things a day"],
+      ["/thoughts", "Look again at a hard moment"],
+      ["/programme", "One small step a day"],
+      ["/week", "Look back on your week"],
+      ["/test", "Five big traits, 50 questions"],
+      ["/results", "Your results over time"],
+      ["/reminders", "Nudges at times you pick"],
     ];
     for (const [p, hint] of pages) expect(await page(b, p), p).toContain(`<p class="purpose">${hint}</p>`);
     // Only the start pages: the test's question pages don't repeat it.
@@ -174,7 +193,8 @@ describe("Today", () => {
     await gratitude(ALICE.sub, shiftDay(d, -1), ["<b>Sun</b>", "Tea"]);
     await reminder(ALICE.sub, "checkin", 64, "18:00");
     const html = await page(b, "/");
-    expect(html).toContain("4-week start programme, day 3:");
+    expect(html).toContain("Starter programme · day 3"); // short name and day, no task (owner, 2026-12-17)
+    expect(html).not.toContain("start programme, day 3:");
     expect(html).toContain("Three good things from today"); // gratitude not written today
     expect(html).toContain("Thought record: Big talk tomorrow");
     expect(html).toContain("1 of 4 done"); // programme, gratitude, the thought record (done), the Big Five test

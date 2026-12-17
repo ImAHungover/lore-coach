@@ -19,7 +19,7 @@ import { fill, translator, type MsgKey } from "./i18n";
 import { shiftDay, todayIn } from "./journal";
 import { Layout } from "./layout";
 import { dayOf } from "./programme";
-import { isDone, taskOf } from "./programme-data";
+import { isDone } from "./programme-data";
 import { quarterOf, quarterStart, REVIEW_LATE_DAYS, reviewOpen, shiftQuarter } from "./goals-data";
 import { retakeDate } from "./schedule";
 import { formToken, type Account } from "./session";
@@ -83,7 +83,7 @@ export async function todayPage(c: Context<AppEnv>) {
     const done = isDone(r.done_days, day);
     todos.push({
       done,
-      title: fill(t("dash.todo.programme"), { name: t(r.p.name), n: String(day), task: taskOf(r.p, lang, day) }),
+      title: fill(t("dash.todo.programme"), { name: t(r.p.short), n: String(day) }),
       meta: t(done ? "dash.todo.programmeDone" : "dash.todo.programmeOpen"),
       href: `/programme/${r.p.slug}`,
       action: "dash.action.open",

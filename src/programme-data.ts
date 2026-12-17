@@ -8,7 +8,7 @@ export const DAYS_PER_WEEK = 7;
 
 export type ProgrammeText = { welcome: string; weeks: { title: string; intro: string; reading?: string; tasks: string[] }[]; finished: string };
 /** `catchups`: topic programmes (weeks with a reading) have a weekly catch-up (R2b); the start programme has none. */
-export type Programme = { id: string; slug: string; weeks: number; days: number; name: MsgKey; catchups: boolean; text: (lang: Lang) => ProgrammeText };
+export type Programme = { id: string; slug: string; weeks: number; days: number; name: MsgKey; short: MsgKey; catchups: boolean; text: (lang: Lang) => ProgrammeText };
 
 /** Every programme, in the order they are offered. */
 export const PROGRAMMES: Programme[] = data.programmes.map((p) => ({
@@ -17,6 +17,7 @@ export const PROGRAMMES: Programme[] = data.programmes.map((p) => ({
   weeks: p.weeks,
   days: p.weeks * DAYS_PER_WEEK,
   name: `programme.name.${p.slug}` as MsgKey,
+  short: `programme.short.${p.slug}` as MsgKey,
   catchups: (p.text as Record<Lang, ProgrammeText>).en.weeks.some((w) => w.reading),
   text: (lang: Lang) => (p.text as Record<Lang, ProgrammeText>)[lang],
 }));

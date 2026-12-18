@@ -1228,3 +1228,9 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   (medium) and a second review next to `coach-reviewer` (high). Dry run on a throwaway branch (deleted, never pushed):
   plan check 102 s, review 115 s, `denied_actions` empty; a first review try failed on a refused read outside the repo,
   as designed. Neon gets Coach's public code and texts only.
+- **2026-12-18: German minutes fix and the Neon cycle deployed** (08ea5a0, Worker 8048c35e, no migrations). Pre-deploy
+  review of 92531a4..08ea5a0 by `coach-reviewer` (Opus, high) and Neon (high), merged: ready. Findings: stale status
+  lines in CLAUDE.md and this plan (confirmed, fixed here); the minutes test matches any ` N ` in day 1, not only the
+  reading time (confirmed, minor; all 36 day-1 tasks checked by hand, left as is); Neon could read `.dev.vars` or the
+  local database inside the repo (plausible; CLAUDE.md now names them as off limits). Live: 200 with CSP, HSTS and
+  no-store, `/health` ok, `/dev/oauth/authorize` 404, reading and programme pages redirect to sign-in.

@@ -17,7 +17,7 @@ keine Therapie.
 ## Woche 1: Was eine Grenze ist
 Diese Woche schaust du erst einmal hin, wo deine eigenen Grenzen liegen, bevor du etwas änderst.
 - reading: bound-what
-1. Lies „Was eine Grenze ist“ (etwa 3 Minuten).
+1. Lies „Was eine Grenze ist“ (etwa 4 Minuten).
 2. Denk an einen Moment aus letzter Zeit, in dem du Ja gesagt und danach einen Knoten im Bauch gespürt hast. Schreib eine Zeile dazu.
 3. Achte heute auf die Signale deines Körpers: ein enger Bauch, Unbehagen vor einem Anruf, Erschöpfung nach der Zeit mit jemandem. Einfach nur wahrnehmen.
 4. Schreib drei Grenzen auf, die du schon mühelos einhältst (zum Beispiel: abends keine beruflichen Nachrichten mehr). Sie zählen.
@@ -28,7 +28,7 @@ Diese Woche schaust du erst einmal hin, wo deine eigenen Grenzen liegen, bevor d
 ## Woche 2: Deine Bedürfnisse und Gefühle wahrnehmen
 Diese Woche übst du, dir selbst zuzuhören: was du fühlst und was du brauchst.
 - reading: bound-needs
-1. Lies „Deine Bedürfnisse und Gefühle wahrnehmen“ (etwa 3 Minuten).
+1. Lies „Deine Bedürfnisse und Gefühle wahrnehmen“ (etwa 4 Minuten).
 2. Halte heute dreimal für einen Atemzug inne und frag dich: „Was fühle ich? Was brauche ich?“ Je ein Wort genügt.
 3. Bevor du heute auf eine Bitte antwortest, spür zuerst kurz in deinen Körper: Hals, Bauch, Schultern. Was sagen sie dir?
 4. Nimm ein Gefühl von heute und frag dich, worauf es hinweist: Ruhe, Respekt, Freiraum, Hilfe, Fairness, Nähe?
@@ -61,7 +61,7 @@ Diese Woche übst du, von deiner Seite aus zu sprechen und ein kurzes, freundlic
 ## Woche 5: Bitten und bei Gegenwind ruhig bleiben
 Diese Woche übst du, klar zu bitten und bei deinem Anliegen zu bleiben, wenn dein Gegenüber dagegenhält.
 - reading: bound-ask
-1. Lies „Bitten und bei Gegenwind ruhig bleiben“ (etwa 3 Minuten).
+1. Lies „Bitten und bei Gegenwind ruhig bleiben“ (etwa 4 Minuten).
 2. Such dir eine kleine Bitte aus, die du vor dir herschiebst. Schreib sie mit den vier DEAR-Schritten auf.
 3. Kürze deine Bitte auf zwei oder drei Sätze und sag sie laut für dich allein.
 4. Bereite dich auf Gegenwind vor: Schreib einen Satz auf, der die andere Seite anerkennt und trotzdem bei deinem Punkt bleibt („Ich verstehe, dass …, und ich … trotzdem“).
@@ -72,7 +72,7 @@ Diese Woche übst du, klar zu bitten und bei deinem Anliegen zu bleiben, wenn de
 ## Woche 6: Grenzen in nahen Beziehungen – und wieder zueinanderfinden
 Diese Woche überlegst du dir eine kleine Grenze bei jemandem, der dir nahesteht, übst, nach einem schwierigen Gespräch wieder zueinanderzufinden, und wählst aus, was du mitnimmst.
 - reading: bound-close
-1. Lies „Grenzen in nahen Beziehungen – und wieder zueinanderfinden“ (etwa 3 Minuten).
+1. Lies „Grenzen in nahen Beziehungen – und wieder zueinanderfinden“ (etwa 4 Minuten).
 2. Denk an jemanden, der dir nahesteht, und an eine kleine Grenze, die euer Miteinander leichter machen würde. Schreib zuerst auf, was du an dieser Person schätzt.
 3. Formuliere die Grenze in einer Ich-Botschaft, die mit dem beginnt, was du schätzt: „Mir liegt viel an …, und ich werde … nicht.“
 4. Denk an ein Gespräch, das kürzlich schiefgelaufen ist. Schreib einen Satz auf, mit dem du wieder auf die andere Person zugehen könntest: „Das kam härter rüber, als ich es gemeint habe.“

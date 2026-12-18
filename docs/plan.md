@@ -1217,3 +1217,14 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   sentences, gender-neutral "dein Gegenüber"; the care sections now repeat "kein Kommunikationsproblem und nicht deine
   Schuld" with 112 and findahelpline.com. Checked here: structure, care text, DEAR, week 6 day 6, build and 392 tests.
   Still a draft for the owner's German check.
+- **2026-12-18: R3 deployed** on the owner's "Review, then deploy": 92531a4 as Worker f6f91720, no migration.
+  Pre-deploy review (coach-reviewer, Opus, high) of 71415e6..92531a4: ready after fixes, nothing unsafe; its one
+  minor (four German readings grew to 4 minutes after the Gemini pass while day 1 said "etwa 3 Minuten") fixed after
+  the deploy, with a test that each topic programme's day 1 names its reading's built minutes; not committed or
+  deployed yet. Checked live: https 200 with CSP, HSTS and no-store, `/health` ok, dev stub 404,
+  `/readings/bound-what` and `/programme/boundaries-6w` send signed-out visitors to sign-in.
+- **2026-12-18: development cycle with Neon set up** (owner's request): CLAUDE.md describes the 7 phases; Gemini 4
+  Neon (through Antigravity's `agy`, the user-level `ask-neon` skill, plan mode, read only) gives plan checks
+  (medium) and a second review next to `coach-reviewer` (high). Dry run on a throwaway branch (deleted, never pushed):
+  plan check 102 s, review 115 s, `denied_actions` empty; a first review try failed on a refused read outside the repo,
+  as designed. Neon gets Coach's public code and texts only.

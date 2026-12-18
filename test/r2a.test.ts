@@ -51,6 +51,8 @@ describe("programme texts (R2a)", () => {
       expect([l, text.weeks.map((w) => w.reading)]).toEqual([l, want]);
       // Day 1 of each week names its reading by the reading's own title.
       for (const w of text.weeks) expect([l, w.tasks[0]!.includes(readingOf(l, w.reading!)!.title)]).toEqual([l, true]);
+      // ... and its reading time, as built from the reading's length.
+      for (const w of text.weeks) expect([l, w.reading, w.tasks[0]!.includes(` ${readingOf(l, w.reading!)!.minutes} `)]).toEqual([l, w.reading, true]);
     }
   });
 

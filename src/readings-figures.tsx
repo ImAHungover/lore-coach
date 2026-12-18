@@ -19,7 +19,7 @@ const Num = ({ x, y, n, on }: { x: number; y: number; n: string; on?: boolean })
   </>
 );
 
-// The shared frame: a soft rounded panel that everything is clipped to, so the five drawings read as one set.
+// The shared frame: a soft rounded panel that everything is clipped to, so the drawings read as one set.
 const Scene = ({ id, defs, children }: { id: string; defs?: Child; children: Child }) => (
   <>
     <defs>
@@ -58,6 +58,42 @@ const Leaf = ({ at, cls }: { at: string; cls: string }) => (
     <path d="M-10 0 q10 -11 20 0 q-10 11 -20 0z" class={cls} />
     <path d="M-6 0 h12" class="fig-vein" />
   </g>
+);
+
+// A person standing, seen from the front, no face; (0,0) is the ground under them, about 65 high. `bow` leans the
+// upper body (degrees, positive to the right); `body` is the colour class of the top.
+const Stander = ({ at, body, bow }: { at: string; body?: string; bow?: number }) => (
+  <g transform={at}>
+    <rect x="-7.5" y="-25" width="6.5" height="25" rx="3" class="fig-legs" />
+    <rect x="1" y="-25" width="6.5" height="25" rx="3" class="fig-legs" />
+    <g transform={`rotate(${bow ?? 0} 0 -22)`}>
+      <rect x="-3" y="-51" width="6" height="7" class="fig-skin" />
+      <rect x="-9.5" y="-46" width="19" height="27" rx="7.5" class={body ?? "fig-accent-fill"} />
+      <circle cx="0" cy="-57" r="8.5" class="fig-skin" />
+    </g>
+  </g>
+);
+
+// A fence running away from the viewer: a post at each step `t` (0 near, 1 at the horizon) and two rails between.
+const fencePost = (t: number) => ({ x: 190 - 60 * t, y: 152 - 74 * t, h: 34 - 20 * t });
+const FenceRun = ({ ts }: { ts: number[] }) => (
+  <>
+    {ts.slice(1).map((t, i) => {
+      const a = fencePost(ts[i]!);
+      const b = fencePost(t);
+      return [0.3, 0.72].map((f) => (
+        <path
+          d={`M${a.x} ${a.y - a.h * f} L${b.x} ${b.y - b.h * f} v${b.h * 0.13} L${a.x} ${a.y - a.h * f + a.h * 0.13}z`}
+          class="fig-rust"
+        />
+      ));
+    })}
+    {ts.map((t) => {
+      const p = fencePost(t);
+      const w = p.h * 0.17;
+      return <rect x={p.x - w / 2} y={p.y - p.h} width={w} height={p.h} rx={w / 2} class="fig-rust" />;
+    })}
+  </>
 );
 
 const DRAWINGS: Record<string, () => Child> = {
@@ -163,6 +199,44 @@ const DRAWINGS: Record<string, () => Child> = {
       <Num x={106} y={48} n="1" />
       <Num x={214} y={48} n="2" />
       <Num x={160} y={128} n="3" />
+    </Scene>
+  ),
+  // A low fence runs away between two sides of a meadow, its gate standing open onto the near side; a person on each
+  // side: 1 your side, 2 the gate, 3 the other person's side.
+  "fence-gate": () => (
+    <Scene id="fig-fence">
+      <circle cx="276" cy="30" r="13" class="fig-sun" />
+      <Cloud at="translate(22 6) scale(.7)" />
+      <path d="M0 84 Q70 72 130 78 L197 160 H0z" class="fig-grass" />
+      <path d="M130 78 Q230 70 320 84 V160 H197z" class="fig-hill" />
+      <path d="M30 126 Q110 107 157 107 Q215 107 296 122 v9 Q215 116 157 116 Q110 116 30 136z" class="fig-sun" />
+      <path d="M20 150 l-3 -9 M24 150 v-11 M28 150 l3 -9 M116 96 l-2 -6 M119 96 v-8 M122 96 l2 -6" class="fig-blade" />
+      <FenceRun ts={[0.7, 0.85, 1]} />
+      <path d="M139 97 h3.5 v3 h23.5 v3.5 h-8.5 v10.5 h8.5 v3.5 h-23.5 v3 h-3.5z M142.5 103.5 v10.5 h5 v-10.5z M151 103.5 v10.5 h3 v-10.5z" class="fig-warm" fill-rule="evenodd" />
+      <FenceRun ts={[-0.2, 0, 0.2, 0.4]} />
+      <Stander at="translate(76 132)" />
+      <Stander at="translate(252 130)" body="fig-mat" />
+      <Num x={34} y={100} n="1" />
+      <Num x={170} y={76} n="2" on />
+      <Num x={292} y={100} n="3" />
+    </Scene>
+  ),
+  // Three pairs of people: 1 one made small and bowed beside the other, 2 the two level with each other, 3 one tall
+  // and leaning over the other.
+  "three-styles": () => (
+    <Scene id="fig-styles">
+      <path d="M0 134 Q160 122 320 134 V160 H0z" class="fig-hill" />
+      <path d="M107 18 V150 M213 18 V150" class="fig-line-muted fig-dotted" />
+      <circle cx="160" cy="102" r="46" class="fig-ring" />
+      <Stander at="translate(36 140) scale(.7)" bow={20} />
+      <Stander at="translate(72 140)" body="fig-mat" />
+      <Stander at="translate(142 138)" />
+      <Stander at="translate(178 138)" body="fig-mat" />
+      <Stander at="translate(244 140) scale(1.25)" bow={16} />
+      <Stander at="translate(286 140) scale(.7)" body="fig-mat" />
+      <Num x={53} y={26} n="1" />
+      <Num x={160} y={26} n="2" on />
+      <Num x={267} y={26} n="3" />
     </Scene>
   ),
 };

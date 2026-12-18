@@ -84,6 +84,7 @@ describe("navigation and the new pages", () => {
     // Programmes has its own top-bar menu, one line per programme, then the overview (owner, 2026-12-17).
     expect(bar).toContain('<summary>Programmes</summary><ul class="menu-list"><li><a href="/programme/start-4w"><span class="tool"><span>Starter programme</span></span></a></li><li><a href="/programme/mindful-6w">');
     expect(bar).toContain('<li class="all"><a href="/programme">All programmes</a></li>');
+    expect(bar).toContain('<a href="/programme/boundaries-6w"><span class="tool"><span>Boundaries</span></span></a>');
     expect(bar.split("<summary>Tools</summary>")[1]).not.toContain('href="/programme'); // not in Tools any more
     // History is Calendar's third view: not in the bar or on More; its page marks Calendar.
     expect(bar).not.toContain('href="/history"');

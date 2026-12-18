@@ -7,6 +7,7 @@ import { setSenderForTests, type Mail } from "../src/mail";
 import { runReminders } from "../src/mail-cron";
 import { countDone, isDone, MAX_DAYS, programmeBySlug, PROGRAMMES, START } from "../src/programme-data";
 import { readingOf } from "../src/readings-data";
+import { LANGS, translator, type MsgKey } from "../src/i18n";
 import { parseProgramme } from "../tools/programme-parser.mjs";
 import enMind from "../content/en/programmes/mindful-6w.md?raw";
 import { ALICE, Browser, csrfOf, firstSignIn, loc } from "./helpers";
@@ -36,17 +37,28 @@ async function post(b: Browser, path: string, fields: Record<string, string> = {
 }
 
 describe("programme texts (R2a)", () => {
-  it("mindfulness: 6 weeks of 7 practices, each week opening with a reading that exists, in every language", () => {
-    expect(MIND.days).toBe(42);
+  it.each([
+    ["mindful-6w", ["mindful-breath", "mindful-body", "mindful-thoughts", "mindful-pause", "mindful-everyday", "mindful-kindness"]],
+    ["boundaries-6w", ["bound-what", "bound-needs", "bound-styles", "bound-no", "bound-ask", "bound-close"]],
+  ])("%s: 6 weeks of 7 practices, each week opening with a reading that exists, in every language", (slug, want) => {
+    const p = programmeBySlug(slug)!;
+    expect(p.days).toBe(42);
+    expect(p.catchups).toBe(true);
     expect(MAX_DAYS).toBe(42);
     for (const l of ["en", "hu", "de"] as const) {
-      const text = MIND.text(l);
+      const text = p.text(l);
       expect(text.weeks.map((w) => w.tasks.length)).toEqual([7, 7, 7, 7, 7, 7]);
-      const readings = text.weeks.map((w) => w.reading);
-      expect([l, readings]).toEqual([l, ["mindful-breath", "mindful-body", "mindful-thoughts", "mindful-pause", "mindful-everyday", "mindful-kindness"]]);
+      expect([l, text.weeks.map((w) => w.reading)]).toEqual([l, want]);
       // Day 1 of each week names its reading by the reading's own title.
       for (const w of text.weeks) expect([l, w.tasks[0]!.includes(readingOf(l, w.reading!)!.title)]).toEqual([l, true]);
     }
+  });
+
+  it("every programme has its name, short name and line in every language", () => {
+    for (const l of LANGS)
+      for (const p of PROGRAMMES)
+        for (const k of ["name", "short", "line"])
+          expect([l, p.slug, k, !!translator(l)(`programme.${k}.${p.slug}` as MsgKey)]).toEqual([l, p.slug, k, true]);
   });
 
   it("the parser takes one reading per week, never two", () => {

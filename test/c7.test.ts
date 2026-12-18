@@ -12,6 +12,9 @@ import deMd from "../content/de/programmes/start-4w.md?raw";
 import enMind from "../content/en/programmes/mindful-6w.md?raw";
 import huMind from "../content/hu/programmes/mindful-6w.md?raw";
 import deMind from "../content/de/programmes/mindful-6w.md?raw";
+import enBound from "../content/en/programmes/boundaries-6w.md?raw";
+import huBound from "../content/hu/programmes/boundaries-6w.md?raw";
+import deBound from "../content/de/programmes/boundaries-6w.md?raw";
 import { ALICE, Browser, csrfOf, firstSignIn, loc } from "./helpers";
 
 const db = env.DB;
@@ -29,8 +32,13 @@ describe("programme texts (built from content/)", () => {
   it("the built data comes from exactly the Markdown in content/", async () => {
     const sha = async (t: string) =>
       [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map((b) => b.toString(16).padStart(2, "0")).join("");
-    const files = async (start: string, mind: string) => sha(`start-4w\n${start}\nmindful-6w\n${mind}\n`);
-    expect(PROGRAMME_SOURCE_SHA256).toEqual({ en: await files(enMd, enMind), hu: await files(huMd, huMind), de: await files(deMd, deMind) });
+    const files = async (start: string, mind: string, bound: string) =>
+      sha(`start-4w\n${start}\nmindful-6w\n${mind}\nboundaries-6w\n${bound}\n`);
+    expect(PROGRAMME_SOURCE_SHA256).toEqual({
+      en: await files(enMd, enMind, enBound),
+      hu: await files(huMd, huMind, huBound),
+      de: await files(deMd, deMind, deBound),
+    });
   });
 
   it("each language has a welcome, 4 weeks of 7 tasks with a title and intro, and a finished text", () => {

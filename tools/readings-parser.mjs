@@ -9,7 +9,7 @@
 //   ## Based on                           then "- source" lines
 // topics.md: "## Topics" then "- key | name | one line".
 
-export const FIGURES = ["breath-loop", "body-scan", "leaves-stream", "breathing-space", "three-circles"];
+export const FIGURES = ["breath-loop", "body-scan", "leaves-stream", "breathing-space", "three-circles", "fence-gate", "three-styles"];
 const WORDS_PER_MINUTE = 200;
 
 /**

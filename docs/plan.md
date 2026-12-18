@@ -234,7 +234,7 @@ deploy each wait for the owner's word (skills `coach-code`, `coach-ux`, `coach-r
 | **R1** | Readings library (§6.4, §6.5): `/readings` by topic, one page per reading, a server-side search; signed in; the first articles; nothing new stored | C14; texts checked; added 2026-12-15 (owner) |
 | **R2a** | Programmes engine (§6.5): several programmes at once, any length (6 weeks = 42 days), reminders that name their programme; the start programme moves over unchanged; nothing new about a person. Also the mindfulness programme's daily practices (moved from R2b while building: a real 42-day programme is needed to test the engine); before deploy: the owner checks those texts and the DPIA wording, Lore Online republishes the privacy line naming programmes in the plural | R1; added 2026-12-15 (owner) |
 | **R2b** | Mindfulness in practice, 6 weeks (§6.5): the weekly catch-up (encrypted; the readings and practices came with R1 and R2a); privacy section and DPIA updated, Lore Online republishes before deploy | R2a; texts checked; added 2026-12-15 (owner) |
-| **R3** | Boundaries with assertive communication, 6 weeks (§6.5): its readings and practices on the R2 engine and catch-up | R2b; texts checked; added 2026-12-15 (owner) |
+| **R3** | Boundaries with assertive communication, 6 weeks (§6.5): its readings and practices on the R2 engine and catch-up | R2b; texts checked; added 2026-12-15 (owner); **built 2026-12-17**, texts are drafts (§8) |
 
 ### 6.1 C10a: home, calendar, history and entry pages
 Asked by the owner on 2026-12-03 after a UX review: today's home is a row of seven buttons, with nothing about
@@ -1188,3 +1188,26 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   Pre-deploy review (coach-reviewer, Opus, high) of fb430dd..71415e6: ready, only that docs wording. Checked live:
   https 200, `/health` ok, dev stub 404, `app.v44.css` served, `/programme` and `/history` send signed-out visitors
   to sign-in.
+- **2026-12-17: R3 built** (owner: "Start R3"): the boundaries programme `boundaries-6w@1` (6 weeks, menu name
+  "Boundaries" / "Határok" / "Grenzen") on the R2 engine, with weekly catch-ups like mindfulness; a third Readings topic
+  `boundaries` with six readings (`bound-what`, `bound-needs`, `bound-styles`, `bound-no`, `bound-ask`, `bound-close`,
+  about 3 minutes each, two sources each) in EN/HU/DE; two new drawings (`fence-gate`, `three-styles`). Texts: the
+  English readings drafted by Claude (Opus), then revised, with the programme and the Hungarian texts, by Claude on
+  Fable (owner: "please do with Fable model"); Fable's monthly limit stopped it before German, so the German readings
+  and programme are by Opus (owner: "Opus writes German"); the drawings are Fable's. Every reading ends with the care
+  text (if someone hurts, threatens or controls you, that is not a communication problem; 112 and findahelpline.com, see below). No
+  migration, no new data, no privacy change. All texts are drafts for the owner. 391 tests; browser: the readings
+  with both drawings (EN, dark), the Readings list and the Programmes menu (EN, HU), the programme page (DE). Not
+  tested: light mode, phone width, a full 42-day run.
+  Review (coach-reviewer, Opus, high): ready after fixes. Fixed: DEAR's third step is "Assert" (as in Linehan), not
+  "Ask"; week 6 day 6 no longer asks for a reminder (topic days link to the week's reading); the HU week 3 day 1 says
+  2 minutes like the built reading time; a test renders every reading in every language (no style attributes, the
+  crisis box, only digits in drawings); a test that every programme has its name, short name and line in EN/HU/DE.
+  The care text sent people facing control or abuse to "the help lines below or on the Help page", which list only
+  112 and suicide or crisis lines; the owner chose "Reword texts instead": every boundaries reading and the programme
+  welcome now say to call 112 (EN: or the local emergency number) if in danger, and to find a free abuse service at
+  findahelpline.com; `content/safety.md` and Help are unchanged. 392 tests.
+- **2026-12-18: R3 committed and pushed** (owner: "commit and push"), not deployed. A Fable pass over the German texts
+  stopped at once on Fable's monthly spend limit, so the German readings and programme stay Opus drafts; suggested
+  next: one Fable pass over all of Coach's German, then the owner's German check. The drawings were seen in dark mode
+  at desktop width only.

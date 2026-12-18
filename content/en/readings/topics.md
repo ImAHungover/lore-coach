@@ -6,3 +6,4 @@
 ## Topics
 - coach | Using Coach | What the readings are and how to use them.
 - mindfulness | Mindfulness in practice | Paying attention to now, on purpose and kindly.
+- boundaries | Boundaries in practice | Saying what you will and won't do, clearly and kindly.

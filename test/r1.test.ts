@@ -39,11 +39,11 @@ describe("readings content (built from content/)", () => {
     expect(shape("hu")).toEqual(shape("en"));
     expect(shape("de")).toEqual(shape("en"));
     expect(shape("en")).toContain("mindfulness/1/mindful-breath");
-    expect(readingsOf("en")).toHaveLength(7);
-    expect(topicsOf("de").map((t) => t.key)).toEqual(["coach", "mindfulness"]);
+    expect(readingsOf("en")).toHaveLength(13);
+    expect(topicsOf("de").map((t) => t.key)).toEqual(["coach", "mindfulness", "boundaries"]);
     for (const r of readingsOf("en")) expect(r.basedOn.length, r.slug).toBeGreaterThan(0);
     const figs = readingsOf("en").flatMap((r) => r.blocks.filter((b) => "fig" in b));
-    expect(figs).toHaveLength(5);
+    expect(figs).toHaveLength(7);
   });
 
   it("the parser refuses what it doesn't know", () => {
@@ -87,7 +87,7 @@ describe("readings pages", () => {
     expect(list).toContain('<ol class="toc" role="list"><li><a href="/readings/mindful-breath"><span class="toc-t">Attention and the breath</span> <span class="toc-lead" aria-hidden="true"></span> <span class="toc-min">3 min</span></a></li>');
     expect(list).not.toContain("Mindfulness starts with noticing");
     expect(list).toContain('<a href="/programme/mindful-6w">Mindfulness in practice, 6 weeks<span aria-hidden="true"> →</span></a>');
-    expect(list.split('<ol class="toc"')).toHaveLength(3); // two topics
+    expect(list.split('<ol class="toc"')).toHaveLength(4); // three topics
     expect(list.split('id="topic-coach"')[1]!.split('</section>')[0]).not.toContain('href="/programme/'); // no programme for this topic
     const page = await (await b.fetch("/readings/mindful-pause")).text();
     expect(page).toContain("<h1>Feelings and the pause</h1>");
@@ -97,6 +97,20 @@ describe("readings pages", () => {
     expect(page).toContain("Segal, Z. V.");
     expect(page).toContain('class="crisis"');
     expect(page).not.toMatch(/\sstyle=/);
+    // Every reading in every language renders: no style attributes, the crisis box, and only digits inside drawings.
+    for (const lang of ["en", "hu", "de"] as const) {
+      await b.fetch(`/lang/${lang}?next=%2F`);
+      for (const r of readingsOf(lang)) {
+        const res = await b.fetch(`/readings/${r.slug}`);
+        const html = await res.text();
+        expect([lang, r.slug, res.status]).toEqual([lang, r.slug, 200]);
+        expect(html).toContain(`<h1>${r.title.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;")}</h1>`); // the page really is in this language
+        expect([lang, r.slug, /\sstyle=/.test(html), html.includes('class="crisis"')]).toEqual([lang, r.slug, false, true]);
+        for (const svg of html.match(/<svg[\s\S]*?<\/svg>/g) ?? [])
+          for (const [, inner] of svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)) expect([r.slug, inner]).toEqual([r.slug, expect.stringMatching(/^[1-3]$/)]);
+      }
+    }
+    await b.fetch("/lang/en?next=%2F");
     // Topic pages were folded into the list: old links land on the topic there.
     const topic = await b.fetch("/readings/topic/mindfulness");
     expect([topic.status, topic.headers.get("location")]).toEqual([301, "/readings#topic-mindfulness"]);

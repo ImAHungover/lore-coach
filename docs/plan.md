@@ -1211,3 +1211,9 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   stopped at once on Fable's monthly spend limit, so the German readings and programme stay Opus drafts; suggested
   next: one Fable pass over all of Coach's German, then the owner's German check. The drawings were seen in dark mode
   at desktop width only.
+- **2026-12-18: R3 German texts revised by Gemini** (owner: "instead of fable please try something from Gemini"):
+  Gemini 4 Neon (High) through Antigravity's command line, on a scratch copy of the files (sandboxed), German only.
+  Changes: idiomatic wording instead of calques, a few new titles (synced to the programme's day 1), shorter
+  sentences, gender-neutral "dein Gegenüber"; the care sections now repeat "kein Kommunikationsproblem und nicht deine
+  Schuld" with 112 and findahelpline.com. Checked here: structure, care text, DEAR, week 6 day 6, build and 392 tests.
+  Still a draft for the owner's German check.

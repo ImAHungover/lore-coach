@@ -1,36 +1,36 @@
-# Bitten und ruhig bleiben bei Gegenwind
+# Bitten und bei Gegenwind ruhig bleiben
 
-> DRAFT by Claude (Opus), 2026-12-17, slice R3. The owner checks before deploy. Follows `content/en/readings/bound-ask.md`.
+> DRAFT by Claude (Opus), revised by Gemini 2026-12-18, slice R3. The owner checks before deploy. Follows `content/en/readings/bound-ask.md`.
 
 - topic: boundaries
 - order: 5
-- summary: Bitte klar um das, was du brauchst, und bleib ruhig, wenn der andere dagegenhält.
+- summary: Bitte klar um das, was du brauchst – und bleib ruhig, wenn dein Gegenüber dagegenhält.
 
 ## Text
-Eine Grenze heißt nicht nur Nein sagen. Sie heißt auch bitten: um Hilfe, um eine Veränderung, um Zeit, um einen fairen Anteil. Viele finden Bitten noch schwerer als Ablehnen, weil Bitten heißt zuzugeben, dass man etwas braucht.
+Grenzen zu setzen heißt nicht nur Nein zu sagen. Es heißt auch zu bitten: um Hilfe, um eine Veränderung, um Zeit, um eine faire Aufteilung. Vielen fällt Bitten sogar noch schwerer als Ablehnen, weil es bedeutet zuzugeben, dass man etwas braucht.
 ### Eine klare Bitte
-Eine klare Bitte ist konkret, machbar und gefragt, nicht gefordert. „Hilf mehr im Haushalt“ ist vage. „Könntest du unter der Woche abspülen?“ ist klar. Eine Bitte lässt auch Raum für ein Nein; wenn ein Nein nicht erlaubt ist, ist es eine Forderung.
-Eine hilfreiche Struktur kommt aus der Dialektisch-Behavioralen Therapie (DBT). Ihre ersten vier Schritte merkt man sich auf Englisch als DEAR:
-- Describe, beschreiben: die Situation in schlichten Fakten.
-- Express, ausdrücken: wie es dir damit geht, mit einer Ich-Botschaft.
-- Assert, für dich eintreten: klar um das, was du willst, oder klar Nein sagen.
-- Reinforce, bestärken: sagen, was für euch beide gut ist, wenn es klappt.
-„Das Bad war die letzten Morgen nass. Ich ärgere mich, wenn ich auf dem Boden ausrutsche. Könntest du nach dem Duschen kurz wischen? Dann sind die Morgen für uns beide ruhiger.“
-### Wenn der andere dagegenhält
-Gegenwind ist normal. Menschen widersprechen, wechseln das Thema, regen sich auf oder machen dir ein schlechtes Gewissen. Standhaft bleiben heißt nicht hart sein; es heißt, dein Anliegen nicht zu verlieren. Was hilft:
-- Atme und werde langsamer. Eine Pause ist erlaubt: „Gib mir einen Moment.“
-- Erkenne seine Seite an, ohne deine aufzugeben: „Ich höre, dass das für dich stressig ist, und ich brauche trotzdem …“
-- Bleib bei einem Thema: „Darüber reden wir ein andermal; gerade geht es mir um …“
-- Wiederhole ruhig, wie die kaputte Schallplatte.
-- Sei bereit, dich in der Mitte zu treffen, wo du kannst, und klar, wo du nicht kannst.
-### Innen ruhig bleiben
-Dein Körper reagiert vielleicht stark auf Streit: Herzrasen, ein heißes Gesicht, eine zittrige Stimme. Das ist normal und heißt nicht, dass du versagst. Der Atemraum aus den Achtsamkeitstexten kann vor oder während eines schwierigen Gesprächs helfen. Es ist auch in Ordnung, aufzuhören und später weiterzumachen: „Ich möchte darüber reden, aber nicht jetzt. Können wir heute Abend weitermachen?“
+Eine klare Bitte ist konkret, machbar und bleibt eine Frage, keine Forderung. „Hilf mehr im Haushalt“ ist vage. „Könntest du unter der Woche den Abwasch übernehmen?“ ist klar. Eine echte Bitte lässt außerdem Raum für ein Nein – wenn kein Nein erlaubt ist, handelt es sich um eine Forderung.
+Eine hilfreiche Struktur stammt aus der Dialektisch-Behavioralen Therapie (DBT). Ihre ersten vier Schritte lassen sich mit dem englischen Merkwort DEAR zusammenfassen:
+- Describe (beschreiben): die Situation knapp und sachlich schildern.
+- Express (ausdrücken): in einer Ich-Botschaft sagen, wie es dir damit geht.
+- Assert (für dich eintreten): klar um das bitten, was du dir wünschst – oder klar Nein sagen.
+- Reinforce (bestärken): zeigen, was für euch beide gut daran ist, wenn es klappt.
+„In den letzten Tagen war der Badboden morgens immer nass. Ich ärgere mich, wenn ich darauf ausrutsche. Könntest du nach dem Duschen kurz wischen? Dann starten wir beide entspannter in den Tag.“
+### Wenn dein Gegenüber dagegenhält
+Gegenwind ist normal. Menschen widersprechen, wechseln das Thema, regen sich auf oder versuchen, dir ein schlechtes Gewissen zu machen. Standhaft zu bleiben heißt nicht, hart zu sein – es heißt, dein Anliegen nicht aus den Augen zu verlieren. Was dabei hilft:
+- Atme durch und nimm Tempo raus. Eine Pause ist erlaubt: „Gib mir einen Moment.“
+- Erkenne die andere Sicht an, ohne deine aufzugeben: „Ich verstehe, dass das für dich stressig ist – und trotzdem brauche ich …“
+- Bleib bei einem Thema: „Darüber sprechen wir ein andermal, gerade geht es mir um …“
+- Wiederhole dein Anliegen ruhig, wie eine kaputte Schallplatte.
+- Sei bereit entgegenzukommen, wo es dir möglich ist – und bleib klar, wo es nicht geht.
+### Innerlich ruhig bleiben
+Dein Körper reagiert bei Konflikten vielleicht heftig: Herzrasen, ein heißes Gesicht, eine zittrige Stimme. Das ist normal und heißt nicht, dass du versagst. Der Atemraum aus den Achtsamkeitstexten kann dir vor oder während eines schwierigen Gesprächs helfen. Es ist auch völlig in Ordnung, das Gespräch zu vertagen: „Ich möchte das gern mit dir klären, aber nicht jetzt. Können wir heute Abend weiterreden?“
 ### Ein Beispiel
-Gábor bittet seine Chefin um einen festen Tag im Homeoffice. Sie antwortet: „Das wollen alle; das ist den anderen gegenüber nicht fair.“ Gábor atmet und sagt: „Ich verstehe, dass du dem Team gegenüber fair sein musst. Ich frage, weil mein Arbeitsweg drei Stunden am Tag dauert und ich an dem Tag konzentriert arbeiten würde. Können wir es einen Monat probieren und dann noch einmal draufschauen?“ Sie zögert noch, stimmt aber einem Versuch zu. Gábor hat keinen Streit gewonnen; er ist klar geblieben und hat einen Weg nach vorn angeboten.
+Gábor bittet seine Chefin um einen festen Tag im Homeoffice. Sie antwortet: „Das wollen alle, das wäre den anderen gegenüber nicht fair.“ Gábor atmet kurz durch und sagt: „Ich verstehe, dass du dem Team gegenüber fair bleiben willst. Ich frage, weil mein Arbeitsweg drei Stunden am Tag dauert und ich an diesem Tag besonders konzentriert arbeiten könnte. Können wir es einen Monat lang ausprobieren und dann noch einmal schauen?“ Sie zögert erst, stimmt aber einem Versuch zu. Gábor hat keinen Streit gewonnen – er ist ruhig und klar geblieben und hat einen gangbaren Weg vorgeschlagen.
 ### Probier das
-Such dir eine kleine Bitte aus, die du schon länger vor dir herschiebst. Schreib sie mit den vier DEAR-Schritten auf und kürze sie dann auf zwei oder drei Sätze. Stell die Bitte diese Woche, und achte darauf, was in deinem Körper vorher, währenddessen und danach passiert.
+Such dir eine kleine Bitte aus, die du schon länger vor dir herschiebst. Schreib sie mit den vier DEAR-Schritten auf und kürze sie dann auf zwei oder drei Sätze. Sprich sie diese Woche aus – und achte darauf, was vor, während und nach dem Gespräch in deinem Körper passiert.
 ### Wenn Gegenwind zu Druck wird
-Wenn der andere immer weiter heftig drängt, droht, schreit oder dich fürs Bitten bestraft, liegt das Problem nicht an deiner Bitte, und bessere Worte lösen es nicht. Du darfst das Gespräch beenden und gehen. Wenn das mit einem nahen Menschen oft passiert, sprich mit jemandem, dem du vertraust, oder wenn du in Gefahr bist, ruf die 112 an; auf findahelpline.com findest du kostenlose Hilfe bei Gewalt, Kontrolle oder Missbrauch in deinem Land.
+Wenn dein Gegenüber massiv Druck macht, droht, schreit, dich verletzt, kontrolliert oder fürs Bitten bestraft, ist das kein Kommunikationsproblem und nicht deine Schuld – bessere Worte lösen das nicht. Du darfst das Gespräch beenden und gehen. Wenn dir das bei jemandem, der dir nahesteht, öfter passiert, sprich mit jemandem, dem du vertraust. Wenn du in Gefahr bist, ruf die 112 an; auf findahelpline.com findest du kostenlose Hilfe bei Gewalt, Kontrolle oder Missbrauch in deinem Land.
 
 ## Based on
 - Linehan, M. M. (2015). DBT Skills Training Manual (2nd edition). Guilford Press.

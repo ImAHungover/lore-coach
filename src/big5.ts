@@ -59,7 +59,14 @@ export function score(answers: readonly number[]): Scores {
 
 export type Band = "low" | "middle" | "high";
 
-/** Bands on the scale (plan §4, Q6): low 0–39, middle 40–60, high 61–100. Not percentiles. */
+/** A change since the last test is named from 20 points (Q20): 8 answer steps of 2.5, counted in steps because the
+ *  stored scores are rounded (38 to 57 is 8 steps). A compromise: a named change can still be noise (plan §6.6). */
+const REAL_CHANGE_STEPS = 8;
+export function realChange(diff: number): boolean {
+  return Math.round(Math.abs(diff) / 2.5) >= REAL_CHANGE_STEPS;
+}
+
+/** Which text opens first (plan §4, Q6): low 0–39, middle 40–60, high 61–100. Never shown as words (Q18). Not percentiles. */
 export function band(score: number): Band {
   return score <= 39 ? "low" : score <= 60 ? "middle" : "high";
 }

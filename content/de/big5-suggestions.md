@@ -2,11 +2,11 @@
 
 > ENTWURF von Claude, 2026-11-29. Der Inhaber prüft (noch nicht geprüft und nicht getestet, Stand 2026-12-13). Ein Block pro Eigenschaft und Bereich; `→` verweist auf eine Coach-Übung.
 > Bereiche: niedrig 0–39, mittel 40–60, hoch 61–100 (Position auf der Skala, kein Vergleich mit anderen).
+> 2026-12-22 (R4a): Die Seiten sagen nicht mehr niedrig / mittel / hoch; der Hinweis unten ist neu, ein Entwurf.
 
 ## Hinweis auf der Ergebnisseite
-Deine Werte zeigen, wo du dich heute auf jeder Skala eingeordnet hast. Sie sind keine Diagnose und keine
-Rangliste im Vergleich zu anderen. Keine Eigenschaft ist gut oder schlecht: Jede hat Stärken und Kosten.
-Ergebnisse können sich mit der Zeit und den Umständen ändern, mach den Test deshalb in drei Monaten noch einmal.
+Jede Linie zeigt, wo du dich heute zwischen zwei Enden eingeordnet hast. Das ist keine Diagnose und kein Vergleich
+mit anderen. Kein Ende ist besser: Jedes hat Stärken und Kosten. Kleine Unterschiede zwischen zwei Tests sind normal.
 Die deutschen Fragen sind eine Übersetzung und wissenschaftlich nicht validiert: Das Ergebnis dient nur zur Orientierung.
 
 ## Extraversion

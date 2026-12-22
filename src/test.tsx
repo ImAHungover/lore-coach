@@ -12,6 +12,7 @@ import {
   pageItems,
   PAGES,
   PER_PAGE,
+  realChange,
   SCALE,
   score,
   TRAIT_COLUMNS,
@@ -27,7 +28,7 @@ import { fill, isLang, LANGS, messages, translator, type Lang, type MsgKey, type
 import { Layout } from "./layout";
 import { dayShort } from "./activity";
 import { todayIn } from "./journal";
-import { Crumbs, PrevNext, Purpose } from "./ui";
+import { Crumbs, Place, PrevNext, Purpose } from "./ui";
 import { checkFormToken, cookieKey, formToken, requireAccount, sameOrigin, type Account } from "./session";
 
 export const test = new Hono<AppEnv>();
@@ -221,6 +222,7 @@ type ResultRow = {
   id: string;
   taken_at: number;
   lang: string;
+  item_set: string;
   extraversion: number;
   agreeableness: number;
   conscientiousness: number;
@@ -243,19 +245,46 @@ function dateText(ms: number, lang: Lang, tz: string, style: "long" | "medium" =
   }
 }
 
-function TraitScore({ trait, value, lang, t }: { trait: Trait; value: number; lang: Lang; t: T }) {
+/** The last comparable test, if any. */
+type Before = { scores: Scores; date: string } | null;
+
+function TraitScore({ trait, value, lang, t, before }: { trait: Trait; value: number; lang: Lang; t: T; before: Before }) {
   const b = band(value);
   const id = `trait-${trait}`;
+  const low = t(`trait.${trait}.low` as MsgKey);
+  const high = t(`trait.${trait}.high` as MsgKey);
+  const diff = before ? value - before.scores[trait] : 0;
   return (
     <section class="trait" aria-labelledby={id}>
       <h2 id={id}>{TRAIT_NAMES[trait][lang]}</h2>
       <p class="note">{t(`trait.${trait}` as MsgKey)}</p>
-      {/* No low/high/optimum: browsers would colour some scores as worse, and no trait is good or bad. */}
-      <meter min={0} max={100} value={value} aria-labelledby={id}>
-        {value}
-      </meter>
-      <p class="score">{fill(t("results.score"), { score: String(value), band: t(`results.band.${b}` as MsgKey) })}</p>
+      <Place value={value} label={fill(t("results.aria"), { score: String(value), low, high })} />
+      <p class="ends" aria-hidden="true">
+        <span>{low}</span>
+        <span>{high}</span>
+      </p>
+      <p class="score">{b === "middle" ? t("results.mid") : fill(t("results.near"), { end: b === "low" ? low : high })}</p>
+      {before ? (
+        <p class="note">
+          {realChange(diff)
+            ? fill(t("results.moved"), { date: before.date, end: diff > 0 ? high : low })
+            : fill(t("results.same"), { date: before.date })}
+        </p>
+      ) : null}
+      {/* The study's average is above the middle part (60) on these two only (plan §6.6, finding 2). */}
+      {trait === "A" || trait === "I" ? <p class="note">{fill(t("results.common"), { end: high })}</p> : null}
       <Suggestions trait={trait} lang={lang} t={t} b={b} />
+      <details class="others">
+        <summary>{t("results.other")}</summary>
+        {(["low", "middle", "high"] as const)
+          .filter((x) => x !== b)
+          .map((x) => (
+            <>
+              <h3>{x === "middle" ? t("results.mid") : x === "low" ? low : high}</h3>
+              <Suggestions trait={trait} lang={lang} t={t} b={x} />
+            </>
+          ))}
+      </details>
     </section>
   );
 }
@@ -380,6 +409,13 @@ results.get("/:id", async (c) => {
       .bind(account.account_id, row.taken_at, row.taken_at, row.id)
       .first<Ref>(),
   ]);
+  // Only the same questions compare: the last test in the same language and item set (Q20).
+  const last = await c.env.DB.prepare(
+    "SELECT * FROM big5_results WHERE account_id = ? AND lang = ? AND item_set = ? AND (taken_at < ? OR (taken_at = ? AND id < ?)) ORDER BY taken_at DESC, id DESC LIMIT 1",
+  )
+    .bind(account.account_id, row.lang, row.item_set, row.taken_at, row.taken_at, row.id)
+    .first<ResultRow>();
+  const before: Before = last ? { scores: scoresOf(last), date: dateText(last.taken_at, lang, account.time_zone, "medium") } : null;
   const ref = (r: Ref | null) => (r ? { href: `/results/${r.id}`, label: dayShort(todayIn(account.time_zone, r.taken_at), lang) } : null);
   return c.html(
     <Layout lang={lang} t={t} title={t("results.title")} path={`/results/${id}`} account={account} csrf={csrf} crisis>
@@ -392,7 +428,7 @@ results.get("/:id", async (c) => {
       <p>{t("results.note")}</p>
       <NotValidated itemLang={itemLang} />
       {TRAITS.map((tr) => (
-        <TraitScore trait={tr} value={s[tr]} lang={lang} t={t} />
+        <TraitScore trait={tr} value={s[tr]} lang={lang} t={t} before={before} />
       ))}
       <p class="buttons">
         <a class="button secondary" href="/results">

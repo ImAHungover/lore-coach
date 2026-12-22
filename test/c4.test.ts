@@ -60,22 +60,19 @@ describe("results page (C4)", () => {
       .run();
   const expected = { E: "low", A: "middle", C: "high", ES: "low", I: "high" } as const;
 
-  it("shows each trait's suggestion for its band, and not the other bands'", async () => {
+  it("shows each trait's own suggestion first, and the other two only under Other descriptions", async () => {
     const b = new Browser();
     await firstSignIn(b);
     await insert();
     const html = await (await b.fetch(`/results/${"R".repeat(22)}`)).text();
     for (const t of TRAITS) {
+      const section = html.split(`aria-labelledby="trait-${t}"`)[1]!.split("</section>")[0]!;
+      const [open, others] = section.split('<details class="others">') as [string, string];
       for (const band of BANDS) {
         const s = suggestion("en", t, band);
-        if (band === expected[t]) {
-          expect(html).toContain(esc(s.summary));
-          expect(html).toContain(esc(s.strengths));
-          expect(html).toContain(esc(s.try));
-          expect(html).toContain(esc(s.exercise.text));
-        } else {
-          expect([t, band, html.includes(esc(s.summary))]).toEqual([t, band, false]);
-        }
+        const own = band === expected[t];
+        for (const text of [s.summary, s.strengths, s.try, s.exercise.text]) expect(own ? open : others).toContain(esc(text));
+        expect([t, band, (own ? others : open).includes(esc(s.summary))]).toEqual([t, band, false]);
       }
     }
     expect(html).toContain(esc(suggestion("en", "ES", "low").extra[0]!));

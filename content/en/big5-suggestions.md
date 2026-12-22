@@ -2,11 +2,11 @@
 
 > Written by Claude, 2026-11-29; **checked by the owner 2026-12-13** (EN and HU reviewed and tested; DE not yet). One block per trait and band; `→` links to a Coach exercise.
 > Bands: low 0–39, middle 40–60, high 61–100 (positions on the scale, not compared with other people).
+> 2026-12-22 (R4a): the pages no longer say low / middle / high; the note below is new and a draft for the owner.
 
 ## Results page note
-Your scores show where you placed yourself on each scale today. They are not a diagnosis and not a ranking
-against other people. No trait is good or bad: each has strengths and costs. Results can change with time and
-circumstances, so take the test again in three months.
+Each line shows where you placed yourself between two ends today. It is not a diagnosis and not a comparison with
+other people. Neither end is better: each has strengths and costs. Small differences between two tests are normal.
 
 ## Extraversion
 ### low

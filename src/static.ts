@@ -1,7 +1,7 @@
 // The one stylesheet, served by the Worker (no CDN, no inline styles: CSP style-src 'self').
 // Bump the version in the path when the CSS changes, so the year-long cache never serves old CSS.
 
-export const STYLESHEET_PATH = "/static/app.v44.css";
+export const STYLESHEET_PATH = "/static/app.v45.css";
 
 /** Closes an open menu (Tools, New, account) on a click outside it or Esc. The menus work without it. */
 export const MENU_SCRIPT_PATH = "/static/menu.v1.js";
@@ -113,6 +113,16 @@ progress{width:100%;height:8px;accent-color:var(--accent)}
 .trait p{margin:0 0 6px}
 meter{width:100%;height:20px}
 .score{font-weight:600}
+.place{display:block;width:calc(100% - 16px);margin:0 8px;overflow:visible}
+.place line{stroke:var(--muted);stroke-width:2;stroke-linecap:round}
+.place rect{fill:color-mix(in srgb,var(--muted) 45%,var(--bg))}
+.place circle{fill:var(--accent);stroke:var(--bg);stroke-width:2}
+.ends{display:flex;justify-content:space-between;gap:24px;font-size:.9rem;line-height:1.35}
+.ends span{max-width:48%}
+.ends span+span{text-align:right}
+.others{margin:8px 0 0}
+.others h3{font-size:1rem;margin:12px 0 0}
+.others h3::first-letter{text-transform:uppercase}
 .suggestion{margin:8px 0 0;padding:12px 16px;border-left:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 6%,transparent);border-radius:4px}
 .suggestion p{margin:0 0 8px}
 .suggestion dl{margin:0;display:grid;grid-template-columns:max-content 1fr;gap:4px 12px}

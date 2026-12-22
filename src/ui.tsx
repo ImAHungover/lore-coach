@@ -138,3 +138,14 @@ export function ViewSwitch({ t, current }: { t: T; current: "month" | "week" | "
 export function Purpose({ t, hint }: { t: T; hint: "journal" | "thoughts" | "programme" | "week" | "test" | "results" | "reminders" | "values" | "goals" | "shield" | "readings" }) {
   return <p class="purpose">{t(`hint.${hint}`)}</p>;
 }
+
+/** A place on a scale between two ends: a dot, not a filled bar, so no end reads as "more". */
+export function Place({ value, label }: { value: number; label: string }) {
+  return (
+    <svg class="place" height="20" role="img" aria-label={label}>
+      <line x1="0" y1="10" x2="100%" y2="10" />
+      <rect x="40%" y="6" width="20%" height="8" rx="4" />
+      <circle cx={`${value}%`} cy="10" r="8" />
+    </svg>
+  );
+}

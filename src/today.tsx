@@ -23,7 +23,7 @@ import { isDone } from "./programme-data";
 import { quarterOf, quarterStart, REVIEW_LATE_DAYS, reviewOpen, shiftQuarter } from "./goals-data";
 import { retakeDate } from "./schedule";
 import { formToken, type Account } from "./session";
-import { dayWords, Dots, Legend, Rows } from "./ui";
+import { dayWords, Dots, Legend, Place, Rows } from "./ui";
 
 /** How far ahead "Coming up" looks, and how near a retake must be to show in Today's list. */
 const AHEAD_DAYS = 14;
@@ -303,9 +303,7 @@ export async function todayPage(c: Context<AppEnv>) {
                     <>
                       <dt>{TRAIT_NAMES[tr][lang]}</dt>
                       <dd>
-                        <meter min={0} max={100} value={v}>
-                          {v}
-                        </meter>
+                        <Place value={v} label={fill(t("results.aria"), { score: String(v), low: t(`trait.${tr}.low` as MsgKey), high: t(`trait.${tr}.high` as MsgKey) })} />
                       </dd>
                     </>
                   );

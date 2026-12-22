@@ -2,11 +2,12 @@
 
 > Claude írta, 2026-11-29; **a tulajdonos ellenőrizte 2026-12-13-án**. Tulajdonságonként és sávonként egy blokk; `→` egy Coach-gyakorlatra mutat.
 > Sávok: alacsony 0–39, közepes 40–60, magas 61–100 (helyzet a skálán, nem összehasonlítás másokkal).
+> 2026-12-22 (R4a): az oldalak már nem írnak alacsony / közepes / magas szót; az alábbi megjegyzés új, tervezet.
 
 ## Megjegyzés az eredményoldalon
-A pontszámaid azt mutatják, ma hová helyezted magad az egyes skálákon. Ez nem diagnózis, és nem rangsor más
-emberekhez képest. Egyik tulajdonság sem jó vagy rossz: mindegyiknek vannak erősségei és ára. Az eredmények
-idővel és a körülményekkel változhatnak, ezért három hónap múlva töltsd ki újra.
+Minden vonal azt mutatja, ma hová helyezted magad két vég között. Ez nem diagnózis, és nem összehasonlítás
+másokkal. Egyik vég sem jobb a másiknál: mindkettőnek vannak erősségei és ára. Két teszt között a kis eltérés
+természetes.
 A magyar kérdések fordítások, tudományosan nem validáltak: az eredmény tájékoztató jellegű.
 
 ## Extraverzió

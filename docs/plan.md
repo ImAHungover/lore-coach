@@ -10,8 +10,8 @@ A free web app at **coach.loredungeon.com**, in **English, Hungarian and German*
 
 | Part | What the user does |
 |---|---|
-| **Big Five test** | 50 IPIP items (public domain), 5-point scale; results as five bars; history of past tests |
-| **Suggestions** | Fixed texts per trait and result band (low / middle / high), with links to Coach exercises |
+| **Big Five test** | 50 IPIP items (public domain), 5-point scale; each result as a place between two described ends (R4a); history of past tests |
+| **Suggestions** | Fixed texts per trait for three parts of the scale, with links to Coach exercises |
 | **Gratitude journal** | One entry per day: up to three things, optional note |
 | **Thought record** | The 7-column CBT form: situation, moods (name + 0–100), automatic thoughts, evidence for, evidence against, balanced thought, moods after |
 | **Weekly check-in** | A weekly reminder that opens a "your week" page: that week's journal and thought-record entries, read-only. Nothing new is stored (Q3) |
@@ -158,13 +158,15 @@ CREATE TABLE lore_events (                  -- idempotency (eid) and replay guar
 - 50 items, shown 10 per page, order as in the IPIP administration (E, A, C, ES, I in turn). Scale 1–5.
 - Score per trait: sum of 10 items (reverse-keyed items as 6 − answer) → 10–50 → `round((sum − 10) / 40 × 100)`.
 - Bands: **low 0–39, middle 40–60, high 61–100**. These are positions on the scale, **not percentiles**: there
-  are no norms for our users, and the results page says so.
+  are no norms for our users. Since R4a (§6.6) the bands only choose which text opens first; pages show a place between
+  two described ends and never the words low / middle / high. A change since the last test in the same language and item
+  set is named from 20 points (`realChange`, counted in answer steps).
 - Traits named Extraversion, Agreeableness, Conscientiousness, Emotional stability, Intellect / imagination
   (IPIP's own names; "emotional stability" rather than "neuroticism").
 - Suggestions: one text per trait and band (15 per language), each with strengths, growth ideas and a link to a
   Coach exercise. Drafts in `content/<lang>/big5-suggestions.md`, owner checks.
 - HU and DE items: no published validated Hungarian or German version of the 50-item IPIP set was found
-  (2026-11-29 search). They are Claude's translations, marked **"not scientifically validated"** on the test and
+  (2026-11-29 search; for German see §6.6, finding 5 and Q21). They are Claude's translations, marked **"not scientifically validated"** on the test and
   results pages. Results from different languages are not compared.
 
 ## 5. Sign-in with the Lore Dungeon account (Lore Online contract v1.5 §13, approved 2026-11-29)
@@ -235,6 +237,8 @@ deploy each wait for the owner's word (skills `coach-code`, `coach-ux`, `coach-r
 | **R2a** | Programmes engine (§6.5): several programmes at once, any length (6 weeks = 42 days), reminders that name their programme; the start programme moves over unchanged; nothing new about a person. Also the mindfulness programme's daily practices (moved from R2b while building: a real 42-day programme is needed to test the engine); before deploy: the owner checks those texts and the DPIA wording, Lore Online republishes the privacy line naming programmes in the plural | R1; added 2026-12-15 (owner) |
 | **R2b** | Mindfulness in practice, 6 weeks (§6.5): the weekly catch-up (encrypted; the readings and practices came with R1 and R2a); privacy section and DPIA updated, Lore Online republishes before deploy | R2a; texts checked; added 2026-12-15 (owner) |
 | **R3** | Boundaries with assertive communication, 6 weeks (§6.5): its readings and practices on the R2 engine and catch-up | R2b; texts checked; added 2026-12-15 (owner); **built 2026-12-17**, texts are drafts (§8) |
+| **R4a** | Big Five results re-evaluated (§6.6): a place between two described ends instead of low / middle / high, all texts reachable, an honest comparison with the last test | Q18, Q20, Q21; pictures OK; planned 2026-12-22 (owner); **built 2026-12-22** (§8), German items kept as they are for now (Q21) |
+| **R4b** | Know your Big Five, 6 weeks (§6.6): one trait a week, then putting it together; six readings, 42 practices | R4a; texts checked; planned 2026-12-22 (owner) |
 
 ### 6.1 C10a: home, calendar, history and entry pages
 Asked by the owner on 2026-12-03 after a UX review: today's home is a row of seven buttons, with nothing about
@@ -366,6 +370,7 @@ out and signed in, with the crisis box; quarter edges (31 March 23:30 local); ca
 |---|---|---|
 | **A goal tied to several values** (built 2026-12-13, see §8; was: one value or none) | owner, 2026-12-13: "the goal can connect to multiple values would be nice if we can bind more" | Built without a new table: `goals.value_slot` holds up to 3 slots separated by spaces (no migration; carry-over copies them). The goal form picks values as tags; removing or renaming an own value takes out only that slot. Shown on the goals page and the quarter review; the export lists `values`. Not shown on the values page or the shield (goal titles only, as before) |
 | **Separate "What I'm proud of" from the shield edit** (option 1 built 2026-12-13, see §8) | owner, 2026-12-13: "separate the whole shield edit and what I am proud of" | Three options, from small to big. (1) Two edit pages: `/shield/edit` keeps symbols, colours and motto; a new page holds the 3 proud lines and the gratitude pick, with its own button on the shield's proud part. Same `shield` table, no migration, no privacy change. (2) Proud moments as a running, dated list of their own (like gratitude), with up to 3 picked for the shield each quarter: new table and migration, calendar and history, privacy section and DPIA updated, so Lore Online republishes the policy. (3) "Add to what I'm proud of" buttons on a gratitude entry, a goal's quarter review ("done") and the programme's last day; works with (1) or (2). Coach session's suggestion: (1) first, (3) later, (2) only if proud should become a habit of its own. Before-and-after pictures first (`coach-ux`) |
+| **Next topic programmes** (picked 2026-12-18; Know your Big Five planned 2026-12-22 as R4, §6.6; the others not planned) | owner, 2026-12-18, from a brainstorm: "Know your big five - is good", "Stress in everyday life - is good", "Emotion: Name handle: is good", "Focus and attention is also good capture it" | Each like R3: six readings EN/HU/DE (Claude drafts, owner checks), a 6-week programme with a small daily practice, the weekly catch-up. **Know your Big Five:** one week per trait, then putting it together (strengths, blind spots, situations that fit); links to the test results, suggestions and shield strengths; positions on a scale, never a diagnosis. **Stress in everyday life:** stress signals, the body (breath, movement), worry time, what you can control, rest, a personal stress plan; says it is not treatment for burnout or anxiety. **Emotions: name and handle them:** naming feelings, body signals, urges vs actions, anger, sadness, asking for support; links to the thought record's mood ratings; not treatment. **Focus and attention:** distraction, single-tasking, phone habits, deep-work blocks, breaks, review; pairs with mindfulness. Not picked from the brainstorm: thinking traps, gratitude that lasts, living your values, habits, self-compassion, sleep, communication, procrastination, resilience, and readings-only pieces (glossary, using Coach well, when to get professional help). Open: the order, and whether Big Five weeks follow the test's trait order. Replaces the §6.4 "Topics after these" list for now |
 | **Readings: short articles on Coach's topics** (refined 2026-12-15, see §6.4) | owner, 2026-12-13: "add idea of contents or readings, how to store and search on the site readings and so many topics deserves more description and article" | **What:** a "Readings" library of short articles (for example what each Big Five trait means, why gratitude works, thinking traps and the thought record, values, if–then plans, habits), in EN/HU/DE, drafted by Claude and checked by the owner like the rest of `content/`. **Storage (suggested):** Markdown files in `content/<lang>/readings/*.md` with a small header (title, topics, summary, sources), built into `src/generated/` by `npm run build:content` like suggestions and programme: versioned in git, reviewed, no admin page, no database. A D1 table with an admin editor only if someone other than the owner should write. **Search (suggested):** on the server, over the built texts (title, topics, body) with a form that works without JavaScript; topic pages as lists. Enough for tens to a few hundred articles; Pagefind or similar only if it grows. **Links in:** "Read more" from Big Five suggestions, programme tasks, values, goals, the thought record and Help. **Privacy:** articles are not personal data; what someone reads or searches is not stored or logged (query strings are already redacted in logs); "save for later" or "read" marks would be personal data and need the privacy section. **Rules:** own texts, or sources with a licence that allows it, cited; "not therapy" stays; HU/DE follow the EN. Could later share texts with the Lore Dungeon book shop's planned workbooks. **First topics (owner, 2026-12-14):** "Mindfulness in practice" and "Boundaries: setting them with assertive communication in practice", with readings in both areas, sliced into a programme with a weekly catch-up on them (owner: "would be nice to have articles readings in these areas and can be sliced in program and catchup weekly on that"). Suggested shape, not decided: each topic as a series of short readings (one a week, each with one small practice for the week, e.g. a 3-minute breathing pause, or saying no once with an "I" sentence), offered as a guided programme like the 4-week one, and a weekly look-back ("Your week") that asks how the practice went. Care points: mindfulness texts say it is not a treatment and may not suit everyone (e.g. after trauma, stop if it distresses you; crisis box on those pages); boundaries texts stay about one's own words and limits, not about handling abuse (point to help for that). Open: which topics first beyond these two, article length, who writes, how many weeks per topic, whether a person can run a topic programme next to the 4-week one, and whether the weekly practice answers are stored (personal data, privacy section). |
 
 ### 6.4 Readings and topic programmes (refined 2026-12-15; slices in §6.5)
@@ -481,15 +486,86 @@ programmes today: `programme.tsx`, `activity.ts`, `today.tsx`, `calendar.tsx`, `
 `reminder-kinds.ts`, `schedule.ts`, `mail-cron.ts`, `data.ts`, `mydata.tsx`, `ui.tsx`, `programme-data.ts`, the build
 tool); R2b like C13; R3 mostly text (6 readings and 42 practices × 3 languages).
 
+### 6.6 R4: the Big Five results re-evaluated, and "Know your Big Five" (planned 2026-12-22; R4a built the same day)
+
+Owner, 2026-12-22: "plan Know your Big Five and please reevaluate the results as there are not so many people we can
+do that". Two slices: **R4a** changes how results are shown, **R4b** adds the programme that builds on it.
+
+**What the re-evaluation found**
+
+| # | Finding | Evidence |
+|---|---|---|
+| 1 | **Scoring looks right.** 10 items per trait, reverse-keyed items turned round, 0-100. All 50 keys match IPIP's own key (compared 2026-12-22) | `src/big5.ts`, `content/big5-items.json`; ipip.ori.org, "New IPIP 50-item scale" |
+| 2 | **"low / middle / high" sounds like a comparison with other people, and it isn't one.** In the one published table found for this 50-item test, converted to our scale, the average is not 50: Extraversion 51, Agreeableness 66, Conscientiousness 60, Emotional stability 44, Intellect 63. With our limits about 67% would read "high" and 1% "low" on Agreeableness (Intellect 56% / 3%; Emotional stability 18% / 40%) | Zheng, Goldberg et al. 2008, table 6 (N = 633, internet sample in China, mean age 23). Shares assume a normal spread. Not a norm for our users: it only shows the pattern |
+| 3 | **Norms are not the fix.** IPIP publishes none, calls ready-made norms often misleading, and advises showing the place on the whole scale instead of putting people in groups. We have too few users for norms of our own | ipip.ori.org, "Interpreting Individual IPIP Scale Scores" |
+| 4 | **Small changes between two tests are noise.** One score is uncertain by about 4-9 points, so two tests must differ by about 11-25 (depending on the trait) before it says much. 20 is a compromise: a named change can still be noise. The reminder "see what has changed" promises too much | reliabilities .69-.87 in the same paper; own calculation |
+| 5 | **German: a published translation exists.** IPIP hosts the 50 items in German (Ostendorf; Bielefeld group), and a study with 236 people reports nearly the same five factors as in the US. §4's "no published version found" is out of date for DE. Not yet known: whether that study used this exact text, and the terms for reusing it | ipip.ori.org German page and translations page; the study was seen only as a search summary, not read |
+| 6 | **Hungarian: still nothing validated.** IPIP lists two Hungarian translation projects, neither with results | ipip.ori.org translations page |
+
+**R4a: results re-evaluated** (code and texts; no migration, no new data, no privacy change)
+- Each trait shows its place **between two described ends** instead of a verdict: for example "quiet and reserved" to
+  "outgoing and talkative". The words low / middle / high go; the text under the bar says "nearer to ...", "in between"
+  or "nearer to ...". Both ends worded kindly, as in the shield strengths.
+- **Limits stay 39 / 60** (Q6). The texts describe what someone said about themselves, so a fixed place on the scale
+  fits them. The limits only choose which text opens first.
+- **"Other descriptions"** on each trait opens the two other texts, for anyone close to a limit or who doesn't
+  recognise themselves.
+- One line on Agreeableness and Intellect: in one study people on average placed themselves nearer to that end. Only these two:
+  their averages are above 60 (66 and 63; Conscientiousness is at 60).
+- **Compared with last time**, same language and item set only: under 20 points "about the same as last time"; from
+  20 points "moved towards ...". The reminder and the results note stop promising change after three months.
+- **Existing results** change by themselves: the text is chosen when the page opens, scores and answers stay as they
+  are. Kept shields stay frozen.
+- Places: results page and list, Today's bars, `results.*` and `reminders.what.big5_retake` texts, the note in
+  `content/<lang>/big5-suggestions.md`, §4, `docs/dpia.md` where it describes the results. The export keeps its shape.
+- **German items (Q21):** only if the terms and the study check out. Then the German set gets its own id
+  (`ipip-bfm-50-de@2`) and old German results are not compared with new ones. DE stays "not validated" until the
+  study has been read.
+
+*Done when:* no page says low / middle / high for a trait; all 15 texts can be reached; the comparison is tested at
+19 and 20 points, across languages and with one result only; a result stored before the change opens; EN/HU/DE, phone
+and desktop, light and dark checked in the browser; before-and-after pictures shown to the owner first (`coach-ux`).
+
+**R4b: Know your Big Five, 6 weeks** (content on the R2 engine, like R3; programme `bigfive-6w@1`, readings topic
+`bigfive`)
+
+| Week | Theme (Q19) | Reading | Practice idea |
+|---|---|---|---|
+| 1 | Extraversion: where your energy comes from | `big5-extraversion` | notice what charges and drains you; plan one of each |
+| 2 | Agreeableness: you and other people's needs | `big5-agreeableness` | one kind yes, one kind no |
+| 3 | Conscientiousness: order, plans and letting go | `big5-conscientiousness` | one small structure, or one "good enough" |
+| 4 | Emotional stability: how strongly feelings land | `big5-stability` | early stress signals, what steadies you |
+| 5 | Intellect / imagination: ideas and the practical | `big5-intellect` | one new thing, one question without a goal |
+| 6 | Putting it together: your profile in real life | `big5-together` | strengths, a blind spot, situations that fit; one habit to keep |
+
+- **Each reading:** 3-5 minutes; what the trait is and isn't, how both ends look on a good and a bad day, an example,
+  a practice, "Based on" sources that are checked before use. Week 6 covers how one person acts differently in
+  different situations. A drawing for weeks 1 and 6.
+- **Same texts for everyone:** nothing is chosen from a person's scores, so no new personal data. Each week has a task
+  "look at this trait in your results"; people without a result are pointed to the test in week 1.
+- **Links (Q17):** each trait on the results page gets "Read more" to its reading; the last page of results offers the
+  programme.
+- **Care:** no trait is good or bad, never a diagnosis, never a reason to judge someone else or to pick people for a
+  job. Week 4 says that long-lasting low mood or worry is a reason to talk to a doctor or psychologist. Crisis box on
+  every page. The programme doesn't end with a new test: six weeks later mostly shows noise (finding 4).
+- Needs: three lists (`PROGRAMMES`, `FIGURES`, `topics.md`), the three `programme.*` texts, 6 readings and 42 practices
+  × 3 languages, the same tests as R3.
+
+*Done when:* both ends of each trait get equal space and kind wording in all three languages; day 1 names its reading
+and minutes; the owner has checked the texts; reviewed.
+
+**Order:** R4a first, because the readings use its words for the two ends. R4a can go live alone. Size: R4a small to
+medium, R4b like R3.
+
 ## 7. Choices
 | # | Choice | Answer |
 |---|---|---|
 | Q1 | Email sender for reminders | **Decided 2026-12-03 (owner):** Cloudflare Email Sending; it sends to any address only on Workers Paid ($5/month), so the owner upgrades before C11. No new processor (Resend not used) |
 | Q2 | Encrypt free text in the app (§2) | **Decided:** yes |
 | Q3 | Weekly check-in | **Decided:** reminder only; it opens the "your week" page, nothing new is stored |
-| Q4 | Keep the 50 raw answers, or only the five scores | Proposed: keep the answers (lets us fix a scoring mistake; shown in the export) |
+| Q4 | Keep the 50 raw answers, or only the five scores | **Decided 2026-12-22 (owner: "Accept"):** keep the answers (lets us fix a scoring mistake; shown in the export) |
 | Q5 | Default programme length | **Decided:** a guided 4-week programme in v1 |
-| Q6 | Band limits 39 / 60 | Proposed: keep; easy to change in one place |
+| Q6 | Band limits 39 / 60 | **Decided 2026-12-22 (owner: "Accept"):** keep the limits (re-evaluated, §6.6), drop the words low / middle / high (Q18) |
 | Q7 | Own values beyond the list (C12) | **Decided 2026-12-05 (owner: "Yes, keep them"):** yes, up to 2, the name encrypted |
 | Q8 | What a "quarter" is (C13) | **Decided 2026-12-06 (owner: kept as built):** built this way in C13: calendar quarters (Jan–Mar…) in the account's time zone |
 | Q9 | How goal progress is measured (C13) | **Decided 2026-12-06 (owner: kept as built):** built this way in C13: the person's own 0–100% in steps of 10; no numeric targets in the first version |
@@ -501,6 +577,10 @@ tool); R2b like C13; R3 mostly text (6 readings and 42 practices × 3 languages)
 | Q15 | Run a programme again (R2a) | **Decided 2026-12-15 (owner: "Accept as proposed"):** yes; a new run resets its ticks, past catch-ups stay with their dates |
 | Q16 | The six weekly themes (R2b, R3) | **Decided 2026-12-15 (owner: "Accept as proposed"):** drafts for the owner. Mindfulness: 1 attention and the breath; 2 the body (body scan); 3 thoughts are thoughts; 4 feelings and the pause (a 3-minute breathing space); 5 mindful everyday (eating, walking, listening); 6 kindness and keeping it going. Boundaries: 1 what a boundary is, and your own limits; 2 noticing your needs and feelings; 3 passive, aggressive, assertive; 4 "I" sentences and saying no; 5 asking for what you need and staying calm when pushed back; 6 boundaries with people close to you, and repair |
 | Q17 | Links from the tools to readings | **Decided 2026-12-15 (owner: "Accept as proposed"):** from R1, the Tools menu and Help; "Read more" from Big Five results, the journal and the thought record once those topics' readings exist (later topics) |
+| Q18 | How a trait result is shown (R4a) | **Decided 2026-12-22 (owner: "Accept"):** a place between two described ends, without low / middle / high; the other two texts one click away |
+| Q19 | Weeks of Know your Big Five (R4b) | **Decided 2026-12-22 (owner: "Accept"):** the test's own order (E, A, C, ES, I), then putting it together |
+| Q20 | When a change since the last test is shown (R4a) | **Decided 2026-12-22 (owner: "Accept"):** from 20 points, same language and item set only |
+| Q21 | German items (R4a) | **Decided 2026-12-22 (owner: "Accept"):** move to the translation on IPIP's site if its terms and study check out; otherwise keep ours |
 
 Content for the owner to check (drafts in `content/`): the 50 items in HU and DE, scale labels, suggestion texts in
 three languages, the 4-week programme texts, crisis pointers and the "not therapy" text.
@@ -1234,3 +1314,23 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   reading time (confirmed, minor; all 36 day-1 tasks checked by hand, left as is); Neon could read `.dev.vars` or the
   local database inside the repo (plausible; CLAUDE.md now names them as off limits). Live: 200 with CSP, HSTS and
   no-store, `/health` ok, `/dev/oauth/authorize` 404, reading and programme pages redirect to sign-in.
+- **2026-12-22: R4 planned** (owner's request, §6.6): the Big Five results re-evaluated against published data and IPIP's
+  own advice, and the Know your Big Five programme. Choices Q4, Q6 and Q18-Q21 accepted by the owner the same day. Nothing built.
+  The Neon plan check did not run (account out of credits, HTTP 429); try again before R4a starts.
+- **2026-12-22: R4a built** (owner saw before-and-after pictures: "Yes, apply it"), committed and pushed the same day (owner: "commit and push"), not deployed. Results page: a dot
+  between two described ends (an inline SVG, `Place` in `src/ui.tsx`) instead of a filled bar, "Nearer to: ..." or "In
+  between", a line comparing with the last test, the other two texts under "Other descriptions"; the Today card shows the
+  same dots. The number stays in the history table, the export and the screen-reader text. Existing results change by
+  themselves; no migration, no new data, no privacy change. New texts EN/HU/DE (the ends, the note, the retake reminder)
+  are drafts for the owner. Stylesheet v45. **German items unchanged (Q21):** the study on the German version could not
+  be opened (HTTP 403), so neither its item text nor the reuse terms are confirmed; still open.
+  Checked in WebKit with the dev stub: EN/HU/DE, 1100, 375 and 320 px, light and dark; no sideways scroll. Not checked:
+  a screen reader, a real phone.
+  **Review** by `coach-reviewer` (Opus, high): fix first; one major and nine minors. Fixed: the Hungarian line said "jobb
+  fel" (right half, but also "better half"), so all three languages now name the end and cite one study; 38 to 57 was
+  counted as 19 points because stored scores are rounded (now counted in answer steps); Hungarian "Legutóbb óta";
+  German "ruhig" used for two different ends (now "still und zurückhaltend"); the 20-point limit described as the
+  compromise it is; stale plan lines; tests for account scope, equal times, HU/DE and every score pair. Not changed: the
+  Today card shows no ends (the owner saw that picture with this note and accepted it). The Neon review did not run (no
+  credits). 397 tests. Re-review by the same reviewer: **ready**; its two optional wordings taken (the study line says where
+  the study comes from and "on average"; Hungarian "Az előző teszt óta").

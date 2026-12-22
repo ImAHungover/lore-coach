@@ -1,6 +1,6 @@
 import { env } from "cloudflare:workers";
 import { beforeEach, describe, expect, it } from "vitest";
-import { band, ITEMS, ITEM_SET, pageItems, PAGES, PER_PAGE, score, TRAITS } from "../src/big5";
+import { band, ITEMS, ITEM_SET, pageItems, PAGES, PER_PAGE, realChange, score, TRAITS } from "../src/big5";
 import { decryptWith, exportData } from "../src/data";
 import { ALICE, BOB, Browser, csrfOf, firstSignIn, loc, signInAt } from "./helpers";
 
@@ -102,7 +102,7 @@ describe("the test (C3)", () => {
     });
     const page = await (await b.fetch(loc(res))).text();
     expect(page).toContain("Your Big Five results");
-    expect(page).toContain(`value="${s.E}"`);
+    expect(page).toContain(`cx="${s.E}%"`);
     expect(page).toContain('class="crisis"');
     expect(page).not.toContain("not scientifically validated");
     expect((await exportData(db, ALICE.sub, decryptWith(env.COACH_DATA_KEY))).big5Results).toHaveLength(1);
@@ -235,12 +235,15 @@ describe("the test (C3)", () => {
 });
 
 describe("results", () => {
-  async function insert(sub: string, id: string, takenAt: number, lang = "en") {
+  async function insert(sub: string, id: string, takenAt: number, lang = "en", scores = [10, 45, 61, 39, 100], itemSet = ITEM_SET) {
     await db
-      .prepare("INSERT INTO big5_results VALUES (?, ?, ?, ?, 'ipip-bfm-50@1', '[]', 10, 45, 61, 39, 100)")
-      .bind(id, sub, takenAt, lang)
+      .prepare("INSERT INTO big5_results VALUES (?, ?, ?, ?, ?, '[]', ?, ?, ?, ?, ?)")
+      .bind(id, sub, takenAt, lang, itemSet, ...scores)
       .run();
   }
+  const day = (n: number) => Date.UTC(2026, 0, n, 12);
+  const SAME = "About the same as last time";
+  const count = (html: string, s: string) => html.split(s).length - 1;
 
   it("a result of another account, or a bad id, is not found", async () => {
     const b = new Browser();
@@ -251,18 +254,84 @@ describe("results", () => {
     expect((await b.fetch("/results/x'; DROP TABLE accounts")).status).toBe(404);
   });
 
-  it("shows each trait with its band, the note, and the crisis box", async () => {
+  it("shows each trait's place between two ends, the note, and the crisis box; never low / middle / high", async () => {
     const b = new Browser();
     await firstSignIn(b);
     await insert(ALICE.sub, "A".repeat(22), Date.UTC(2026, 10, 30, 23, 30));
     const html = await (await b.fetch(`/results/${"A".repeat(22)}`)).text();
-    for (const s of ["10 of 100, low", "45 of 100, middle", "61 of 100, high", "39 of 100, low", "100 of 100, high"]) {
-      expect(html).toContain(s);
-    }
+    const lines = [...html.matchAll(/<p class="score">([^<]*)<\/p>/g)].map((m) => m[1]);
+    expect(lines).toEqual([
+      "Nearer to: quiet and reserved", // 10
+      "In between", // 45
+      "Nearer to: organised and thorough", // 61
+      "Nearer to: sensitive, feels things strongly", // 39
+      "Nearer to: curious and imaginative", // 100
+    ]);
+    expect([...html.matchAll(/<circle cx="(\d+)%"/g)].map((m) => m[1])).toEqual(["10", "45", "61", "39", "100"]);
+    expect(html).toContain('aria-label="Place on the scale: 10 of 100, from “quiet and reserved” to “outgoing and talkative”"');
+    expect(html).not.toContain("<meter"); // a filled bar reads as "more is better"
+    expect(html).not.toMatch(/of 100, (low|middle|high)/);
+    expect(count(html, "In one study in China with these questions, people on average placed themselves nearer to")).toBe(2); // Agreeableness and Intellect
     expect(html).toContain("not a diagnosis");
-    expect(html).not.toMatch(/<meter[^>]*(low|high|optimum)=/); // the same colour for every score
     expect(html).toContain('class="crisis"');
     expect(html).toContain("1 December 2026"); // 23:30 UTC is already 1 December in Vienna (the account's zone)
+    expect(html).not.toContain("last time"); // the first test has nothing to compare with
+    const today = await (await b.fetch("/")).text(); // the Today card shows the same places
+    expect([...today.matchAll(/<circle cx="(\d+)%"/g)].map((m) => m[1])).toEqual(["10", "45", "61", "39", "100"]);
+    expect(today).toContain("Place on the scale: 39 of 100");
+  });
+
+  it("names a change from 20 points on, either way; under that it is about the same", async () => {
+    const b = new Browser();
+    await firstSignIn(b);
+    await insert(ALICE.sub, "1".repeat(22), day(1), "en", [50, 50, 50, 50, 50]);
+    await insert(ALICE.sub, "2".repeat(22), day(9), "en", [68, 70, 33, 30, 50]);
+    const html = await (await b.fetch(`/results/${"2".repeat(22)}`)).text();
+    expect(count(html, SAME)).toBe(3); // 7 answer steps up, 7 down, none
+    expect(html).toContain("Moved towards “warm and helpful” since last time (1 Jan 2026).");
+    expect(html).toContain("Moved towards “sensitive, feels things strongly” since last time");
+    expect(await (await b.fetch(`/results/${"1".repeat(22)}`)).text()).not.toContain("last time"); // the older one looks back only
+  });
+
+  it("counts a change in answer steps: 38 to 57 is 20 points before rounding", async () => {
+    expect(realChange(57 - 38)).toBe(true);
+    // Every pair of scores the test can give: named exactly when 8 or more answer steps apart.
+    const of = (raw: number) => Math.round((raw / 40) * 100);
+    for (let x = 0; x <= 40; x++) for (let y = 0; y <= 40; y++) expect([x, y, realChange(of(y) - of(x))]).toEqual([x, y, Math.abs(y - x) >= 8]);
+  });
+
+  it("compares only with the last test in the same language and item set", async () => {
+    const b = new Browser();
+    await firstSignIn(b);
+    await insert(ALICE.sub, "1".repeat(22), day(1), "hu", [90, 90, 90, 90, 90]);
+    await insert(ALICE.sub, "2".repeat(22), day(2), "en", [90, 90, 90, 90, 90], "other@1");
+    await insert(ALICE.sub, "3".repeat(22), day(3), "en", [10, 10, 10, 10, 10]);
+    expect(await (await b.fetch(`/results/${"3".repeat(22)}`)).text()).not.toContain("last time");
+    await insert(ALICE.sub, "0".repeat(22), day(0), "en", [10, 10, 10, 10, 10]);
+    expect(count(await (await b.fetch(`/results/${"3".repeat(22)}`)).text(), SAME)).toBe(5);
+  });
+
+  it("never compares with another account's test; at the same time, the lower id comes first", async () => {
+    const b = new Browser();
+    await firstSignIn(b);
+    await db.prepare("INSERT INTO accounts (account_id, name, consent_version, consent_at, created_at) VALUES (?, 'B', 'c', 1, 1)").bind(BOB.sub).run();
+    await insert(BOB.sub, "0".repeat(22), day(1), "en", [90, 90, 90, 90, 90]);
+    await insert(ALICE.sub, "1".repeat(22), day(3), "en", [10, 10, 10, 10, 10]);
+    await insert(ALICE.sub, "2".repeat(22), day(3), "en", [50, 50, 50, 50, 50]);
+    expect(await (await b.fetch(`/results/${"1".repeat(22)}`)).text()).not.toContain("last time");
+    expect(count(await (await b.fetch(`/results/${"2".repeat(22)}`)).text(), "since last time")).toBe(5);
+  });
+
+  it("shows the place in the page's language", async () => {
+    const b = new Browser();
+    await firstSignIn(b);
+    await insert(ALICE.sub, "A".repeat(22), day(1));
+    for (const [lang, near, other] of [["hu", "Közelebb ehhez: csendes és visszafogott", "A többi leírás"], ["de", "Näher an: still und zurückhaltend", "Andere Beschreibungen"]] as const) {
+      await b.fetch(`/lang/${lang}?next=/`);
+      const html = await (await b.fetch(`/results/${"A".repeat(22)}`)).text();
+      expect(html).toContain(near);
+      expect(html).toContain(other);
+    }
   });
 
   it("the history shows each result's language, marks HU/DE as not validated and says languages don't compare", async () => {

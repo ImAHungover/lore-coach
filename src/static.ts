@@ -295,7 +295,7 @@ a.row-title:hover{text-decoration:underline}
 /* Header menus take no page margin (details{margin-bottom} would lift Tools 6px off the links' line), and an open <details> must not grow (Firefox lays its content out as a row of its own): the summary is the only
    row with height, so Tools stays level with the links beside it and the list hangs below it. */
 .top .menu{display:grid;grid-template-rows:auto 0;margin:0}.top .menu>summary:not(.avatar){display:block}.primary>a{display:block}
-.read-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:24px 0;-webkit-hyphens:auto;hyphens:auto;overflow-wrap:anywhere}.read-nav a{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);text-decoration:none}.read-nav .next{text-align:right}
+.read-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:24px 0;overflow-wrap:anywhere}@media (max-width:480px){.read-nav{-webkit-hyphens:auto;hyphens:auto}}.read-nav a{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);text-decoration:none}.read-nav .next{text-align:right}
 .more-langs{display:flex;gap:16px;padding:10px 12px}
 .tabs{display:none}
 @media (max-width:1000px){.grid-2,.cal-layout,.entry-layout{grid-template-columns:1fr}.hist-layout{grid-template-columns:1fr;gap:8px}}

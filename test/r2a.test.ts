@@ -41,6 +41,7 @@ describe("programme texts (R2a)", () => {
     ["mindful-6w", ["mindful-breath", "mindful-body", "mindful-thoughts", "mindful-pause", "mindful-everyday", "mindful-kindness"]],
     ["boundaries-6w", ["bound-what", "bound-needs", "bound-styles", "bound-no", "bound-ask", "bound-close"]],
     ["bigfive-6w", ["big5-extraversion", "big5-agreeableness", "big5-conscientiousness", "big5-stability", "big5-intellect", "big5-together"]],
+    ["stress-6w", ["stress-what", "stress-body", "stress-worry", "stress-control", "stress-rest", "stress-plan"]],
   ])("%s: 6 weeks of 7 practices, each week opening with a reading that exists, in every language", (slug, want) => {
     const p = programmeBySlug(slug)!;
     expect(p.days).toBe(42);
@@ -75,6 +76,24 @@ describe("programme texts (R2a)", () => {
     for (const d of [2, 9, 16, 23, 30]) expect([d, await today(d)]).toEqual([d, expect.stringContaining('href="/results"')]);
     expect(await today(1)).toContain('href="/readings/big5-extraversion"');
     expect(await today(37)).toContain('href="/readings/big5-together"'); // week 6 looks at the whole, not one trait
+  });
+
+  it("Stress in everyday life: the thought record and the reminder open on the day whose task asks for them", async () => {
+    const b = new Browser();
+    await firstSignIn(b);
+    await post(b, "/programme/stress-6w/start");
+    const today = async (day: number) => {
+      await startedDaysAgo("stress-6w@1", day - 1);
+      return (await (await b.fetch("/programme/stress-6w")).text()).split('class="today-task"')[1]!.split("</div>")[0]!;
+    };
+    const thought = await today(18);
+    expect(thought).toContain('href="/thoughts/new"');
+    expect(thought).toContain("in a thought record");
+    const reminder = await today(40);
+    expect(reminder).toContain('href="/reminders"');
+    expect(reminder).toContain("set a reminder");
+    for (const [d, slug] of [[1, "stress-what"], [17, "stress-worry"], [19, "stress-worry"], [41, "stress-plan"]] as const)
+      expect([d, await today(d)]).toEqual([d, expect.stringContaining(`href="/readings/${slug}"`)]);
   });
 
   it("the parser takes one reading per week, never two", () => {

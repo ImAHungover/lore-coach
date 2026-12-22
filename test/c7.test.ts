@@ -18,6 +18,9 @@ import deBound from "../content/de/programmes/boundaries-6w.md?raw";
 import enBig from "../content/en/programmes/bigfive-6w.md?raw";
 import huBig from "../content/hu/programmes/bigfive-6w.md?raw";
 import deBig from "../content/de/programmes/bigfive-6w.md?raw";
+import enStress from "../content/en/programmes/stress-6w.md?raw";
+import huStress from "../content/hu/programmes/stress-6w.md?raw";
+import deStress from "../content/de/programmes/stress-6w.md?raw";
 import { ALICE, Browser, csrfOf, firstSignIn, loc } from "./helpers";
 
 const db = env.DB;
@@ -35,12 +38,12 @@ describe("programme texts (built from content/)", () => {
   it("the built data comes from exactly the Markdown in content/", async () => {
     const sha = async (t: string) =>
       [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map((b) => b.toString(16).padStart(2, "0")).join("");
-    const files = async (start: string, mind: string, bound: string, big: string) =>
-      sha(`start-4w\n${start}\nmindful-6w\n${mind}\nboundaries-6w\n${bound}\nbigfive-6w\n${big}\n`);
+    const files = async (start: string, mind: string, bound: string, big: string, stress: string) =>
+      sha(`start-4w\n${start}\nmindful-6w\n${mind}\nboundaries-6w\n${bound}\nbigfive-6w\n${big}\nstress-6w\n${stress}\n`);
     expect(PROGRAMME_SOURCE_SHA256).toEqual({
-      en: await files(enMd, enMind, enBound, enBig),
-      hu: await files(huMd, huMind, huBound, huBig),
-      de: await files(deMd, deMind, deBound, deBig),
+      en: await files(enMd, enMind, enBound, enBig, enStress),
+      hu: await files(huMd, huMind, huBound, huBig, huStress),
+      de: await files(deMd, deMind, deBound, deBig, deStress),
     });
   });
 

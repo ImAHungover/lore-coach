@@ -7,3 +7,4 @@
 - mindfulness | Mindfulness a gyakorlatban | Figyelem a jelenre, szándékosan és kedvesen.
 - boundaries | Határok a gyakorlatban | Kimondani, mit vállalsz és mit nem, világosan és kedvesen.
 - bigfive | Ismerd meg a Big Five profilodat | Öt tulajdonság, mindegyiknek két vége: milyenek a hétköznapokban.
+- stress | Stressz a mindennapokban | Mi indítja el, mi nyugtatja meg, és egy saját terv.

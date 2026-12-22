@@ -239,6 +239,7 @@ deploy each wait for the owner's word (skills `coach-code`, `coach-ux`, `coach-r
 | **R3** | Boundaries with assertive communication, 6 weeks (§6.5): its readings and practices on the R2 engine and catch-up | R2b; texts checked; added 2026-12-15 (owner); **built 2026-12-17**, texts are drafts (§8) |
 | **R4a** | Big Five results re-evaluated (§6.6): a place between two described ends instead of low / middle / high, all texts reachable, an honest comparison with the last test | Q18, Q20, Q21; pictures OK; planned 2026-12-22 (owner); **built 2026-12-22** (§8), German items kept as they are for now (Q21) |
 | **R4b** | Know your Big Five, 6 weeks (§6.6): one trait a week, then putting it together; six readings, 42 practices | R4a; texts checked; planned 2026-12-22 (owner) |
+| **R5** | Stress in everyday life, 6 weeks (§6.7): six readings, 42 practices on the R2 engine | R2b; Q22-Q25; texts checked; planned 2026-12-22 (owner) |
 
 ### 6.1 C10a: home, calendar, history and entry pages
 Asked by the owner on 2026-12-03 after a UX review: today's home is a row of seven buttons, with nothing about
@@ -370,7 +371,7 @@ out and signed in, with the crisis box; quarter edges (31 March 23:30 local); ca
 |---|---|---|
 | **A goal tied to several values** (built 2026-12-13, see §8; was: one value or none) | owner, 2026-12-13: "the goal can connect to multiple values would be nice if we can bind more" | Built without a new table: `goals.value_slot` holds up to 3 slots separated by spaces (no migration; carry-over copies them). The goal form picks values as tags; removing or renaming an own value takes out only that slot. Shown on the goals page and the quarter review; the export lists `values`. Not shown on the values page or the shield (goal titles only, as before) |
 | **Separate "What I'm proud of" from the shield edit** (option 1 built 2026-12-13, see §8) | owner, 2026-12-13: "separate the whole shield edit and what I am proud of" | Three options, from small to big. (1) Two edit pages: `/shield/edit` keeps symbols, colours and motto; a new page holds the 3 proud lines and the gratitude pick, with its own button on the shield's proud part. Same `shield` table, no migration, no privacy change. (2) Proud moments as a running, dated list of their own (like gratitude), with up to 3 picked for the shield each quarter: new table and migration, calendar and history, privacy section and DPIA updated, so Lore Online republishes the policy. (3) "Add to what I'm proud of" buttons on a gratitude entry, a goal's quarter review ("done") and the programme's last day; works with (1) or (2). Coach session's suggestion: (1) first, (3) later, (2) only if proud should become a habit of its own. Before-and-after pictures first (`coach-ux`) |
-| **Next topic programmes** (picked 2026-12-18; Know your Big Five planned 2026-12-22 as R4, §6.6; the others not planned) | owner, 2026-12-18, from a brainstorm: "Know your big five - is good", "Stress in everyday life - is good", "Emotion: Name handle: is good", "Focus and attention is also good capture it" | Each like R3: six readings EN/HU/DE (Claude drafts, owner checks), a 6-week programme with a small daily practice, the weekly catch-up. **Know your Big Five:** one week per trait, then putting it together (strengths, blind spots, situations that fit); links to the test results, suggestions and shield strengths; positions on a scale, never a diagnosis. **Stress in everyday life:** stress signals, the body (breath, movement), worry time, what you can control, rest, a personal stress plan; says it is not treatment for burnout or anxiety. **Emotions: name and handle them:** naming feelings, body signals, urges vs actions, anger, sadness, asking for support; links to the thought record's mood ratings; not treatment. **Focus and attention:** distraction, single-tasking, phone habits, deep-work blocks, breaks, review; pairs with mindfulness. Not picked from the brainstorm: thinking traps, gratitude that lasts, living your values, habits, self-compassion, sleep, communication, procrastination, resilience, and readings-only pieces (glossary, using Coach well, when to get professional help). Open: the order, and whether Big Five weeks follow the test's trait order. Replaces the §6.4 "Topics after these" list for now |
+| **Next topic programmes** (picked 2026-12-18; Know your Big Five planned 2026-12-22 as R4, §6.6; Stress in everyday life planned the same day as R5, §6.7; the others not planned) | owner, 2026-12-18, from a brainstorm: "Know your big five - is good", "Stress in everyday life - is good", "Emotion: Name handle: is good", "Focus and attention is also good capture it" | Each like R3: six readings EN/HU/DE (Claude drafts, owner checks), a 6-week programme with a small daily practice, the weekly catch-up. **Know your Big Five:** one week per trait, then putting it together (strengths, blind spots, situations that fit); links to the test results, suggestions and shield strengths; positions on a scale, never a diagnosis. **Stress in everyday life:** stress signals, the body (breath, movement), worry time, what you can control, rest, a personal stress plan; says it is not treatment for burnout or anxiety. **Emotions: name and handle them:** naming feelings, body signals, urges vs actions, anger, sadness, asking for support; links to the thought record's mood ratings; not treatment. **Focus and attention:** distraction, single-tasking, phone habits, deep-work blocks, breaks, review; pairs with mindfulness. Not picked from the brainstorm: thinking traps, gratitude that lasts, living your values, habits, self-compassion, sleep, communication, procrastination, resilience, and readings-only pieces (glossary, using Coach well, when to get professional help). Open: the order, and whether Big Five weeks follow the test's trait order. Replaces the §6.4 "Topics after these" list for now |
 | **Readings: short articles on Coach's topics** (refined 2026-12-15, see §6.4) | owner, 2026-12-13: "add idea of contents or readings, how to store and search on the site readings and so many topics deserves more description and article" | **What:** a "Readings" library of short articles (for example what each Big Five trait means, why gratitude works, thinking traps and the thought record, values, if–then plans, habits), in EN/HU/DE, drafted by Claude and checked by the owner like the rest of `content/`. **Storage (suggested):** Markdown files in `content/<lang>/readings/*.md` with a small header (title, topics, summary, sources), built into `src/generated/` by `npm run build:content` like suggestions and programme: versioned in git, reviewed, no admin page, no database. A D1 table with an admin editor only if someone other than the owner should write. **Search (suggested):** on the server, over the built texts (title, topics, body) with a form that works without JavaScript; topic pages as lists. Enough for tens to a few hundred articles; Pagefind or similar only if it grows. **Links in:** "Read more" from Big Five suggestions, programme tasks, values, goals, the thought record and Help. **Privacy:** articles are not personal data; what someone reads or searches is not stored or logged (query strings are already redacted in logs); "save for later" or "read" marks would be personal data and need the privacy section. **Rules:** own texts, or sources with a licence that allows it, cited; "not therapy" stays; HU/DE follow the EN. Could later share texts with the Lore Dungeon book shop's planned workbooks. **First topics (owner, 2026-12-14):** "Mindfulness in practice" and "Boundaries: setting them with assertive communication in practice", with readings in both areas, sliced into a programme with a weekly catch-up on them (owner: "would be nice to have articles readings in these areas and can be sliced in program and catchup weekly on that"). Suggested shape, not decided: each topic as a series of short readings (one a week, each with one small practice for the week, e.g. a 3-minute breathing pause, or saying no once with an "I" sentence), offered as a guided programme like the 4-week one, and a weekly look-back ("Your week") that asks how the practice went. Care points: mindfulness texts say it is not a treatment and may not suit everyone (e.g. after trauma, stop if it distresses you; crisis box on those pages); boundaries texts stay about one's own words and limits, not about handling abuse (point to help for that). Open: which topics first beyond these two, article length, who writes, how many weeks per topic, whether a person can run a topic programme next to the 4-week one, and whether the weekly practice answers are stored (personal data, privacy section). |
 
 ### 6.4 Readings and topic programmes (refined 2026-12-15; slices in §6.5)
@@ -557,6 +558,63 @@ and minutes; the owner has checked the texts; reviewed.
 **Order:** R4a first, because the readings use its words for the two ends. R4a can go live alone. Size: R4a small to
 medium, R4b like R3.
 
+### 6.7 R5: Stress in everyday life (planned 2026-12-22)
+
+Owner, 2026-12-22: "Everyday stress", picked from the three topics left in §6.3. Content on the R2 engine, like R3 and
+R4b: programme `stress-6w@1`, readings topic `stress`, six readings and 42 practices in EN/HU/DE. No migration, no new
+data, no privacy change.
+
+| Week | Theme (Q22) | Reading | Practice idea | New compared with what Coach has |
+|---|---|---|---|---|
+| 1 | What stress is, and what sets it off | `stress-what` | a short stress log: what happened, what my body did, what I did next | Signs are already in `big5-stability`; this week is about triggers and load |
+| 2 | Calming the body: breath and movement | `stress-body` | slower breathing for a few minutes; a short walk | Mindfulness notices the breath; here it is slowed on purpose, and moving is added |
+| 3 | Worry time | `stress-worry` | write worries down, come back to them at a fixed time, choose one next step | Mindfulness lets thoughts pass; here they get a place and a step |
+| 4 | What you can and can't change | `stress-control` | sort one problem into "I can act" and "I can't change this now"; one step, or one way to look after yourself | New |
+| 5 | Breaks and real rest | `stress-rest` | short breaks; one evening hour without work; something you enjoy | New |
+| 6 | People, and your own stress plan | `stress-plan` | ask one person for something small; write the plan: my signs, what helps, who I call | New; ends in something to keep |
+
+- **Each reading:** about 3 minutes (4 at most), in the shape of the others: the idea, an example, a practice, "Based on".
+- **Links:** every day opens the week's reading, except one day in week 3 (the thought record) and one in week 6 (a
+  reminder for the habit to keep), Q23.
+- **The stress plan (Q24)** is written on paper, or in week 6's catch-up, which is already encrypted, exported and
+  deleted with the rest. No new form and no new table.
+- **Care:** the welcome says that this is not treatment for burnout, anxiety or depression; the readings say "not therapy"
+  (week 6: "a plan is not a treatment").
+  Low, anxious or exhausted for more than two weeks, or daily life suffers: talk to a doctor or psychologist. Chest pain
+  or trouble breathing is never "just stress": get medical help at once. Breathing exercises: stop if dizzy or
+  uneasy, breathe normally; no breath holding. Movement: only what suits your health, and not through exhaustion or
+  pain. Stress that comes from being hurt, threatened or overworked by others is
+  not the reader's failure to relax: the texts say so and point to help, also in
+  weeks 3 and 4: being hurt or threatened is not a worry to postpone or something to accept. Thoughts of harming
+  yourself: 112 or the local emergency number, and findahelpline.com, in all three languages; crisis box on every page.
+- **Drawings:** two, for week 1 and week 4, made with Fable when it has budget. The slice may ship without them (Q25).
+
+- **Practices are everyday suggestions, not tested treatments.** The studies below support the ideas, not our exact
+  exercises; no text says a practice was shown to work.
+
+**What the sources say** (abstracts read 2026-12-22 unless noted; no full papers; the readings may not claim more than this)
+
+| Week | Source | What it supports, and its limit |
+|---|---|---|
+| 1 | McEwen 2007, Physiol Rev 87(3), 873-904 (replaces McEwen 1998, which has no full abstract) | The stress response protects in the short run; chronic stress leads over time to wear and tear |
+| 2 | Fincham et al. 2023, Scientific Reports 13, 432 | Breathing exercises went with less self-reported stress (12 trials, 785 people; small to medium). The authors warn about hype and study quality |
+| 2 | Singh et al. 2023, Br J Sports Med 57(18), 1203-1209 | Physical activity eased distress, anxiety and low mood compared with usual care (97 reviews); most of those reviews were rated very low quality |
+| 3 | McGowan & Behar 2013, Behavior Modification 37(1), 90-112 | Two weeks of a fixed 30-minute worry period: less worry, anxiety and insomnia, in 53 people who worry a lot |
+| 3 | Versluis et al. 2016, Br J Health Psychol 21(2), 318-335 | **No effect** on worry or on health complaints in a larger online trial; people found postponing hard. So the reading says "the findings are mixed: it may suit you or not" |
+| 4 | Cheng et al. 2014, Psychol Bull 140(6), 1582-1607 | People who fit their way of coping to the situation tend to do better (small to moderate link, not proof of cause) |
+| 5 | Albulescu et al. 2022, PLoS ONE 17(8), e0272460 | Breaks of up to ten minutes: a little more energy, a little less tired; no clear gain in performance |
+| 5 | Sonnentag & Fritz 2007, J Occup Health Psychol 12(3), 204-221 | Four kinds of recovery: switching off, relaxing, learning something, deciding for yourself |
+| 6 | Cohen & Wills 1985, Psychol Bull 98(2), 310-357 | Belonging to a network goes with feeling better in general; knowing that help is there goes with coping better in hard times |
+| 6 | WHO, ICD-11 page on burn-out, 2019 | Burn-out is about work and not classed as a medical condition; used so the text doesn't diagnose |
+
+*Done when:* all texts exist in three languages with equal structure; no claim goes past the table; day 1 of each week
+names its reading and minutes; the same tests as R4b, plus the two
+tool days (Q23); checked in the browser (phone and desktop, light and dark);
+reviewed. The owner checks the texts before any deploy.
+
+**Deploy:** it lands on `main` on top of R4b, so a deploy ships both unless they are split first.
+**Size:** like R4b, mostly text.
+
 ## 7. Choices
 | # | Choice | Answer |
 |---|---|---|
@@ -581,6 +639,10 @@ medium, R4b like R3.
 | Q19 | Weeks of Know your Big Five (R4b) | **Decided 2026-12-22 (owner: "Accept"):** the test's own order (E, A, C, ES, I), then putting it together |
 | Q20 | When a change since the last test is shown (R4a) | **Decided 2026-12-22 (owner: "Accept"):** from 20 points, same language and item set only |
 | Q21 | German items (R4a) | **Decided 2026-12-22 (owner: "Accept"):** move to the translation on IPIP's site if its terms and study check out; otherwise keep ours |
+| Q22 | Weeks of the stress programme (R5) | **Decided 2026-12-22 (owner: "Accept and start"):** what sets it off; calming the body; worry time; what you can and can't change; breaks and rest; people and your own plan |
+| Q23 | Days that open a tool instead of the reading (R5) | **Decided 2026-12-22 (owner: "Accept and start"):** two: the thought record in week 3, a reminder in week 6 |
+| Q24 | Where the personal stress plan is kept (R5) | **Decided 2026-12-22 (owner: "Accept and start"):** on paper or in week 6's catch-up; no new form, no new data |
+| Q25 | Drawings (R5) | **Decided 2026-12-22 (owner: "Accept and start"):** two, added later with Fable; the slice may ship without them |
 
 Content for the owner to check (drafts in `content/`): the 50 items in HU and DE, scale labels, suggestion texts in
 three languages, the 4-week programme texts, crisis pointers and the "not therapy" text.
@@ -1354,3 +1416,18 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   number (boundaries texts still only say 112: owner's choice). Found in the browser: the previous / next boxes of a reading
   overflowed at 320 px in German; fixed (stylesheet v46). Neon not run (no credits). Re-review by the same reviewer: **ready**; six more small points
   (HU and DE wording), all taken. 399 tests. Not checked: a native reader, a screen reader, a real phone.
+- **2026-12-22: R5 planned** (owner: "Everyday stress"): §6 table, §6.7, choices Q22-Q25 proposed, not yet accepted. R4b
+  stays in the repository without a release (owner: "keep it in repo no release"). Nothing of R5 is built. Plan check
+  by Neon (medium): eight points. Taken: care texts in weeks 3 and 4 and for thoughts of self-harm, a caution for movement,
+  practices not presented as tested. Rejected: a privacy change (thought records and catch-ups already hold such notes
+  under the same consent), missing links and drawings (readings are open to every user; a text without a drawing shows
+  nothing in its place). Open, the owner's call: a check by a psychologist before release.
+- **2026-12-22: R5 built** (owner: "Accept and start"), committed and pushed the same day (owner: "Commit and push"), not deployed. Programme `stress-6w@1` (six weeks, 42 practices),
+  topic `stress` with six readings, EN/HU/DE, all drafts for the owner. Day 18 opens a thought record, day 40 the
+  reminders. McEwen 2007 replaces McEwen 1998 as a source; the larger worry-time trial found no effect on worry either,
+  and the reading says so. No migration, no new data, no privacy change; stylesheet still v46 (not deployed yet).
+  **Review** by `coach-reviewer` (Opus, high): fix first; one major, eleven minors, all fixed. Major: the worry
+  reading named 112 only for self-harm, not for danger from others. Minors: four claims softened to what the studies
+  show, German and Hungarian idioms, the longer worry week announced, days 24 and 25 readable on their own, docs.
+  Re-review by the same reviewer: **ready**; its last wording points all taken. 401 tests.
+  Missing: two drawings (Q25), waiting for Fable. Not checked: a native reader, a screen reader, a real phone. Open, the owner's call: a check by a psychologist before release.

@@ -86,6 +86,7 @@ describe("navigation and the new pages", () => {
     expect(bar).toContain('<li class="all"><a href="/programme">All programmes</a></li>');
     expect(bar).toContain('<a href="/programme/boundaries-6w"><span class="tool"><span>Boundaries</span></span></a>');
     expect(bar).toContain('<a href="/programme/bigfive-6w"><span class="tool"><span>Know your Big Five</span></span></a>');
+    expect(bar).toContain('<a href="/programme/stress-6w"><span class="tool"><span>Everyday stress</span></span></a>');
     expect(bar.split("<summary>Tools</summary>")[1]).not.toContain('href="/programme'); // not in Tools any more
     // History is Calendar's third view: not in the bar or on More; its page marks Calendar.
     expect(bar).not.toContain('href="/history"');

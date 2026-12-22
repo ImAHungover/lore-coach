@@ -17,7 +17,7 @@ processors or purposes.
 
 | | |
 |---|---|
-| Purpose | Let a person take a Big Five test, keep a gratitude journal and thought records, follow guided programmes (the 4-week start programme, and from R2a a 6-week mindfulness programme; several at once, with an optional weekly catch-up from R2b), name their values and rate weekly how they lived by them (C12), set quarterly goals, check them weekly and review them (C13), see them together on a personal shield and keep a copy each quarter (C14), and set reminders, for their own self-development. Nothing else: no profiling, ads, analytics, AI or sharing |
+| Purpose | Let a person take a Big Five test, keep a gratitude journal and thought records, follow guided programmes (the 4-week start programme, and from R2a 6-week topic programmes such as mindfulness, boundaries, Big Five and stress; several at once, with an optional weekly catch-up from R2b), name their values and rate weekly how they lived by them (C12), set quarterly goals, check them weekly and review them (C13), see them together on a personal shield and keep a copy each quarter (C14), and set reminders, for their own self-development. Nothing else: no profiling, ads, analytics, AI or sharing |
 | Controller | the Lore Dungeon operator (the owner) ⚠ name and contact as in the Lore Dungeon privacy policy |
 | Processors | Cloudflare (Workers, D1, Workers Logs, Email Sending). Lore Online (the owner's own service) provides sign-in and sends account events; it receives no Coach data |
 | People | adults with a Lore Dungeon account who choose to use Coach ⚠ minimum age as in Lore Dungeon's terms |

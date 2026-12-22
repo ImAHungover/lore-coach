@@ -85,6 +85,7 @@ describe("navigation and the new pages", () => {
     expect(bar).toContain('<summary>Programmes</summary><ul class="menu-list"><li><a href="/programme/start-4w"><span class="tool"><span>Starter programme</span></span></a></li><li><a href="/programme/mindful-6w">');
     expect(bar).toContain('<li class="all"><a href="/programme">All programmes</a></li>');
     expect(bar).toContain('<a href="/programme/boundaries-6w"><span class="tool"><span>Boundaries</span></span></a>');
+    expect(bar).toContain('<a href="/programme/bigfive-6w"><span class="tool"><span>Know your Big Five</span></span></a>');
     expect(bar.split("<summary>Tools</summary>")[1]).not.toContain('href="/programme'); // not in Tools any more
     // History is Calendar's third view: not in the bar or on More; its page marks Calendar.
     expect(bar).not.toContain('href="/history"');
@@ -129,7 +130,7 @@ describe("navigation and the new pages", () => {
       expect(html, p).not.toMatch(/\sstyle=/);
     }
     expect(STYLESHEET).toContain(".w85{width:85%}");
-    expect(STYLESHEET_PATH).toBe("/static/app.v45.css");
+    expect(STYLESHEET_PATH).toBe("/static/app.v46.css");
     // Phones and narrow windows get the tab bar below 1000px, and one "+ New" (review 2026-12-17).
     expect(STYLESHEET).toContain("@media (max-width:1000px){\n.primary,.top .new-menu,");
     expect(STYLESHEET).toContain("@media (max-width:1000px){.grid-2,"); // one column at the same width

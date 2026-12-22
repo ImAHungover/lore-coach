@@ -1341,3 +1341,16 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   sign-in off, sign-in redirects, stylesheet v45 (one page load still came from the old version during the rollout, then
   30 of 30 new). Not checked live: a results page of a real account. Rollback: Worker `8048c35e`; new CSS after a rollback
   must be v46.
+- **2026-12-22: R4b built** (owner: "Start R4b"; "Opus texts, Fable art"), committed and pushed the same day (owner: "Commit and push"), not deployed. Programme `bigfive-6w@1` (six
+  weeks, 42 practices), topic `bigfive` with six readings, EN/HU/DE, written by Opus because Fable had reached its spend
+  limit; every text is a draft for the owner. Results page: "Read more" per trait and the programme at the end, the same
+  for everyone (nothing chosen from scores). Day 2 of weeks 1-5 opens the results. Also the two wording points from R4a's
+  pre-deploy review ("your previous test in the same language", "For context:"). No migration, no new data, no privacy
+  change. The 11 cited papers were looked up in Crossref / Europe PMC; claims rest on their abstracts, not the full papers.
+  **Missing: the two drawings** (`two-ends` in week 1, `one-person` in week 6), waiting for Fable.
+  **Review** by `coach-reviewer` (Opus, high): fix first; one major, nine minors, all wording, all fixed. Major: the
+  study on naming feelings was about feelings shown in pictures, not one's own. Others: reliability was credited to one
+  end only; a frightening paper title was replaced; HU and DE corrections; HU and DE now also name the local emergency
+  number (boundaries texts still only say 112: owner's choice). Found in the browser: the previous / next boxes of a reading
+  overflowed at 320 px in German; fixed (stylesheet v46). Neon not run (no credits). Re-review by the same reviewer: **ready**; six more small points
+  (HU and DE wording), all taken. 399 tests. Not checked: a native reader, a screen reader, a real phone.

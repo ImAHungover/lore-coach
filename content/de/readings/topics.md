@@ -6,3 +6,4 @@
 - coach | Coach nutzen | Was die Lesestücke sind und wie du sie nutzt.
 - mindfulness | Achtsamkeit im Alltag | Aufmerksam sein für das Jetzt, bewusst und freundlich.
 - boundaries | Grenzen im Alltag | Sagen, was du tust und was nicht, klar und freundlich.
+- bigfive | Lern deine Big Five kennen | Fünf Eigenschaften mit je zwei Enden: wie sie im Alltag aussehen.

@@ -45,9 +45,10 @@ export const DAY_TOOLS: { href: string; label: MsgKey }[] = [
   ...[T.results, T.journal, T.reminder, T.goal, T.check, T.journal, T.shield],
 ];
 
-/** Day d's place in Coach: the start programme's tool, or the week's reading. */
+/** Day d's place in Coach: the start programme's tool, the results on Know your Big Five's "look at this trait" days, or the week's reading. */
 function toolOf(p: Programme, lang: Lang, d: number): { href: string; label: MsgKey } | null {
   if (p.slug === "start-4w") return DAY_TOOLS[d - 1] ?? null;
+  if (p.slug === "bigfive-6w" && d % DAYS_PER_WEEK === 2 && d <= 5 * DAYS_PER_WEEK) return T.results;
   const reading = p.text(lang).weeks[Math.floor((d - 1) / DAYS_PER_WEEK)]?.reading;
   return reading ? { href: `/readings/${reading}`, label: "programme.toolReading" } : null;
 }

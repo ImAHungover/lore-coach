@@ -6,3 +6,4 @@
 - coach | A Coach használata | Mik az olvasmányok, és hogyan használd őket.
 - mindfulness | Mindfulness a gyakorlatban | Figyelem a jelenre, szándékosan és kedvesen.
 - boundaries | Határok a gyakorlatban | Kimondani, mit vállalsz és mit nem, világosan és kedvesen.
+- bigfive | Ismerd meg a Big Five profilodat | Öt tulajdonság, mindegyiknek két vége: milyenek a hétköznapokban.

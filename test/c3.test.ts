@@ -242,7 +242,7 @@ describe("results", () => {
       .run();
   }
   const day = (n: number) => Date.UTC(2026, 0, n, 12);
-  const SAME = "About the same as last time";
+  const SAME = "About the same as in your previous test";
   const count = (html: string, s: string) => html.split(s).length - 1;
 
   it("a result of another account, or a bad id, is not found", async () => {
@@ -271,11 +271,16 @@ describe("results", () => {
     expect(html).toContain('aria-label="Place on the scale: 10 of 100, from “quiet and reserved” to “outgoing and talkative”"');
     expect(html).not.toContain("<meter"); // a filled bar reads as "more is better"
     expect(html).not.toMatch(/of 100, (low|middle|high)/);
-    expect(count(html, "In one study in China with these questions, people on average placed themselves nearer to")).toBe(2); // Agreeableness and Intellect
+    expect(count(html, "in one study in China with these questions, people on average placed themselves nearer to")).toBe(2); // Agreeableness and Intellect
     expect(html).toContain("not a diagnosis");
     expect(html).toContain('class="crisis"');
     expect(html).toContain("1 December 2026"); // 23:30 UTC is already 1 December in Vienna (the account's zone)
-    expect(html).not.toContain("last time"); // the first test has nothing to compare with
+    expect(html).not.toContain("your previous test"); // the first test has nothing to compare with
+    // Each trait leads to its reading, and the page ends with the programme built on them (R4b).
+    expect([...html.matchAll(/<a href="\/readings\/(big5-[a-z]+)">Read more: /g)].map((m) => m[1])).toEqual([
+      "big5-extraversion", "big5-agreeableness", "big5-conscientiousness", "big5-stability", "big5-intellect",
+    ]);
+    expect(html).toContain('<a href="/programme/bigfive-6w">Know your Big Five, 6 weeks</a>');
     const today = await (await b.fetch("/")).text(); // the Today card shows the same places
     expect([...today.matchAll(/<circle cx="(\d+)%"/g)].map((m) => m[1])).toEqual(["10", "45", "61", "39", "100"]);
     expect(today).toContain("Place on the scale: 39 of 100");
@@ -288,9 +293,9 @@ describe("results", () => {
     await insert(ALICE.sub, "2".repeat(22), day(9), "en", [68, 70, 33, 30, 50]);
     const html = await (await b.fetch(`/results/${"2".repeat(22)}`)).text();
     expect(count(html, SAME)).toBe(3); // 7 answer steps up, 7 down, none
-    expect(html).toContain("Moved towards “warm and helpful” since last time (1 Jan 2026).");
-    expect(html).toContain("Moved towards “sensitive, feels things strongly” since last time");
-    expect(await (await b.fetch(`/results/${"1".repeat(22)}`)).text()).not.toContain("last time"); // the older one looks back only
+    expect(html).toContain("Moved towards “warm and helpful” since your previous test in the same language (1 Jan 2026).");
+    expect(html).toContain("Moved towards “sensitive, feels things strongly” since your previous test");
+    expect(await (await b.fetch(`/results/${"1".repeat(22)}`)).text()).not.toContain("your previous test"); // the older one looks back only
   });
 
   it("counts a change in answer steps: 38 to 57 is 20 points before rounding", async () => {
@@ -306,7 +311,7 @@ describe("results", () => {
     await insert(ALICE.sub, "1".repeat(22), day(1), "hu", [90, 90, 90, 90, 90]);
     await insert(ALICE.sub, "2".repeat(22), day(2), "en", [90, 90, 90, 90, 90], "other@1");
     await insert(ALICE.sub, "3".repeat(22), day(3), "en", [10, 10, 10, 10, 10]);
-    expect(await (await b.fetch(`/results/${"3".repeat(22)}`)).text()).not.toContain("last time");
+    expect(await (await b.fetch(`/results/${"3".repeat(22)}`)).text()).not.toContain("your previous test");
     await insert(ALICE.sub, "0".repeat(22), day(0), "en", [10, 10, 10, 10, 10]);
     expect(count(await (await b.fetch(`/results/${"3".repeat(22)}`)).text(), SAME)).toBe(5);
   });
@@ -318,8 +323,8 @@ describe("results", () => {
     await insert(BOB.sub, "0".repeat(22), day(1), "en", [90, 90, 90, 90, 90]);
     await insert(ALICE.sub, "1".repeat(22), day(3), "en", [10, 10, 10, 10, 10]);
     await insert(ALICE.sub, "2".repeat(22), day(3), "en", [50, 50, 50, 50, 50]);
-    expect(await (await b.fetch(`/results/${"1".repeat(22)}`)).text()).not.toContain("last time");
-    expect(count(await (await b.fetch(`/results/${"2".repeat(22)}`)).text(), "since last time")).toBe(5);
+    expect(await (await b.fetch(`/results/${"1".repeat(22)}`)).text()).not.toContain("your previous test");
+    expect(count(await (await b.fetch(`/results/${"2".repeat(22)}`)).text(), "since your previous test")).toBe(5);
   });
 
   it("shows the place in the page's language", async () => {

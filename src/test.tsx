@@ -1,6 +1,7 @@
 // Big Five test and results (plan §1, §4; slice C3).
 // The test is 5 pages of 10 items. Answers from earlier pages travel in hidden fields; nothing is written to D1
 // until the last page is answered (no half-finished tests stored, one write per test).
+import { readingOf } from "./readings-data";
 import { recomputeAccount } from "./schedule";
 import { Hono, type Context } from "hono";
 import {
@@ -248,6 +249,15 @@ function dateText(ms: number, lang: Lang, tz: string, style: "long" | "medium" =
 /** The last comparable test, if any. */
 type Before = { scores: Scores; date: string } | null;
 
+/** Each trait's reading (R4b, Q17). */
+const TRAIT_READINGS: Record<Trait, string> = {
+  E: "big5-extraversion",
+  A: "big5-agreeableness",
+  C: "big5-conscientiousness",
+  ES: "big5-stability",
+  I: "big5-intellect",
+};
+
 function TraitScore({ trait, value, lang, t, before }: { trait: Trait; value: number; lang: Lang; t: T; before: Before }) {
   const b = band(value);
   const id = `trait-${trait}`;
@@ -285,6 +295,9 @@ function TraitScore({ trait, value, lang, t, before }: { trait: Trait; value: nu
             </>
           ))}
       </details>
+      <p>
+        <a href={`/readings/${TRAIT_READINGS[trait]}`}>{fill(t("results.read"), { title: readingOf(lang, TRAIT_READINGS[trait])!.title })}</a>
+      </p>
     </section>
   );
 }
@@ -430,6 +443,10 @@ results.get("/:id", async (c) => {
       {TRAITS.map((tr) => (
         <TraitScore trait={tr} value={s[tr]} lang={lang} t={t} before={before} />
       ))}
+      <h2>
+        <a href="/programme/bigfive-6w">{t("programme.name.bigfive-6w")}</a>
+      </h2>
+      <p>{t("programme.line.bigfive-6w")}</p>
       <p class="buttons">
         <a class="button secondary" href="/results">
           {t("results.history")}

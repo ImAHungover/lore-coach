@@ -40,6 +40,7 @@ describe("programme texts (R2a)", () => {
   it.each([
     ["mindful-6w", ["mindful-breath", "mindful-body", "mindful-thoughts", "mindful-pause", "mindful-everyday", "mindful-kindness"]],
     ["boundaries-6w", ["bound-what", "bound-needs", "bound-styles", "bound-no", "bound-ask", "bound-close"]],
+    ["bigfive-6w", ["big5-extraversion", "big5-agreeableness", "big5-conscientiousness", "big5-stability", "big5-intellect", "big5-together"]],
   ])("%s: 6 weeks of 7 practices, each week opening with a reading that exists, in every language", (slug, want) => {
     const p = programmeBySlug(slug)!;
     expect(p.days).toBe(42);
@@ -61,6 +62,19 @@ describe("programme texts (R2a)", () => {
       for (const p of PROGRAMMES)
         for (const k of ["name", "short", "line"])
           expect([l, p.slug, k, !!translator(l)(`programme.${k}.${p.slug}` as MsgKey)]).toEqual([l, p.slug, k, true]);
+  });
+
+  it("Know your Big Five: day 2 of weeks 1–5 opens the results, every other day the week's reading", async () => {
+    const b = new Browser();
+    await firstSignIn(b);
+    await post(b, "/programme/bigfive-6w/start");
+    const today = async (day: number) => {
+      await startedDaysAgo("bigfive-6w@1", day - 1);
+      return (await (await b.fetch("/programme/bigfive-6w")).text()).split('class="today-task"')[1]!.split("</div>")[0]!;
+    };
+    for (const d of [2, 9, 16, 23, 30]) expect([d, await today(d)]).toEqual([d, expect.stringContaining('href="/results"')]);
+    expect(await today(1)).toContain('href="/readings/big5-extraversion"');
+    expect(await today(37)).toContain('href="/readings/big5-together"'); // week 6 looks at the whole, not one trait
   });
 
   it("the parser takes one reading per week, never two", () => {

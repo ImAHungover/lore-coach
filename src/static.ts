@@ -1,7 +1,7 @@
 // The one stylesheet, served by the Worker (no CDN, no inline styles: CSP style-src 'self').
 // Bump the version in the path when the CSS changes, so the year-long cache never serves old CSS.
 
-export const STYLESHEET_PATH = "/static/app.v45.css";
+export const STYLESHEET_PATH = "/static/app.v46.css";
 
 /** Closes an open menu (Tools, New, account) on a click outside it or Esc. The menus work without it. */
 export const MENU_SCRIPT_PATH = "/static/menu.v1.js";
@@ -120,7 +120,7 @@ meter{width:100%;height:20px}
 .ends{display:flex;justify-content:space-between;gap:24px;font-size:.9rem;line-height:1.35}
 .ends span{max-width:48%}
 .ends span+span{text-align:right}
-.others{margin:8px 0 0}
+.others{margin:8px 0}
 .others h3{font-size:1rem;margin:12px 0 0}
 .others h3::first-letter{text-transform:uppercase}
 .suggestion{margin:8px 0 0;padding:12px 16px;border-left:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 6%,transparent);border-radius:4px}
@@ -295,7 +295,7 @@ a.row-title:hover{text-decoration:underline}
 /* Header menus take no page margin (details{margin-bottom} would lift Tools 6px off the links' line), and an open <details> must not grow (Firefox lays its content out as a row of its own): the summary is the only
    row with height, so Tools stays level with the links beside it and the list hangs below it. */
 .top .menu{display:grid;grid-template-rows:auto 0;margin:0}.top .menu>summary:not(.avatar){display:block}.primary>a{display:block}
-.read-nav{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:24px 0}.read-nav a{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);text-decoration:none}.read-nav .next{text-align:right}
+.read-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:24px 0;-webkit-hyphens:auto;hyphens:auto;overflow-wrap:anywhere}.read-nav a{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);text-decoration:none}.read-nav .next{text-align:right}
 .more-langs{display:flex;gap:16px;padding:10px 12px}
 .tabs{display:none}
 @media (max-width:1000px){.grid-2,.cal-layout,.entry-layout{grid-template-columns:1fr}.hist-layout{grid-template-columns:1fr;gap:8px}}

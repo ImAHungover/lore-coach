@@ -1334,3 +1334,10 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   Today card shows no ends (the owner saw that picture with this note and accepted it). The Neon review did not run (no
   credits). 397 tests. Re-review by the same reviewer: **ready**; its two optional wordings taken (the study line says where
   the study comes from and "on average"; Hungarian "Az előző teszt óta").
+- **2026-12-22: R4a deployed** (owner: "Review, then deploy"): `9fead41`, Worker `8c65f253`, no migration. Pre-deploy
+  review by `coach-reviewer` (Opus, high): **ready**, two minor wording points left for later: "last time" means the last
+  test in the same language, so for someone who switches languages it may not be the newest one; and the study line sits
+  close to "not a comparison with other people". Neon did not run (no credits). Checked live: headers, `/health`, the dev
+  sign-in off, sign-in redirects, stylesheet v45 (one page load still came from the old version during the rollout, then
+  30 of 30 new). Not checked live: a results page of a real account. Rollback: Worker `8048c35e`; new CSS after a rollback
+  must be v46.

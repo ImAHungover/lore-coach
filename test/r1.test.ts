@@ -39,8 +39,8 @@ describe("readings content (built from content/)", () => {
     expect(shape("hu")).toEqual(shape("en"));
     expect(shape("de")).toEqual(shape("en"));
     expect(shape("en")).toContain("mindfulness/1/mindful-breath");
-    expect(readingsOf("en")).toHaveLength(25);
-    expect(topicsOf("de").map((t) => t.key)).toEqual(["coach", "mindfulness", "boundaries", "bigfive", "stress"]);
+    expect(readingsOf("en")).toHaveLength(31);
+    expect(topicsOf("de").map((t) => t.key)).toEqual(["coach", "mindfulness", "boundaries", "bigfive", "stress", "emotions"]);
     for (const r of readingsOf("en")) expect(r.basedOn.length, r.slug).toBeGreaterThan(0);
     const figs = readingsOf("en").flatMap((r) => r.blocks.filter((b) => "fig" in b));
     expect(figs).toHaveLength(7);
@@ -87,7 +87,7 @@ describe("readings pages", () => {
     expect(list).toContain('<ol class="toc" role="list"><li><a href="/readings/mindful-breath"><span class="toc-t">Attention and the breath</span> <span class="toc-lead" aria-hidden="true"></span> <span class="toc-min">3 min</span></a></li>');
     expect(list).not.toContain("Mindfulness starts with noticing");
     expect(list).toContain('<a href="/programme/mindful-6w">Mindfulness in practice, 6 weeks<span aria-hidden="true"> →</span></a>');
-    expect(list.split('<ol class="toc"')).toHaveLength(6); // five topics
+    expect(list.split('<ol class="toc"')).toHaveLength(7); // six topics
     expect(list.split('id="topic-coach"')[1]!.split('</section>')[0]).not.toContain('href="/programme/'); // no programme for this topic
     const page = await (await b.fetch("/readings/mindful-pause")).text();
     expect(page).toContain("<h1>Feelings and the pause</h1>");

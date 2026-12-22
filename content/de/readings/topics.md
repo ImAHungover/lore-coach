@@ -8,3 +8,4 @@
 - boundaries | Grenzen im Alltag | Sagen, was du tust und was nicht, klar und freundlich.
 - bigfive | Lern deine Big Five kennen | Fünf Eigenschaften mit je zwei Enden: wie sie im Alltag aussehen.
 - stress | Stress im Alltag | Was ihn auslöst, was ihn beruhigt, und ein eigener Plan.
+- emotions | Gefühle: benennen und mit ihnen umgehen | Wörter für das, was du fühlst, und Raum, bevor du handelst.

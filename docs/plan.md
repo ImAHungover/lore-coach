@@ -240,6 +240,7 @@ deploy each wait for the owner's word (skills `coach-code`, `coach-ux`, `coach-r
 | **R4a** | Big Five results re-evaluated (§6.6): a place between two described ends instead of low / middle / high, all texts reachable, an honest comparison with the last test | Q18, Q20, Q21; pictures OK; planned 2026-12-22 (owner); **built 2026-12-22** (§8), German items kept as they are for now (Q21) |
 | **R4b** | Know your Big Five, 6 weeks (§6.6): one trait a week, then putting it together; six readings, 42 practices | R4a; texts checked; planned 2026-12-22 (owner) |
 | **R5** | Stress in everyday life, 6 weeks (§6.7): six readings, 42 practices on the R2 engine | R2b; Q22-Q25; texts checked; planned 2026-12-22 (owner) |
+| **R6** | Emotions, name and handle them, 6 weeks (§6.8): six readings, 42 practices on the R2 engine | R2b; Q26-Q28; texts checked; planned and built 2026-12-22, reviewed, not deployed |
 
 ### 6.1 C10a: home, calendar, history and entry pages
 Asked by the owner on 2026-12-03 after a UX review: today's home is a row of seven buttons, with nothing about
@@ -371,7 +372,7 @@ out and signed in, with the crisis box; quarter edges (31 March 23:30 local); ca
 |---|---|---|
 | **A goal tied to several values** (built 2026-12-13, see §8; was: one value or none) | owner, 2026-12-13: "the goal can connect to multiple values would be nice if we can bind more" | Built without a new table: `goals.value_slot` holds up to 3 slots separated by spaces (no migration; carry-over copies them). The goal form picks values as tags; removing or renaming an own value takes out only that slot. Shown on the goals page and the quarter review; the export lists `values`. Not shown on the values page or the shield (goal titles only, as before) |
 | **Separate "What I'm proud of" from the shield edit** (option 1 built 2026-12-13, see §8) | owner, 2026-12-13: "separate the whole shield edit and what I am proud of" | Three options, from small to big. (1) Two edit pages: `/shield/edit` keeps symbols, colours and motto; a new page holds the 3 proud lines and the gratitude pick, with its own button on the shield's proud part. Same `shield` table, no migration, no privacy change. (2) Proud moments as a running, dated list of their own (like gratitude), with up to 3 picked for the shield each quarter: new table and migration, calendar and history, privacy section and DPIA updated, so Lore Online republishes the policy. (3) "Add to what I'm proud of" buttons on a gratitude entry, a goal's quarter review ("done") and the programme's last day; works with (1) or (2). Coach session's suggestion: (1) first, (3) later, (2) only if proud should become a habit of its own. Before-and-after pictures first (`coach-ux`) |
-| **Next topic programmes** (picked 2026-12-18; Know your Big Five planned 2026-12-22 as R4, §6.6; Stress in everyday life planned the same day as R5, §6.7; the others not planned) | owner, 2026-12-18, from a brainstorm: "Know your big five - is good", "Stress in everyday life - is good", "Emotion: Name handle: is good", "Focus and attention is also good capture it" | Each like R3: six readings EN/HU/DE (Claude drafts, owner checks), a 6-week programme with a small daily practice, the weekly catch-up. **Know your Big Five:** one week per trait, then putting it together (strengths, blind spots, situations that fit); links to the test results, suggestions and shield strengths; positions on a scale, never a diagnosis. **Stress in everyday life:** stress signals, the body (breath, movement), worry time, what you can control, rest, a personal stress plan; says it is not treatment for burnout or anxiety. **Emotions: name and handle them:** naming feelings, body signals, urges vs actions, anger, sadness, asking for support; links to the thought record's mood ratings; not treatment. **Focus and attention:** distraction, single-tasking, phone habits, deep-work blocks, breaks, review; pairs with mindfulness. Not picked from the brainstorm: thinking traps, gratitude that lasts, living your values, habits, self-compassion, sleep, communication, procrastination, resilience, and readings-only pieces (glossary, using Coach well, when to get professional help). Open: the order, and whether Big Five weeks follow the test's trait order. Replaces the §6.4 "Topics after these" list for now |
+| **Next topic programmes** (picked 2026-12-18; Know your Big Five planned 2026-12-22 as R4, §6.6; Stress in everyday life planned the same day as R5, §6.7; Emotions planned the same day as R6, §6.8; the others not planned) | owner, 2026-12-18, from a brainstorm: "Know your big five - is good", "Stress in everyday life - is good", "Emotion: Name handle: is good", "Focus and attention is also good capture it" | Each like R3: six readings EN/HU/DE (Claude drafts, owner checks), a 6-week programme with a small daily practice, the weekly catch-up. **Know your Big Five:** one week per trait, then putting it together (strengths, blind spots, situations that fit); links to the test results, suggestions and shield strengths; positions on a scale, never a diagnosis. **Stress in everyday life:** stress signals, the body (breath, movement), worry time, what you can control, rest, a personal stress plan; says it is not treatment for burnout or anxiety. **Emotions: name and handle them:** naming feelings, body signals, urges vs actions, anger, sadness, asking for support; links to the thought record's mood ratings; not treatment. **Focus and attention:** distraction, single-tasking, phone habits, deep-work blocks, breaks, review; pairs with mindfulness. Not picked from the brainstorm: thinking traps, gratitude that lasts, living your values, habits, self-compassion, sleep, communication, procrastination, resilience, and readings-only pieces (glossary, using Coach well, when to get professional help). Open: the order, and whether Big Five weeks follow the test's trait order. Replaces the §6.4 "Topics after these" list for now |
 | **Readings: short articles on Coach's topics** (refined 2026-12-15, see §6.4) | owner, 2026-12-13: "add idea of contents or readings, how to store and search on the site readings and so many topics deserves more description and article" | **What:** a "Readings" library of short articles (for example what each Big Five trait means, why gratitude works, thinking traps and the thought record, values, if–then plans, habits), in EN/HU/DE, drafted by Claude and checked by the owner like the rest of `content/`. **Storage (suggested):** Markdown files in `content/<lang>/readings/*.md` with a small header (title, topics, summary, sources), built into `src/generated/` by `npm run build:content` like suggestions and programme: versioned in git, reviewed, no admin page, no database. A D1 table with an admin editor only if someone other than the owner should write. **Search (suggested):** on the server, over the built texts (title, topics, body) with a form that works without JavaScript; topic pages as lists. Enough for tens to a few hundred articles; Pagefind or similar only if it grows. **Links in:** "Read more" from Big Five suggestions, programme tasks, values, goals, the thought record and Help. **Privacy:** articles are not personal data; what someone reads or searches is not stored or logged (query strings are already redacted in logs); "save for later" or "read" marks would be personal data and need the privacy section. **Rules:** own texts, or sources with a licence that allows it, cited; "not therapy" stays; HU/DE follow the EN. Could later share texts with the Lore Dungeon book shop's planned workbooks. **First topics (owner, 2026-12-14):** "Mindfulness in practice" and "Boundaries: setting them with assertive communication in practice", with readings in both areas, sliced into a programme with a weekly catch-up on them (owner: "would be nice to have articles readings in these areas and can be sliced in program and catchup weekly on that"). Suggested shape, not decided: each topic as a series of short readings (one a week, each with one small practice for the week, e.g. a 3-minute breathing pause, or saying no once with an "I" sentence), offered as a guided programme like the 4-week one, and a weekly look-back ("Your week") that asks how the practice went. Care points: mindfulness texts say it is not a treatment and may not suit everyone (e.g. after trauma, stop if it distresses you; crisis box on those pages); boundaries texts stay about one's own words and limits, not about handling abuse (point to help for that). Open: which topics first beyond these two, article length, who writes, how many weeks per topic, whether a person can run a topic programme next to the 4-week one, and whether the weekly practice answers are stored (personal data, privacy section). |
 
 ### 6.4 Readings and topic programmes (refined 2026-12-15; slices in §6.5)
@@ -615,6 +616,70 @@ reviewed. The owner checks the texts before any deploy.
 **Deploy:** it lands on `main` on top of R4b, so a deploy ships both unless they are split first.
 **Size:** like R4b, mostly text.
 
+### 6.8 R6: Emotions, name and handle them (planned 2026-12-22)
+
+Owner, 2026-12-22: "Plan Emotions". Content on the R2 engine, like R3-R5: programme `emotions-6w@1`, readings topic
+`emotions`, six readings and 42 practices in EN/HU/DE. No migration, no new data, no privacy change.
+
+| Week | Theme (Q26) | Reading | Practice idea | New compared with what Coach has |
+|---|---|---|---|---|
+| 1 | Finding the right word | `emo-name` | one exact word instead of "bad"; where it sits in the body; how strong, 0-100 | Naming is mentioned in `mindful-pause` and `big5-stability`; here it is practised, with a word list. Body signals (`mindful-body`, `bound-needs`, `stress-what`) get one part of this week, not a week |
+| 2 | A feeling is not an order | `emo-urge` | notice the urge ("I want to ..."), wait, choose; let the feeling be there without judging it | `mindful-pause` has the pause; here: feeling, urge and action told apart |
+| 3 | Anger | `emo-anger` | cool down first, then say what matters | Boundaries has the words to say; here: what to do before them |
+| 4 | Sadness | `emo-sad` | make room for it for a while, and do one small good thing | New |
+| 5 | Good feelings count too | `emo-good` | stay a moment longer with something good; tell someone | The gratitude journal collects them; here they are noticed and shared |
+| 6 | Telling someone | `emo-share` | say one feeling to someone; ask "listen or help?"; listen to someone else | `stress-plan` asks for practical help; here it is about being heard |
+
+- **Changed from the owner's outline (Q26):** §6.3 listed naming, body signals, urges and actions, anger, sadness,
+  asking for support. Body signals would repeat three readings, so they join week 1; the free week goes to good feelings,
+  so that the programme isn't only about hard ones.
+- **Each reading:** about 3 minutes (4 at most), in the shape of the others.
+- **Links (Q27):** every day opens the week's reading, except three: the thought record in week 3, the gratitude journal in
+  week 5, reminders in week 6 (for the one habit to keep). The thought record already rates feelings 0-100; week 1 uses the same scale.
+- **Nothing is kept about feelings** beyond what someone writes in the tools and catch-ups that exist. No mood tracker.
+- **Care:**
+  - Not treatment for depression, trauma or grief. Low, empty or anxious for more than two weeks, or daily life suffers:
+    a doctor or psychologist. Grief has no timetable; when it stays unbearable, help is right.
+  - **Week 2:** an urge to harm yourself or someone else is not one to sit out alone: 112 or the local emergency number, or
+    findahelpline.com, now. **Week 4** says the same about thoughts of harming yourself.
+  - **Week 3:** anger is allowed, hurting or frightening someone is not. Whoever is afraid of their own anger should get
+    help; whoever is afraid of someone else's is not responsible for calming it, and finds help
+    named (112 or the local number, findahelpline.com by country). The thought record is for one's own anger, not for
+    doubting whether being hurt was all right.
+  - **All weeks, said in the welcome:** if a feeling gets too strong, stop, look around the room, do something ordinary, or
+    call someone. After trauma, practise with a professional's support.
+  - **Weeks 5 and 6:** choose someone who is good to you; nobody has to tell everything. Every "tell someone" day also has a
+    way to do it alone (write it down, or a helpline when it is heavy).
+  - The same help sentences in all three languages; crisis box on every page.
+- **Drawings (Q28):** two, for week 1 (a feeling with its finer words) and week 2 (feeling, urge, action), with Fable
+  later. The slice may ship without them, so no text refers to a picture.
+- **Word list (week 1):** each language gets its own natural feeling words, the same number, not a word-for-word
+  translation.
+- **No contradiction with R5:** its week 2 suggests moving for stress. For anger the review below found no benefit from
+  raising the heart rate, so week 3 says: slow down first; a run is good for other reasons.
+- **Practices are everyday suggestions, not tested treatments;** no text says one was shown to work.
+  Studies are told as background, in their own paragraph, apart from the practice.
+
+**What the sources say** (abstracts read 2026-12-22; no full papers; the readings may not claim more than this)
+
+| Week | Source | What it supports, and its limit |
+|---|---|---|
+| 1 | Kashdan, Barrett & McKnight 2015, Curr Dir Psychol Sci 24(1), 10-16 | People who tell their feelings apart more finely less often react to strong distress in harmful ways. Mostly links, not proof of cause |
+| 1 | Torre & Lieberman 2018, Emotion Review 10(2), 116-124 | Putting a feeling into words can weaken it, often without our noticing. How it works is open |
+| 1 | Volynets et al. 2020, Emotion 20(7), 1127-1136 | 3,954 people from 101 countries coloured similar body maps for 13 emotions. Averages, not a key to one person |
+| 2 | Ford et al. 2018, J Pers Soc Psychol 115(6), 1075-1092 | People who accept their feelings without judging them react less strongly to stress and feel better months later. About accepting feelings, **not situations** |
+| 2 | Webb, Miles & Sheeran 2012, Psychol Bull 138(4), 775-808 | Trying not to feel, or not to think of it, didn't help on average; seeing the situation in another way helped somewhat, and so did distraction |
+| 3 | Kjærvik & Bushman 2024, Clin Psychol Rev 109, 102414 | 154 studies: calming activities lowered anger; activities that raise arousal (hitting a bag, jogging) didn't on average |
+| 4 | Stroebe & Schut 1999, Death Studies 23(3), 197-224 | A model of grief: moving between the loss and everyday life, with rest from both. A model, not a rule |
+| 5 | Gable et al. 2004, J Pers Soc Psychol 87(2), 228-245 | Telling others about good events went with better days, beyond the effect of the event itself, and more so when the other person was glad too. A link, not proof of cause |
+| 6 | Rimé 2009, Emotion Review 1(1), 60-85 | People tend to share emotions with others, for many reasons. The abstract doesn't say that sharing makes a feeling go away, so the reading doesn't either |
+
+*Done when:* all texts exist in three languages with equal structure; no claim goes past the table; day 1 of each week names
+its reading and minutes; the three tool days are tested; the same tests as R5; checked in the browser; reviewed by
+`coach-reviewer` and by Neon (high). The owner checks the texts before any deploy.
+
+**Size:** like R5. **Deploy:** on `main` after R4b and R5; a deploy ships all three unless they are split first.
+
 ## 7. Choices
 | # | Choice | Answer |
 |---|---|---|
@@ -643,6 +708,9 @@ reviewed. The owner checks the texts before any deploy.
 | Q23 | Days that open a tool instead of the reading (R5) | **Decided 2026-12-22 (owner: "Accept and start"):** two: the thought record in week 3, a reminder in week 6 |
 | Q24 | Where the personal stress plan is kept (R5) | **Decided 2026-12-22 (owner: "Accept and start"):** on paper or in week 6's catch-up; no new form, no new data |
 | Q25 | Drawings (R5) | **Decided 2026-12-22 (owner: "Accept and start"):** two, added later with Fable; the slice may ship without them |
+| Q26 | Weeks of the emotions programme (R6) | **Decided 2026-12-22 (owner: "Accept and start"):** the right word (with body signals); a feeling is not an order; anger; sadness; good feelings; telling someone. Changes §6.3's outline: body signals join week 1, good feelings are new |
+| Q27 | Days that open a tool instead of the reading (R6) | **Decided 2026-12-22 (owner: "Accept and start"):** three: the thought record in week 3, the gratitude journal in week 5, reminders in week 6 |
+| Q28 | Drawings (R6) | **Decided 2026-12-22 (owner: "Accept and start"):** two, added later with Fable; the slice may ship without them |
 
 Content for the owner to check (drafts in `content/`): the 50 items in HU and DE, scale labels, suggestion texts in
 three languages, the 4-week programme texts, crisis pointers and the "not therapy" text.
@@ -1431,3 +1499,19 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   show, German and Hungarian idioms, the longer worry week announced, days 24 and 25 readable on their own, docs.
   Re-review by the same reviewer: **ready**; its last wording points all taken. 401 tests.
   Missing: two drawings (Q25), waiting for Fable. Not checked: a native reader, a screen reader, a real phone. Open, the owner's call: a check by a psychologist before release.
+- **2026-12-22: R6 planned** (owner: "Plan Emotions"): §6 table, §6.8, choices Q26-Q28 proposed, not yet accepted. Nothing
+  built. Plan check by Neon (medium): eight points. Taken: 112 in the sadness week too, a trauma note for all weeks, a way
+  to do "tell someone" alone, own feeling words per language, and a depression-treatment study dropped as a source for
+  everyday sadness. Known already: one deploy ships R4b, R5 and R6 together. Open, the owner's call: a check by a psychologist.
+- **2026-12-22: R6 built** (owner: "Accept and start"): programme `emotions-6w@1`, six readings and 42 practices in EN/HU/DE;
+  tool days 18 (thought record), 32 (gratitude journal), 40 (reminders). No migration, no new data, no privacy change.
+  - **Review (`coach-reviewer`, Opus, high): ready after fixes; 5 major, 19 minor, all fixed.** Major: an urge to harm someone
+    else had "go to where other people are" as an option; the welcome and week 3 did not mention being hurt or frightened by
+    someone; days 13 and 18 could make someone in an abusive relationship doubt themselves; two wrong Hungarian wordings.
+    Re-check: all resolved, four small wording points left, fixed after it and not reviewed again.
+  - **Neon (high): the gate did not run** (credits ran out). Six German wording hints in the part that arrived were checked
+    and taken. Still to run on R4b, R5 and R6 before a release.
+  - **Tested:** `check.sh` green (403 tests); WebKit with the dev stub: all six readings at 320 px in EN/HU/DE without
+    sideways scroll; programme, list and reading pages looked at in EN and DE, light and dark.
+  - **Not tested:** a native HU/DE reader, a screen reader, a real phone. The texts are drafts for the owner; two drawings wait
+    for Fable. The reviewer recommends a psychologist's check before deploy.

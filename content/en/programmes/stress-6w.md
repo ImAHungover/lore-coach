@@ -8,8 +8,7 @@ Six weeks, a few minutes a day: what sets your stress off, how to calm the body,
 can't change, real rest, and a stress plan of your own. Each week starts with a short reading; each day has one small
 practice. They are everyday ideas, not a treatment for burn-out, anxiety or depression. Leave out anything that doesn't
 feel right or doesn't suit your health. If you have felt low, anxious or exhausted for more than two weeks, or if daily
-life suffers, talk to a doctor or psychologist. If someone hurts or threatens you, get help; relaxing is not
-the answer to that. If you are in danger, call 112 (or your local emergency number). Coach is a self-help tool, not therapy.
+life suffers, talk to a doctor or psychologist. If someone hurts, threatens or frightens you, get help; relaxing is not the answer to that. If you are in danger or think about harming yourself or someone else, call 112 (or your local emergency number); findahelpline.com lists free helplines. Coach is a self-help tool, not therapy.
 
 ## Week 1: What stress is, and what sets it off
 This week you collect: what sets your stress off, and what you do then. Nothing has to change yet.
@@ -34,24 +33,24 @@ This week you try two ways to help your body come down again.
 7. Look back: what did your body like more this week, the breath or the movement? When could you use it next week?
 
 ## Week 3: Worry time: a place for your worries
-This week your worries get a fixed time, so that they needn't take the whole day. It takes a little longer than other weeks: 15 to 30 minutes a day.
+This week your worries get a fixed time, so that they needn't take the whole day. It takes a little longer than other weeks: 15 to 30 minutes a day. Danger, or someone who hurts or frightens you, doesn't belong here: get help (findahelpline.com), and call 112 (or your local emergency number) if you are in danger.
 - reading: stress-worry
 1. Read "Worry time: a place for your worries" (about 3 minutes).
 2. Choose your worry time for this week: 15 to 30 minutes, the same place, not just before bed.
-3. When a worry comes today, write it down in a few words: "Later, at …". At that time, look at the list.
-4. Take one worry that keeps coming back and write it in a thought record: what speaks for it, and what against it?
+3. When an everyday worry comes today, write it down in a few words: "Later, at …". At that time, look at the list. Danger, or someone who frightens you, doesn't belong on it: get help.
+4. Take one everyday worry that keeps coming back and write it in a thought record: what speaks for it, and what against it? Leave out anything where someone hurts, threatens or frightens you; that needs help, not weighing up.
 5. In your worry time, ask about each worry: is there a next step? Write down one, and when you will take it.
 6. When your worry time is over, stop on purpose: get up, call someone, cook, go outside.
 7. Look back: did the fixed time give you room, or did it not suit you? Both are good to know.
 
 ## Week 4: What you can and can't change
-This week you sort one problem and give each part what it needs.
+This week you sort one problem and give each part what it needs. If someone hurts, threatens or frightens you, you don't have to accept that: get help (findahelpline.com), and call 112 (or your local emergency number) if you are in danger.
 - reading: stress-control
 1. Read "What you can and can't change" (about 3 minutes).
 2. Take one thing that weighs on you and draw a line down a sheet of paper: "I can do something" and "I can't change this now".
 3. Choose the smallest real step from the "I can do something" side and take it today, or decide when you will.
 4. Look at the "I can't change this now" side: what would make this part a little easier to carry? Do one of those things.
-5. Notice one moment today when you are fighting something that can't be moved. What would you do with that energy instead?
+5. Notice one moment today when you are fighting something ordinary that can't be changed, such as the weather or a delay. What would you do with that energy instead?
 6. Find one thing on your list that you could drop, share or do less well, and try it.
 7. Look back: which helped more this week, doing something or looking after yourself? If something isn't all right at all, who could stand by you?
 
@@ -70,8 +69,8 @@ This week you practise resting before everything is done.
 This week you ask for something small and write a plan for the next busy week.
 - reading: stress-plan
 1. Read "Other people, and your own stress plan" (about 3 minutes).
-2. Think of two people you could turn to in a hard week. Send one of them a friendly line today, without any reason.
-3. Ask someone for something small and clear: ten minutes to talk, a hand with something, a walk.
+2. Think of two people you could turn to in a hard week. Send one of them a friendly line today, without any reason. If nobody comes to mind, look up a helpline or advice service that you could turn to.
+3. Ask someone for something small and clear: ten minutes to talk, a hand with something, a walk. If there is nobody to ask today, write down what you would ask for.
 4. Write your stress plan on paper, four lines: my signs, what helps, what I leave out, who I turn to.
 5. Choose one small habit from these six weeks to keep, and set a reminder for it.
 6. Show your plan to someone you trust, or put it where you will find it in a hard week.

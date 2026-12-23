@@ -21,7 +21,7 @@ Du musst nichts lösen. Frag: „Möchtest du, dass ich zuhöre, oder sollen wir
 ### Ein Beispiel
 Márk schläft schlecht, seit sein Vater im Krankenhaus liegt. Bei der Arbeit sagt er: „Alles gut.“ Auf dem Parkplatz fragt er Eszter: „Hast du fünf Minuten? Du musst nichts sagen.“ Dann sagt er: „Ich habe Angst, dass er nicht mehr nach Hause kommt.“ Eine Weile ist es still. Eszter sagt: „Das ist viel.“ Die Angst ist am nächsten Morgen immer noch da. Aber jetzt gibt es jemanden, der fragt, wie es seinem Vater geht.
 ### Probier es aus
-Erzähl diese Woche einem Menschen von einem Gefühl, in ein oder zwei Sätzen. Wenn es niemanden gibt, dem du es sagen möchtest, schreib es als Brief, den du nicht abschickst. Auch ein Krisentelefon ist zum Zuhören da, nicht nur im Notfall.
+Erzähl diese Woche einem Menschen von einem Gefühl, in ein oder zwei Sätzen. Wenn es niemanden gibt, dem du es sagen möchtest, schreib es als Brief, den du nicht abschickst. Auch ein Hilfetelefon ist zum Zuhören da, nicht nur im Notfall.
 ### Wenn du niemanden hast oder es zu schwer ist
 Viele Menschen haben zeitweise niemanden, mit dem sie reden können. Das sagt nichts über deinen Wert. Eine Arztpraxis, eine Psychotherapie, eine Beratungsstelle oder ein Krisentelefon ist ein guter Anfang; auf findahelpline.com findest du kostenlose Krisentelefone in deinem Land. Wenn es dich in Gefahr bringen könnte, jemandem davon zu erzählen, sprich zuerst mit einem Hilfetelefon. Wenn du in Gefahr bist oder daran denkst, dir etwas anzutun, ruf die 112 an (oder deine örtliche Notrufnummer). Coach ist ein Selbsthilfe-Werkzeug, keine Therapie.
 

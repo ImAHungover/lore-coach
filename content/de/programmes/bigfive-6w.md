@@ -9,7 +9,7 @@ deinem Leben zusammenwirken. Jede Woche beginnt mit einem kurzen Text, jeder Tag
 Eigenschaft ist besser als das andere, und nichts hier ist eine Diagnose: Du lernst dich kennen, du reparierst dich
 nicht. Ein Testergebnis hilft, ist aber nicht nötig. Lass weg, was sich nicht richtig anfühlt. Wenn du dich länger als
 zwei Wochen niedergeschlagen oder ängstlich fühlst oder wenn es dich im Alltag einschränkt, sprich mit einer Ärztin,
-einem Arzt oder jemandem aus der Psychotherapie; wenn du in Gefahr bist, ruf die 112 an (oder deine örtliche Notrufnummer). Coach ist ein
+einem Arzt oder jemandem aus der Psychotherapie; wenn du in Gefahr bist oder daran denkst, dir oder jemand anderem etwas anzutun, ruf die 112 an (oder deine örtliche Notrufnummer); auf findahelpline.com findest du kostenlose Krisentelefone. Coach ist ein
 Selbsthilfe-Werkzeug, keine Therapie.
 
 ## Woche 1: Extraversion: woher deine Energie kommt
@@ -24,11 +24,11 @@ Diese Woche achtest du darauf, was dir Energie gibt und was dich auslaugt, unter
 7. Rückblick: Was hat dir diese Woche am meisten Energie gegeben? Menschen, Stille oder etwas anderes?
 
 ## Woche 2: Verträglichkeit: du und die Bedürfnisse anderer
-Diese Woche übst du ein freundliches Ja und ein freundliches Nein.
+Diese Woche übst du ein freundliches Ja und ein freundliches Nein. Wenn du nachgibst, weil du Angst vor jemandem hast, liegt das nicht an deiner Persönlichkeit und ist nicht deine Schuld: Hol dir Hilfe (findahelpline.com), und ruf die 112 an (oder deine örtliche Notrufnummer), wenn du in Gefahr bist.
 - reading: big5-agreeableness
 1. Lies „Verträglichkeit: du und die Bedürfnisse anderer“ (etwa 3 Minuten).
 2. Schau dir Verträglichkeit in deinen Big-Five-Ergebnissen an oder schätz deinen Platz: Was passt zu dir und was nicht?
-3. Bemerke heute einen Moment, in dem du etwas anderes wolltest als jemand anderes. Was hast du zuerst getan: etwas gesagt oder nachgegeben?
+3. Achte heute auf einen Moment, in dem du etwas anderes wolltest als jemand anderes. Was hast du zuerst getan: etwas gesagt oder nachgegeben?
 4. Tu jemandem einen kleinen Gefallen, den du wirklich gern tust. Achte darauf, wie sich ein Ja anfühlt, wenn du es so meinst.
 5. Schreib ein freundliches Nein in ein oder zwei Sätzen für etwas, das bald ansteht.
 6. Sag heute ein kleines Nein, wenn wenig auf dem Spiel steht, oder frag jemanden: „Was brauchst du?“ Nimm das, was du seltener tust.

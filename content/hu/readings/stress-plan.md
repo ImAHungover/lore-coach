@@ -26,7 +26,7 @@ Péter terve a konyhaszekrény ajtajának belső oldalán lóg. Jelek: négykor 
 ### Próbáld ki
 Írd meg a saját négy sorodat. Mutasd meg valakinek, akiben megbízol, és kérd meg, hogy szóljon, ha előbb veszi észre a jeleidet, mint te.
 ### Amikor túl sok
-Egy terv nem kezelés. A kiégés az Egészségügyi Világszervezet leírása szerint a tartós munkahelyi stresszből ered: kimerültség, eltávolodás a munkától, és az érzés, hogy kevesebbre jutsz. Ha ez ismerős, vagy ha több mint két hete levertnek, szorongónak vagy kimerültnek érzed magad, beszélj orvossal vagy pszichológussal. Ha veszélyben vagy, vagy arra gondolsz, hogy ártasz magadnak, hívd a 112-t (vagy a helyi segélyhívó számot); a findahelpline.com oldalon ingyenes segélyvonalakat találsz a saját országodban. A Coach önsegítő eszköz, nem terápia.
+Egy terv nem kezelés. A kiégés az Egészségügyi Világszervezet leírása szerint a tartós munkahelyi stresszből ered: kimerültség, eltávolodás a munkától, és az érzés, hogy kevesebbet tudsz elvégezni. Ha ez ismerős, vagy ha több mint két hete levertnek, szorongónak vagy kimerültnek érzed magad, beszélj orvossal vagy pszichológussal. Ha veszélyben vagy, vagy arra gondolsz, hogy ártasz magadnak, hívd a 112-t (vagy a helyi segélyhívó számot); a findahelpline.com oldalon ingyenes segélyvonalakat találsz a saját országodban. A Coach önsegítő eszköz, nem terápia.
 
 ## Based on
 - Cohen, S., & Wills, T. A. (1985). Stress, social support, and the buffering hypothesis. Psychological Bulletin, 98(2), 310–357.

@@ -1598,3 +1598,13 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   count; "Miért?" would change the question). **Tested:** `npm run check` (405 tests); WebKit at 320 px in three languages.
   **Not tested:** a native HU/DE reader, a psychologist, a screen reader, a real phone. Texts are drafts for the owner; the
   two drawings (weeks 2 and 4) wait for Fable. Committed and pushed 2026-12-23, not deployed.
+- **2026-12-23: Pre-deploy review of R4b-R7** (owner: "do the reviews please"; range `9fead41..1915c50`). **`coach-reviewer`**
+  (Opus, high): ready after fixes; 11 points, one major: the Stress tasks of days 17, 18 and 26 didn't leave out being hurt
+  or threatened, and reminder emails carry only the task. All fixed; its re-check says **ready for a deploy**, with four small
+  leftovers, fixed and not reviewed again. Also fixed: 112 for chest pain, the same help sentence in all four welcomes, fear in
+  Big Five week 2, and the live Mindfulness programme's days 20 and 41 now open the thought record and the reminders.
+  **Neon** (high): Stress and Emotions texts, 48 hints, 46 taken. **Did not run** (out of credits): Know your Big Five and the
+  code. **Tested:** `npm run check` (409 tests). **For the owner:** the DPIA row on reminder emails (corrected: they name the
+  programme and the day's task); whether the email subject should be neutral; a psychologist's check, Stress and Emotions
+  first; „azt érzem, hogy …” in the live Hungarian Boundaries texts. Rollback to 8c65f253: rows of the new programmes stay
+  but are hidden, and their reminders show as the 4-week programme. Not deployed.

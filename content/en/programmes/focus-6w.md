@@ -40,7 +40,7 @@ This week you try out what suits you. Stay reachable for anyone who needs you, a
 - reading: focus-phone
 1. Read "You and your phone" (about 3 minutes).
 2. Before you pick up your phone today, ask yourself once: "What for?" Any answer is fine.
-3. Choose one change for three days, such as leaving the phone in another room for one task, or getting alerts only for calls, messages from people, and health and emergency warnings. Skip this if you need the phone near you to be safe, or if someone else controls it.
+3. Choose one change for three days, such as leaving the phone in another room for one task, or getting alerts only for calls, messages from people, and health and emergency warnings. Skip this if you need the phone near you to be safe.
 4. Second day of your change: when do you miss the phone? Notice it, nothing more.
 5. Third day: was it better, worse or the same? Keep it, change it or drop it.
 6. Spend ten minutes today without your phone at a time when you would otherwise look at it: while you wait, eat or ride the bus.

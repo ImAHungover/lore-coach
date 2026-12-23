@@ -22,7 +22,7 @@ Egy megbeszélés előtt András érzi, hogy hevesen ver a szíve. Régen harcol
 ### Próbáld ki
 Ma kétszer lélegezz lassan két-három percig: egyszer, amikor nyugodt vagy, hogy megtanuld, és egyszer, amikor szükséged van rá. Aztán figyeld meg, változott-e valami a válladban, az állkapcsodban vagy a kezedben.
 ### Ha nem esik jól
-Ha szédülsz vagy rosszul érzed magad közben, hagyd abba, és lélegezz a szokásos módon. Van, aki nem szeret a légzésére figyelni; neki talán jobban megfelel a mozgás, vagy az, ha körülnéz a szobában. Csak úgy mozogj, ahogy az egészségednek jó, fájdalom vagy kimerültség esetén pedig hagyd abba. Ha beteg vagy, várandós vagy, vagy bizonytalan vagy, előbb kérdezd meg az orvosodat. Mellkasi fájdalom vagy nehéz légzés esetén azonnal orvosi segítség kell.
+Ha szédülsz vagy rosszul érzed magad közben, hagyd abba, és lélegezz a szokásos módon. Van, aki nem szeret a légzésére figyelni; neki talán jobban megfelel a mozgás, vagy az, ha körülnéz a szobában. Csak úgy mozogj, ahogy az egészségi állapotod engedi, és ne erőltesd fájdalom vagy kimerültség ellenére. Ha beteg vagy, várandós vagy, vagy bizonytalan vagy, előbb kérdezd meg az orvosodat. A mellkasi fájdalom vagy a nehéz légzés vészhelyzet: hívd azonnal a 112-t (vagy a helyi segélyhívó számot).
 
 ## Based on
 - Fincham, G. W., Strauss, C., Montero-Marin, J., & Cavanagh, K. (2023). Effect of breathwork on stress and mental health: A meta-analysis of randomised-controlled trials. Scientific Reports, 13, 432.

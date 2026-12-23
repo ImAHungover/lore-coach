@@ -16,9 +16,9 @@ Probier aus, die Pause zu einem Wechsel zu machen. Wenn du gesessen hast, steh a
 In einer Untersuchung wurden Menschen gefragt, wie sie sich von der Arbeit erholen, und es zeigten sich vier Dinge, die sich unterscheiden lassen:
 - Abschalten: nicht arbeiten und nicht an die Arbeit denken.
 - Entspannen: ein Bad, Musik, auf einer Bank sitzen.
-- Etwas lernen oder schaffen: eine Sprache, ein Kuchen, ein neuer Weg.
+- Etwas lernen oder gestalten: eine Sprache, ein Kuchen, ein neuer Weg.
 - Selbst bestimmen: eine Stunde, die niemand anderem gehört.
-Du brauchst nicht jeden Tag alle vier. Aber wenn dich deine Abende nicht erholen, fehlt vielleicht eine davon. Am Handy zu scrollen sieht manchmal wie Entspannung aus, und es steckt keine der vier darin.
+Du brauchst nicht jeden Tag alle vier. Aber wenn du dich an deinen Abenden nicht erholst, fehlt vielleicht eins davon. Am Handy zu scrollen sieht manchmal wie Entspannung aus, aber es steckt vielleicht wenig von den vieren darin.
 ### Ein Beispiel
 Zsuzsa hat zwei kleine Kinder und lacht, wenn ihr jemand sagt, sie solle sich ausruhen. Ein freier Abend? In zehn Jahren. Also sucht sie etwas Kleineres. Ihren ersten Kaffee trinkt sie im Stehen auf dem Balkon, ohne Handy: vier Minuten. Mittwochs nimmt die Nachbarin alle Kinder für eine Stunde, sonntags Zsuzsa. In ihrer Stunde tut sie nichts Nützliches: Sie zeichnet. Es ist nicht viel. Aber es gehört ihr, und sie freut sich ab Montag darauf.
 ### Probier es aus

@@ -20,7 +20,7 @@ Das kannst du auch für andere tun. Wenn dir jemand eine gute Nachricht erzählt
 ### Ein Beispiel
 Ilona hat mit achtundfünfzig die Führerscheinprüfung bestanden, beim dritten Versuch. „Na, wurde auch Zeit“, sagt sie am Telefon zu ihrer Tochter und will über etwas anderes reden. Ihre Tochter lässt das nicht zu. „Warte mal. Was hat der Prüfer gesagt? Wo seid ihr langgefahren?“ Ilona erzählt vom Kreisverkehr. Beim Erzählen merkt sie, dass sie lächelt. Am Abend schreibt sie ins Dankbarkeitstagebuch: „Der Kreisverkehr. Und dass Réka gefragt hat.“
 ### Probier es aus
-Wähl heute einen guten Moment, egal wie klein, und erzähl ihn jemandem, der sich mitfreut. Wenn niemand da ist, schreib ihn in dein Dankbarkeitstagebuch, mit einem Satz darüber, wie es sich angefühlt hat.
+Wähl heute einen guten Moment, egal wie klein, und erzähl jemandem davon, der sich mitfreut. Wenn niemand da ist, schreib ihn in dein Dankbarkeitstagebuch, mit einem Satz darüber, wie es sich angefühlt hat.
 ### Wenn nichts gut ist
 Es gibt Zeiten, in denen sich diese Übung falsch anfühlt. Dann lass sie weg; du machst nichts verkehrt. Wenn dir länger als zwei Wochen nichts mehr Freude gemacht hat, ist das ein Grund, mit einer Ärztin, einem Arzt oder jemandem aus der Psychotherapie zu sprechen, und kein Grund, dich mehr anzustrengen. Wenn du in Gefahr bist oder daran denkst, dir etwas anzutun, ruf die 112 an (oder deine örtliche Notrufnummer); auf findahelpline.com findest du kostenlose Krisentelefone in deinem Land. Coach ist ein Selbsthilfe-Werkzeug, keine Therapie.
 

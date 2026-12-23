@@ -19,7 +19,7 @@ Más vizsgálatok olyan embereket figyeltek meg, akik elfogadják az érzéseike
 ### Egy példa
 Ákos azt olvassa, hogy a barátai nélküle mentek le a tóhoz. Megbántottság, 100-ból 70. Az ujjai már írják: „Kösz szépen.” Beteszi a telefont a fiókba, és teát főz. A megbántottság még ott van, de a késztetés kisebb lett. Egy óra múlva ezt írja Daninak: „Láttam a képeket a tóról. Szívesen mentem volna. Elfelejtettetek?” Dani azonnal felhívja. Azt hitte, Ákos dolgozik.
 ### Próbáld ki
-Ha ma erős egy érzésed, mondd végig magadban a három lépést: „Azt érzem, hogy …, legszívesebben …, és azt fogom tenni, hogy …” Hagyj néhány percet a második és a harmadik között. Ha kellemes az érzés, akkor is próbáld ki: az örömnek is vannak késztetései.
+Ha ma erős egy érzésed, mondd végig magadban a három lépést: „… érzem magam, legszívesebben …, és azt fogom tenni, hogy …” Hagyj néhány percet a második és a harmadik között. Ha kellemes az érzés, akkor is próbáld ki: az örömnek is vannak késztetései.
 ### Amikor egy késztetés veszélyes
 Van olyan késztetés, amelyet nem szabad egyedül kivárni. Ha magadnak akarsz ártani, hívd most a 112-t (vagy a helyi segélyhívó számot), és ne maradj egyedül. Ha másnak akarsz ártani, menj távolabb tőle, és hívd a 112-t. Akkor is hívd, ha te vagy veszélyben. A findahelpline.com oldalon ingyenes segélyvonalakat találsz a saját országodban. Ha újra meg újra olyat teszel, ami árt neked, például iszol, és nem tudod abbahagyni, beszélj orvossal vagy pszichológussal. Ez nem az akaraterő hiánya. A Coach önsegítő eszköz, nem terápia.
 

@@ -18,11 +18,11 @@ Gyakran kettő is van egyszerre. Lehetsz büszke a lányodra, amiért elköltöz
 ### Kérdezd a testedet is
 Az érzések a testben is megjelennek: forró arc, nehéz mellkas, összeszorult torok, könnyű láb. Egy nagy vizsgálatban 101 országból színezték ki emberek, hol érzik a különböző érzelmeket, és a képek meglepően hasonlítottak. Ez átlag, nem megfejtés. Lehet, hogy a te haragod a gyomrodban ül, és ez így rendben van.
 ### Mit találtak a vizsgálatok
-Ha szavakba öntünk egy érzést, veszíthet az erejéből, sokszor úgy, hogy észre sem vesszük. Azok pedig, akik finomabban meg tudják különböztetni az érzéseiket, nagy feszültségben ritkábban tesznek olyat, ami árt nekik: ritkábban isznak sokat vagy támadnak másokra. Ez nem bizonyítja, hogy a szavak önmagukban számítanak, de jó ok a gyakorlásra.
+Ha szavakba öntünk egy érzést, veszíthet az erejéből, sokszor úgy, hogy észre sem vesszük. Azok pedig, akik finomabban meg tudják különböztetni az érzéseiket, nagy feszültségben ritkábban tesznek olyat, ami árt nekik: ritkábban isznak sokat vagy támadnak másokra. Ez nem bizonyítja, hogy önmagukban a szavak okozzák a különbséget, de jó ok a gyakorlásra.
 ### Egy példa
 Kinga hazaér, és becsapja a szekrényajtót. „Rossz kedvem van” – mondja. Aztán megáll, és jobb szót keres. Bosszús? Nem igazán. Eszébe jut a megbeszélés: a kollégája az ő ötletét mutatta be, és meg sem említette Kingát. Mellőzött. Ez az. A „rossz kedv” egész este kitartott volna. A „mellőzött” szóval már tudja, kivel akar holnap beszélni, és miről.
 ### Próbáld ki
-Naponta egyszer fejezd be ezt a mondatot: „Most azt érzem, hogy …”, de ne a „jó”, a „rossz” vagy a „semmi” szóval. Aztán adj neki egy számot 0 és 100 között aszerint, milyen erős, ahogyan a Gondolatnaplóban.
+Naponta egyszer fejezd be ezt a mondatot: „Most … érzem magam”, de ne a „jól”, a „rosszul” vagy a „rendben” szóval. Aztán adj neki egy számot 0 és 100 között aszerint, milyen erős, ahogyan a Gondolatnaplóban.
 ### Ha túl sok lesz
 Néha egy érzés megnő, amikor ránézel. Akkor hagyd abba. Nézz körül a szobában, nevezz meg öt dolgot, amit látsz, csinálj valami hétköznapit, vagy hívj fel valakit. Ha valami szörnyűségen mentél át, az ilyen gyakorlatot szakember mellett végezd. Ha veszélyben vagy, vagy arra gondolsz, hogy ártasz magadnak, hívd a 112-t (vagy a helyi segélyhívó számot); a findahelpline.com oldalon ingyenes segélyvonalakat találsz a saját országodban. A Coach önsegítő eszköz, nem terápia.
 

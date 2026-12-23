@@ -18,7 +18,7 @@ In one study, people were asked how they recover after work, and four things cam
 - Relaxing: a bath, music, sitting on a bench.
 - Learning or making something: a language, a cake, a new route.
 - Deciding for yourself: an hour that belongs to nobody else.
-You don't need all four each day. But if your evenings don't rest you, perhaps one of them is missing. Scrolling on the phone sometimes looks like relaxing and has none of the four in it.
+You don't need all four each day. But if your evenings don't rest you, perhaps one of them is missing. Scrolling on the phone sometimes looks like relaxing and may have little of the four in it.
 ### An example
 Zsuzsa has two small children and laughs when someone tells her to rest. A free evening? In ten years. So she looks for something smaller. She drinks her first coffee standing on the balcony, without her phone: four minutes. On Wednesdays her neighbour takes all the children for an hour, on Sundays Zsuzsa does. She spends her hour on nothing useful at all: she draws. It isn't a lot. But it is hers, and she looks forward to it from Monday on.
 ### Try this

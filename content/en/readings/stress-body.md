@@ -22,7 +22,7 @@ Before a meeting, András feels his heart pounding. He used to fight it: "Pull y
 ### Try this
 Twice today, breathe slowly for two or three minutes: once when you are calm, so that you learn it, and once when you need it. Then notice whether anything changed in your shoulders, your jaw or your hands.
 ### If it doesn't feel good
-If you get dizzy or uneasy, stop and breathe normally. Some people don't like paying attention to their breath; then movement, or looking around the room, may suit you better. Only move in ways that are right for your health, and not through pain or exhaustion. If you are ill, pregnant or unsure, ask your doctor first. Chest pain or trouble breathing needs medical help at once.
+If you get dizzy or uneasy, stop and breathe normally. Some people don't like paying attention to their breath; then movement, or looking around the room, may suit you better. Only move in ways that are right for your health, and not through pain or exhaustion. If you are ill, pregnant or unsure, ask your doctor first. Chest pain or trouble breathing is an emergency: call 112 (or your local emergency number) at once.
 
 ## Based on
 - Fincham, G. W., Strauss, C., Montero-Marin, J., & Cavanagh, K. (2023). Effect of breathwork on stress and mental health: A meta-analysis of randomised-controlled trials. Scientific Reports, 13, 432.

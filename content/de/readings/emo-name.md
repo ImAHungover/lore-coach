@@ -16,7 +16,7 @@ Das passende Wort zu suchen ist keine Prüfung. Es muss nicht perfekt sein, nur 
 - Statt „gut“: erleichtert, stolz, dankbar, neugierig, ruhig.
 Oft sind es zwei auf einmal. Du kannst stolz auf deine Tochter sein, weil sie auszieht, und sie am selben Abend vermissen.
 ### Frag auch deinen Körper
-Gefühle zeigen sich im Körper: ein heißes Gesicht, eine schwere Brust, ein enger Hals, leichte Beine. In einer großen Studie malten Menschen aus 101 Ländern an, wo sie verschiedene Gefühle spüren, und die Bilder waren sich erstaunlich ähnlich. Das ist ein Durchschnitt, kein Schlüssel. Vielleicht sitzt deine Wut im Bauch, und das ist in Ordnung.
+Gefühle zeigen sich im Körper: ein heißes Gesicht, eine schwere Brust, ein enger Hals, leichte Beine. In einer großen Studie malten Menschen aus 101 Ländern an, wo sie verschiedene Gefühle spüren, und die Bilder waren sich erstaunlich ähnlich. Das ist ein Durchschnitt, keine feste Zuordnung. Vielleicht sitzt deine Wut im Bauch, und das ist in Ordnung.
 ### Was Studien gefunden haben
 Ein Gefühl in Worte zu fassen kann ihm etwas von seiner Kraft nehmen, oft ohne dass wir es merken. Und Menschen, die ihre Gefühle feiner unterscheiden, reagieren auf große Belastung seltener so, dass es ihnen schadet, etwa mit viel Alkohol oder Angriffen auf andere. Das beweist nicht, dass allein die Wörter den Unterschied machen, aber es ist ein guter Grund zu üben.
 ### Ein Beispiel

@@ -5,7 +5,7 @@
 
 ## Willkommen
 Sechs Wochen, ein paar Minuten am Tag: Wörter finden für das, was du fühlst, Gefühl und Handlung unterscheiden, Wut,
-Traurigkeit, gute Gefühle, und jemandem davon erzählen. Jede Woche beginnt mit einem kurzen Text, jeder Tag hat eine
+Traurigkeit, gute Gefühle und jemandem davon erzählen. Jede Woche beginnt mit einem kurzen Text, jeder Tag hat eine
 kleine Übung. Kein Gefühl ist falsch, und du musst nichts Bestimmtes fühlen. Es sind Ideen für den Alltag, keine
 Behandlung bei Depression, Trauma oder Trauer. Wenn ein Gefühl zu stark wird, hör auf, schau dich im Raum um, tu etwas
 Alltägliches oder ruf jemanden an. Nach einem Trauma übe mit fachlicher Begleitung. Wenn du dich länger als zwei Wochen
@@ -36,7 +36,7 @@ Diese Woche übst du zu unterscheiden, was du fühlst, was du am liebsten tun w�
 7. Rückblick: Wann hast du diese Woche entschieden, statt nur zu reagieren? Ein Moment reicht.
 
 ## Woche 3: Wut: erst abkühlen, dann reden
-Diese Woche lernst du deine frühen Zeichen von Wut kennen und was du tun kannst, bevor du redest. Wenn du Angst vor der Wut eines anderen hast, ist das nicht deine Schuld und nicht deine Aufgabe: Hol dir Hilfe, und ruf die 112 an (oder deine örtliche Notrufnummer), wenn du in Gefahr bist.
+Diese Woche lernst du deine frühen Zeichen von Wut kennen und was du tun kannst, bevor du redest. Wenn du Angst vor der Wut eines anderen hast, ist das nicht deine Schuld, und du musst es nicht lösen: Hol dir Hilfe, und ruf die 112 an (oder deine örtliche Notrufnummer), wenn du in Gefahr bist.
 - reading: emo-anger
 1. Lies „Wut: erst abkühlen, dann reden“ (etwa 3 Minuten).
 2. Schreib zwei Zeichen auf, an denen du früh merkst, dass du wütend wirst: im Körper, in der Stimme, in den Gedanken.
@@ -51,7 +51,7 @@ Diese Woche gibst du der Traurigkeit ein wenig Raum und tust danach etwas Alltä
 - reading: emo-sad
 1. Lies „Traurigkeit: ihr Raum geben“ (etwa 3 Minuten).
 2. Beende den Satz „Mir fehlt …“, im Kopf oder auf Papier. Es darf etwas Kleines sein.
-3. Hör ein Lied oder schau ein Foto an, das dich berührt. Tu danach etwas Alltägliches mit den Händen.
+3. Hör ein Lied oder schau ein Foto an, das dich berührt. Tu danach etwas Alltägliches mit den Händen. Wenn es dich herunterzieht, lass es weg.
 4. Tu heute eine Kleinigkeit, die dir guttut, auch wenn du keine Lust hast: frische Luft, etwas Warmes essen, eine Dusche.
 5. Denk an jemanden, der gerade vielleicht traurig ist, und schreib dieser Person eine kurze Nachricht. Einen Rat braucht es nicht.
 6. Erinnere dich an etwas Gutes, das zu dem gehört, was dir fehlt. Schreib einen Satz darüber.
@@ -76,7 +76,7 @@ Diese Woche teilst du ein Gefühl und wählst, was du behältst.
 3. Schreib ein Gefühl auf, das du gern teilen würdest, in ein oder zwei Sätzen.
 4. Sag es jemandem, der gut zu dir ist, oder schreib es als Brief, den du nicht abschickst.
 5. Wähl eine kleine Gewohnheit aus diesen sechs Wochen, die du behältst, und stell dir eine Erinnerung dafür ein.
-6. Hör heute jemandem zu, ohne etwas zu lösen: „Möchtest du, dass ich zuhöre, oder sollen wir zusammen nachdenken?“
+6. Hör heute jemandem zu, ohne gleich eine Lösung zu suchen: „Möchtest du, dass ich zuhöre, oder sollen wir zusammen nachdenken?“
 7. Rückblick auf die sechs Wochen: Welches Gefühl kennst du jetzt besser? Was hilft dir, wenn es kommt?
 
 ## Abgeschlossen

@@ -42,7 +42,7 @@ Diese Woche probierst du aus, was zu dir passt. Bleib erreichbar für alle, die 
 - reading: focus-phone
 1. Lies „Du und dein Handy“ (etwa 3 Minuten).
 2. Frag dich heute einmal, bevor du zum Handy greifst: „Wozu?“ Jede Antwort ist in Ordnung.
-3. Wähl eine Änderung für drei Tage: zum Beispiel das Handy für eine Aufgabe in einem anderen Zimmer lassen oder dir nur noch Anrufe, Nachrichten von Menschen sowie Gesundheits- und Notfallwarnungen melden lassen. Lass das aus, wenn du das Handy zu deiner Sicherheit bei dir brauchst oder wenn jemand anderes es kontrolliert.
+3. Wähl eine Änderung für drei Tage: zum Beispiel das Handy für eine Aufgabe in einem anderen Zimmer lassen oder dir nur noch Anrufe, Nachrichten von Menschen sowie Gesundheits- und Notfallwarnungen melden lassen. Lass das aus, wenn du das Handy zu deiner Sicherheit bei dir brauchst.
 4. Zweiter Tag deiner Änderung: Wann fehlt dir das Handy? Bemerke es, mehr nicht.
 5. Dritter Tag: War es besser, schlechter oder gleich? Behalte es, ändere es oder lass es.
 6. Verbring heute zehn Minuten ohne Handy, in denen du sonst darauf schaust: beim Warten, beim Essen, im Bus.

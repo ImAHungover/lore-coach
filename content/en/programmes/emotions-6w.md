@@ -39,7 +39,7 @@ This week you learn your early signs of anger and what to do before you speak. I
 1. Read "Anger: cool down first, then speak" (about 3 minutes).
 2. Write down two signs that tell you early that you are getting angry: in your body, in your voice, in your thoughts.
 3. Choose your sentence for the next time: "I need a moment. I'll be back at …" Say it aloud once.
-4. Take a small everyday annoyance from the last days and write it in a thought record. What did the anger say, and what was under it? Leave out anything where someone hurt or frightened you; there you don't have to look for a fairer view.
+4. Take a small everyday annoyance from the last few days and write it in a thought record. What did the anger say, and what was under it? Leave out anything where someone hurt or frightened you; there you don't have to look for a fairer view.
 5. When something annoys you today, breathe out slowly a few times before you answer.
 6. Tell someone you feel safe with, in one calm sentence, about something small that bothers you, or write the sentence down.
 7. Look back: what was important to you when you got angry this week? What helped you cool down?
@@ -49,10 +49,10 @@ This week you give sadness a little room, and then do something ordinary. If you
 - reading: emo-sad
 1. Read "Sadness: making room for it" (about 3 minutes).
 2. Finish the sentence "I miss …", in your head or on paper. It can be something small.
-3. Listen to a song or look at a photo that touches you. Then do something ordinary with your hands.
+3. Listen to a song or look at a photo that touches you. Then do something ordinary with your hands. If it pulls you down, leave it out.
 4. Do one small good thing for yourself today, even if you don't feel like it: fresh air, something warm to eat, a shower.
 5. Think of someone who may be sad at the moment and send them a line. It needn't contain any advice.
-6. Remember something good that belongs to what you miss. Write one sentence about it.
+6. Remember something good connected to what you miss. Write one sentence about it.
 7. Look back: what gave your sadness room this week, and what let you rest from it? If it is heavy, who could you talk to?
 
 ## Week 5: Good feelings count too

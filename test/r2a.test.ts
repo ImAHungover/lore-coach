@@ -138,6 +138,35 @@ describe("programme texts (R2a)", () => {
       expect([d, await today(d)]).toEqual([d, expect.stringContaining(`href="/readings/${slug}"`)]);
   });
 
+  it("Mindfulness: the thought record and the reminder open on the day whose task asks for them", async () => {
+    const b = new Browser();
+    await firstSignIn(b);
+    await post(b, "/programme/mindful-6w/start");
+    for (const [day, href, words] of [[20, "/thoughts/new", "in a thought record"], [41, "/reminders", "set a reminder"], [19, "/readings/mindful-thoughts", "8 minutes"]] as const) {
+      await startedDaysAgo(MIND.id, day - 1);
+      const task = (await (await b.fetch("/programme/mindful-6w")).text()).split('class="today-task"')[1]!.split("</div>")[0]!;
+      expect([day, task]).toEqual([day, expect.stringContaining(`href="${href}`)]);
+      expect([day, task]).toEqual([day, expect.stringContaining(words)]);
+    }
+  });
+
+  it("tool days ask for the same tool in Hungarian and German", () => {
+    const words = { hu: { thought: /gondolatnapló/i, reminder: /emlékeztető/, results: /Big Five eredményeid/ }, de: { thought: /Gedankenprotokoll/, reminder: /Erinnerung/, results: /Big-Five-Ergebnissen/ } };
+    for (const l of ["hu", "de"] as const)
+      for (const [slug, day, tool] of [["mindful-6w", 20, "thought"], ["mindful-6w", 41, "reminder"], ["stress-6w", 18, "thought"], ["stress-6w", 40, "reminder"], ...[2, 9, 16, 23, 30].map((d) => ["bigfive-6w", d, "results"] as const)] as const) {
+        const task = programmeBySlug(slug)!.text(l).weeks[Math.floor((day - 1) / 7)]!.tasks[(day - 1) % 7]!;
+        expect([l, slug, day, task]).toEqual([l, slug, day, expect.stringMatching(words[l][tool])]);
+      }
+  });
+
+  it("the welcomes of the newer programmes name the emergency number and the helpline list, in every language", () => {
+    for (const slug of ["bigfive-6w", "stress-6w", "emotions-6w", "focus-6w"])
+      for (const l of ["en", "hu", "de"] as const) {
+        const { welcome } = programmeBySlug(slug)!.text(l);
+        expect([slug, l, JSON.stringify(welcome)]).toEqual([slug, l, expect.stringMatching(/112.*findahelpline\.com/s)]);
+      }
+  });
+
   it("the parser takes one reading per week, never two", () => {
     expect(() => parseProgramme(enMind, "en", 6, "m.md")).not.toThrow();
     const two = enMind.replace("- reading: mindful-breath", "- reading: mindful-breath\n- reading: mindful-body");

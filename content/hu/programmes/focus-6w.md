@@ -40,7 +40,7 @@ Ezen a héten kipróbálod, mi válik be neked. Maradj elérhető annak, akinek 
 - reading: focus-phone
 1. Olvasd el a „Te és a telefonod” című írást (kb. 3 perc).
 2. Mielőtt ma kézbe veszed a telefonod, egyszer kérdezd meg magadtól: „Mire kell most?” Bármilyen válasz jó.
-3. Válassz egy változtatást három napra: például egy feladat idejére másik szobában hagyod a telefont, vagy csak a hívások, az emberektől jövő üzenetek, valamint az egészségügyi és vészhelyzeti jelzések szólalhatnak meg. Hagyd ki, ha a biztonságodhoz kell, hogy nálad legyen a telefon, vagy ha valaki más tartja az ellenőrzése alatt.
+3. Válassz egy változtatást három napra: például egy feladat idejére másik szobában hagyod a telefont, vagy csak a hívások, az emberektől jövő üzenetek, valamint az egészségügyi és vészhelyzeti jelzések szólalhatnak meg. Hagyd ki, ha a biztonságodhoz kell, hogy nálad legyen a telefon.
 4. A változtatás második napja: mikor hiányzik a telefon? Vedd észre, semmi több.
 5. Harmadik nap: jobb volt, rosszabb, vagy ugyanolyan? Tartsd meg, változtass rajta, vagy hagyd el.
 6. Tölts el ma tíz percet telefon nélkül olyankor, amikor máskor azt nézed: várakozás, evés, buszozás közben.

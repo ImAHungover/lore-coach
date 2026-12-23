@@ -24,7 +24,7 @@ Studien zeigen, dass Verträglichkeit in vielen Situationen damit einhergeht, an
 ### Ein Beispiel
 Márta und Tamás kümmern sich gemeinsam um ihren Vater. Márta fährt ihn zu jedem Termin und sagt: „Das macht doch nichts.“ Tamás sagt offen, dass er unter der Woche nicht kann. Sie findet ihn egoistisch; er findet, sie will alles selbst machen. Eines Abends fragt Tamás: „Was soll ich dir abnehmen?“ Márta holt Luft und sagt: „Die Donnerstage. Und ich wünsche mir, dass du mich das ab und zu fragst.“ Er verschiebt eine Besprechung. Sie hat einen kleinen bestimmten Satz geübt, er eine warmherzige Frage, und ihr Vater sieht sie beide.
 ### Probier das
-Denk an eine Bitte, die du diese Woche wahrscheinlich hören wirst. Schreib zwei Antworten auf: ein freundliches Ja, das du wirklich so meinst, und ein freundliches Nein, das kurz und klar ist. Du musst keine davon benutzen. Achte nur darauf, welche schwerer zu schreiben war.
+Denk an eine Bitte, die du diese Woche wahrscheinlich hören wirst. Schreib zwei Antworten auf: ein freundliches Ja, das du wirklich so meinst, und ein freundliches Nein, das kurz und klar ist. Du musst keine davon benutzen. Achte nur darauf, welche schwerer zu schreiben war. Wenn du nachgibst, weil du Angst vor jemandem hast, oder wenn jemand auf dein Nein mit Drohungen, Kontrolle oder Strafen reagiert, liegt das nicht an deiner Persönlichkeit, und es ist nicht deine Schuld: Ruf die 112 an (oder deine örtliche Notrufnummer), wenn du in Gefahr bist; auf findahelpline.com findest du kostenlose Hilfe in deinem Land.
 
 ## Based on
 - Graziano, W. G., Habashi, M. M., Sheese, B. E., & Tobin, R. M. (2007). Agreeableness, empathy, and helping: A person × situation perspective. Journal of Personality and Social Psychology, 93(4), 583–599.

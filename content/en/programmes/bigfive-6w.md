@@ -8,8 +8,7 @@ Six weeks, a few minutes a day: one of the five traits each week, and in the las
 life. Each week starts with a short reading; each day has one small practice. No end of a trait is better than the
 other, and nothing here is a diagnosis: you are getting to know yourself, not repairing yourself. A test result helps
 but isn't needed. Leave out anything that doesn't feel right. If you feel low or anxious for more than two weeks, or if
-it gets in the way of your daily life, talk to a doctor or psychologist; if you are in danger, call 112 (or your local
-emergency number). Coach is a self-help tool, not therapy.
+it gets in the way of your daily life, talk to a doctor or psychologist; if you are in danger or think about harming yourself or someone else, call 112 (or your local emergency number); findahelpline.com lists free helplines. Coach is a self-help tool, not therapy.
 
 ## Week 1: Extraversion: where your energy comes from
 This week you notice what charges you and what drains you, among people and alone.
@@ -23,7 +22,7 @@ This week you notice what charges you and what drains you, among people and alon
 7. Look back: what gave you the most energy this week? Was it people, quiet, or something else?
 
 ## Week 2: Agreeableness: you and other people's needs
-This week you practise one kind yes and one kind no.
+This week you practise one kind yes and one kind no. If you give way because you are afraid of someone, that is not your personality and not your fault: get help (findahelpline.com), and call 112 (or your local emergency number) if you are in danger.
 - reading: big5-agreeableness
 1. Read "Agreeableness: you and other people's needs" (about 3 minutes).
 2. Look at Agreeableness in your Big Five results, or guess your place: what fits you, and what doesn't?

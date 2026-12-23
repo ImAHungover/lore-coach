@@ -14,10 +14,10 @@ Nem mindenki jó mindenre. Olyat válassz, aki már volt jó hozzád, aki meg tu
 ### Hogyan kezdj bele
 - Mondd meg, mire van szükséged: „Csak azt szeretném, hogy meghallgass”, vagy „Szeretnék tanácsot kérni.”
 - Kezdd kicsiben: egy érzés, egy helyzet. „Hétfőn nagyon csalódott voltam.”
-- Magadról beszélj: „Azt éreztem, hogy …” könnyebben meghallható, mint „Te mindig …”
+- Magadról beszélj: a „… éreztem magam” könnyebben elfogadható, mint a „Te mindig …”
 Ha a válasz fáj vagy túl gyors, az nem azt jelenti, hogy nem volt helye annak, amit éreztél. Talán nem jó pillanatban szóltál, vagy nem a megfelelő embernek. Próbáld meg valaki mással.
 ### Amikor neked mondják el
-Nem kell megoldanod semmit. Kérdezd meg: „Azt szeretnéd, hogy meghallgassalak, vagy hogy együtt gondolkodjunk?” Aztán hallgasd meg, és mondd vissza, mit értettél: „Ez magányosan hangzik.” Ha neked túl nehéz, megmondhatod, és segíthetsz neki mást találni.
+Nem kell megoldanod semmit. Kérdezd meg: „Azt szeretnéd, hogy meghallgassalak, vagy hogy együtt gondolkodjunk?” Aztán hallgasd meg, és mondd vissza, mit értettél: „Ez magányos érzés lehet.” Ha neked túl nehéz, megmondhatod, és segíthetsz neki mást találni.
 ### Egy példa
 Márk rosszul alszik, mióta az apja kórházba került. A munkahelyén azt mondja, „minden rendben”. A parkolóban megkérdezi Esztert: „Van öt perced? Nem kell mondanod semmit.” Aztán azt mondja: „Félek, hogy nem jön haza.” Egy darabig csend van. Eszter azt mondja: „Ez nagyon sok lehet.” A félelem másnap reggel is ott van. De most már van valaki, aki megkérdezi, hogy van az apja.
 ### Próbáld ki

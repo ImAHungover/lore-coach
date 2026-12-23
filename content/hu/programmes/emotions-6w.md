@@ -14,10 +14,10 @@ magad, vagy ha a mindennapjaid megsínylik, beszélj orvossal vagy pszichológus
 Ezen a héten a „jó” és a „rossz” helyett pontosabb szavakat keresel.
 - reading: emo-name
 1. Olvasd el a „Megtalálni a pontos szót” című írást (kb. 2 perc).
-2. Fejezd be ma egyszer ezt a mondatot: „Most azt érzem, hogy …” Bármelyik szó jó, csak a „jó”, a „rossz” és a „semmi” nem.
+2. Fejezd be ma egyszer ezt a mondatot: „Most … érzem magam.” Bármilyen szó megfelel, csak a „jól”, a „rosszul” és a „rendben” nem.
 3. Ha ma jön egy érzés, figyeld meg, hol van a testedben. Ha nem találsz semmit, az is válasz.
 4. Adj ma egy érzésnek egy számot 0 és 100 között. Egy óra múlva adj neki újat. Mi változott?
-5. Keress egy pillanatot, amelyben két érzés is van egyszerre, például öröm és izgalom. Nevezd meg mindkettőt.
+5. Keress egy pillanatot, amelyben két érzés is van egyszerre, például öröm és feszültség. Nevezd meg mindkettőt.
 6. Este kérdezd meg magadtól: melyik érzés járt ma nálam, amelyet akkor alig vettem észre?
 7. Visszatekintés: melyik szavakat használtad gyakran ezen a héten? Melyik volt új?
 
@@ -26,7 +26,7 @@ Ezen a héten azt gyakorlod, hogy különválaszd, mit érzel, mit tennél legsz
 - reading: emo-urge
 1. Olvasd el „Az érzés nem parancs” című írást (kb. 2 perc).
 2. Vegyél észre ma egy apró késztetést: megnézni a telefonod, közbevágni, elmenni. Nem kell változtatnod semmin.
-3. Mondd ki ma egyszer magadban: „Azt érzem, hogy …, legszívesebben …, és azt fogom tenni, hogy …”
+3. Mondd ki ma egyszer magadban: „… érzem magam, legszívesebben …, és azt fogom tenni, hogy …”
 4. Ha jön egy hétköznapi késztetés, például hogy csípősen válaszolj, várj öt percet. Aztán dönts.
 5. Mondd egy kellemetlen érzésnek: „Itt lehetsz.” Nem kell szeretned.
 6. Nézz rá egy mai apró bosszúságra valaki más szemével. Mit láthatott ő? Olyan helyzetet ne válassz, amelyben valaki bántott vagy megijesztett.
@@ -48,11 +48,11 @@ Ezen a héten adsz egy kis helyet a szomorúságnak, aztán teszel valami hétk�
 - reading: emo-sad
 1. Olvasd el a „Szomorúság: helyet adni neki” című írást (kb. 2 perc).
 2. Fejezd be ezt a mondatot fejben vagy papíron: „Hiányzik …” Lehet valami apróság is.
-3. Hallgass meg egy dalt, vagy nézz meg egy fényképet, amely megérint. Aztán csinálj valami hétköznapit a kezeddel.
+3. Hallgass meg egy dalt, vagy nézz meg egy fényképet, amely megérint. Aztán csinálj valami hétköznapit a kezeddel. Ha lehúz, hagyd ki.
 4. Tegyél ma magadért egy apró jót, akkor is, ha nincs kedved hozzá: friss levegő, valami meleg étel, egy zuhany.
 5. Gondolj valakire, aki most talán szomorú, és írj neki egy sort. Tanács nem kell bele.
 6. Idézz fel valami jót, ami ahhoz tartozik, ami hiányzik. Írj róla egy mondatot.
-7. Visszatekintés: mi adott helyet a szomorúságodnak ezen a héten, és mi segített, hogy megpihenj tőle? Ha nehéz, kivel beszélhetnél?
+7. Visszatekintés: mi adott helyet a szomorúságodnak ezen a héten, és mi segített, hogy egy kicsit kiszakadj belőle? Ha nehéz, kivel beszélhetnél?
 
 ## 5. hét: A jó érzések is számítanak
 Ezen a héten észreveszed a jó pillanatokat, és kicsit tovább maradsz bennük. Ha egy gyakorlat most hamisnak tűnik, hagyd ki.
@@ -62,14 +62,14 @@ Ezen a héten észreveszed a jó pillanatokat, és kicsit tovább maradsz bennü
 3. Keress ma pontos szót egy jó érzésre: megkönnyebbült, derűs, büszke, nyugodt?
 4. Írd be a Hálanaplóba a mai nap egy jó pillanatát, egy mondattal arról, milyen érzés volt.
 5. Mesélj el valami jót valakinek, aki veled örül. Ha nincs ott senki, mondd ki hangosan magadnak.
-6. Ha ma valaki valami jót mesél, kérdezz eggyel többet a szokásosnál. Vagy kérdezd meg valakitől, mi sikerült neki.
+6. Ha ma valaki valami jót mesél, kérdezz eggyel többet a szokásosnál. Vagy kérdezd meg valakitől, mi ment jól neki.
 7. Visszatekintés: melyik jó érzés jött a leggyakrabban ezen a héten? Mi szokta előhozni?
 
 ## 6. hét: Elmondani valakinek, mit érzel
 Ezen a héten megosztasz egy érzést, és kiválasztod, mit tartasz meg.
 - reading: emo-share
 1. Olvasd el az „Elmondani valakinek, mit érzel” című írást (kb. 2 perc).
-2. Gondolj olyanokra, akik már jól meghallgattak. Ki volt jó hozzád, amikor elmondtál neki valamit? Ha senki sem jut eszedbe, keress egy segélyvonalat vagy tanácsadó szolgálatot, amelyhez fordulhatnál.
+2. Gondolj olyanokra, akik már figyelmesen meghallgattak. Ki volt jó hozzád, amikor elmondtál neki valamit? Ha senki sem jut eszedbe, keress egy segélyvonalat vagy tanácsadó szolgálatot, amelyhez fordulhatnál.
 3. Írj le egy érzést, amelyet szívesen megosztanál, egy-két mondatban.
 4. Mondd el valakinek, aki jó hozzád, vagy írd meg levélben, amelyet nem küldesz el.
 5. Válassz egy apró szokást ebből a hat hétből, amelyet megtartasz, és állíts be hozzá egy emlékeztetőt.

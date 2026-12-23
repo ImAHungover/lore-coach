@@ -10,6 +10,13 @@ import { ALICE, Browser, firstSignIn, loc } from "./helpers";
 const db = env.DB;
 const files = import.meta.glob("../content/*/readings/*.md", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
 
+it("a reading that names 112 or findahelpline.com in English names it in Hungarian and German too", () => {
+  const care = (text: string) => ["112", "findahelpline.com"].filter((w) => text.includes(w));
+  const en = Object.keys(files).filter((f) => f.includes("/en/"));
+  for (const f of en) for (const l of ["hu", "de"]) expect([f, l, care(files[f.replace("/en/", `/${l}/`)]!)]).toEqual([f, l, care(files[f]!)]);
+  for (const f of en.filter((f) => /\/(emo|focus|bound)-|stress-(what|worry|control|plan|body)|big5-(agreeableness|stability)/.test(f))) expect([f, care(files[f]!)]).toEqual([f, expect.arrayContaining(["112"])]);
+});
+
 beforeEach(async () => {
   await db.prepare("DELETE FROM accounts").run();
 });

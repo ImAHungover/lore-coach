@@ -24,7 +24,7 @@ Studies link agreeableness with helping others in many kinds of situations. That
 ### An example
 Márta and Tamás look after their father together. Márta drives him to every appointment and says "it's no trouble". Tamás says straight out that he can't do weekdays. She thinks he is selfish; he thinks she wants to do everything herself. One evening Tamás asks: "What would you like me to take over?" Márta takes a breath and says: "Thursdays. And I'd like you to ask me that sometimes." He moves a meeting. She practised a small firm sentence, he practised a warm question, and their father gets to see both of them.
 ### Try this
-Think of one request you will probably hear this week. Write two answers: one kind yes that you would really mean, and one kind no that is short and clear. You don't have to use either of them. Just notice which one was harder to write.
+Think of one request you will probably hear this week. Write two answers: one kind yes that you would really mean, and one kind no that is short and clear. You don't have to use either of them. Just notice which one was harder to write. If you give way because you are afraid of someone, or if your no is met with threats, control or punishment, this is not about your personality, and it is not your fault: call 112 (or your local emergency number) if you are in danger, or find free help in your country at findahelpline.com.
 
 ## Based on
 - Graziano, W. G., Habashi, M. M., Sheese, B. E., & Tobin, R. M. (2007). Agreeableness, empathy, and helping: A person × situation perspective. Journal of Personality and Social Psychology, 93(4), 583–599.

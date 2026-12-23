@@ -24,7 +24,7 @@ A kutatások szerint a barátságosság sokféle helyzetben együtt jár mások 
 ### Egy példa
 Márta és Tamás együtt gondoskodik az édesapjukról. Márta viszi minden vizsgálatra, és azt mondja: „semmiség”. Tamás kerek perec megmondja, hogy hétköznap nem tud menni. Márta önzőnek tartja; Tamás szerint Márta mindent maga akar csinálni. Egy este Tamás megkérdezi: „Mit szeretnél, mit vegyek át?” Márta vesz egy mély levegőt: „A csütörtököket. És azt szeretném, ha ezt néha megkérdeznéd.” Tamás áttesz egy megbeszélést. Márta egy kis határozott mondatot gyakorolt, Tamás egy melegszívű kérdést, az édesapjuk pedig mindkettőjüket látja.
 ### Próbáld ki
-Gondolj egy kérésre, amelyet valószínűleg hallani fogsz a héten. Írj rá két választ: egy kedves igent, amelyet tényleg komolyan gondolnál, és egy kedves nemet, amely rövid és világos. Egyiket sem kell használnod. Csak figyeld meg, melyiket volt nehezebb leírni.
+Gondolj egy kérésre, amelyet valószínűleg hallani fogsz a héten. Írj rá két választ: egy kedves igent, amelyet tényleg komolyan gondolnál, és egy kedves nemet, amely rövid és világos. Egyiket sem kell használnod. Csak figyeld meg, melyiket volt nehezebb leírni. Ha azért engedsz, mert félsz valakitől, vagy ha a nemedre fenyegetés, ellenőrzés vagy büntetés a válasz, az nem a személyiségedről szól, és nem a te hibád: ha veszélyben vagy, hívd a 112-t (vagy a helyi segélyhívó számot); a findahelpline.com oldalon ingyenes segítséget találsz a saját országodban.
 
 ## Based on
 - Graziano, W. G., Habashi, M. M., Sheese, B. E., & Tobin, R. M. (2007). Agreeableness, empathy, and helping: A person × situation perspective. Journal of Personality and Social Psychology, 93(4), 583–599.

@@ -8,7 +8,7 @@ Hat hét, napi néhány perc: hetente egy az öt tulajdonság közül, az utols�
 életedben. Minden hét egy rövid olvasmánnyal indul, minden napra jut egy kis gyakorlat. Egyik tulajdonságnál sincs
 olyan vég, amelyik többet érne a másiknál, és itt semmi sem diagnózis: megismered magad, nem megjavítod. A
 teszteredmény segít, de nem kell hozzá. Hagyd ki, ami nem esik jól. Ha több mint két hete levertnek vagy szorongónak érzed
-magad, vagy ha ez akadályoz a mindennapokban, beszélj orvossal vagy pszichológussal; ha veszélyben vagy, hívd a 112-t (vagy a helyi segélyhívó számot). A Coach
+magad, vagy ha ez akadályoz a mindennapokban, beszélj orvossal vagy pszichológussal; ha veszélyben vagy, vagy arra gondolsz, hogy ártasz magadnak vagy másnak, hívd a 112-t (vagy a helyi segélyhívó számot); a findahelpline.com oldalon ingyenes segélyvonalakat találsz. A Coach
 önsegítő eszköz, nem terápia.
 
 ## 1. hét: Extraverzió: honnan jön az energiád
@@ -23,7 +23,7 @@ Ezen a héten megfigyeled, mi tölt fel és mi merít le, emberek között és e
 7. Visszatekintés: mi adta a legtöbb energiát ezen a héten? Az emberek, a csend vagy valami más?
 
 ## 2. hét: Barátságosság: te és mások szükségletei
-Ezen a héten egy kedves igent és egy kedves nemet gyakorolsz.
+Ezen a héten egy kedves igent és egy kedves nemet gyakorolsz. Ha azért engedsz, mert félsz valakitől, az nem a személyiséged, és nem a te hibád: kérj segítséget (findahelpline.com), és ha veszélyben vagy, hívd a 112-t (vagy a helyi segélyhívó számot).
 - reading: big5-agreeableness
 1. Olvasd el a „Barátságosság: te és mások szükségletei” című írást (kb. 3 perc).
 2. Nézd meg a Barátságosságot a Big Five eredményeid között, vagy tippeld meg a helyed: mi illik rád, és mi nem?

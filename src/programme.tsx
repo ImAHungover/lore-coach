@@ -47,6 +47,7 @@ export const DAY_TOOLS: { href: string; label: MsgKey }[] = [
 
 /** Days of a topic programme whose task is done in a tool, not in the week's reading. */
 const TOOL_DAYS: Record<string, Record<number, { href: string; label: MsgKey }>> = {
+  "mindful-6w": { 20: T.thought, 41: T.reminder },
   "stress-6w": { 18: T.thought, 40: T.reminder },
   "emotions-6w": { 18: T.thought, 32: T.journal, 40: T.reminder },
   "focus-6w": { 25: T.reminder, 32: T.thought },

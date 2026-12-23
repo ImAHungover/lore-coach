@@ -16,7 +16,7 @@ Egy gondot elhessegetni nehéz; általában visszajön. Más út, ha helyet adsz
 - Ami marad, arról kérdezd meg: van következő lépés? Ha igen, írd le. Ha nem, mára hagyd ott.
 - Ha letelt az idő, hagyd abba, és csinálj valamit a kezeddel vagy másokkal.
 ### Mit találtak a vizsgálatok
-Egy kis vizsgálatban olyan emberek, akik sokat aggódnak, két héten át minden nap tartottak aggódási időt. Utána kevesebbet aggódtak és jobban aludtak, mint egy összehasonlító csoport. Egy nagyobb online vizsgálatban a résztvevők hat napon át későbbre halasztották az aggódást, de ez sem az aggódásukat, sem a testi panaszaikat nem csökkentette, és nehéznek találták a halasztást. Az eredmények tehát vegyesek: lehet, hogy neked való, lehet, hogy nem. Egy hét próba kevésbe kerül, és te magad látod majd.
+Egy kis vizsgálatban olyan emberek, akik sokat aggódnak, két héten át minden nap tartottak aggódási időt. Utána kevesebbet aggódtak és jobban aludtak, mint egy összehasonlító csoport. Egy nagyobb online vizsgálatban a résztvevők hat napon át későbbre halasztották az aggódást, de ez sem az aggódásukat, sem a testi panaszaikat nem csökkentette, és nehéznek találták a halasztást. Az eredmények tehát vegyesek: lehet, hogy neked való, lehet, hogy nem. Egy hét próba nem kerül sokba, és te magad látod majd.
 ### Egy példa
 Hajnali háromkor Judit az autóra gondol, az anyja leleteire és egy levélre, amelyre nem válaszolt. Három szót ír az ágy melletti lapra: autó, anya, levél. Másnap fél hatkor leül velük. A levél négy perc. Az autóhoz ezt írja: „kedden felhívni a szerelőt”. Az anyja leleteivel nincs teendő; pénteken jönnek meg. Ez a gond marad. De most már egy gond, nem három.
 ### Próbáld ki

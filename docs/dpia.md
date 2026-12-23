@@ -74,7 +74,7 @@ entries.
 | Wrong conclusions about mental health (person relies on Coach in a crisis, reads Big Five as a diagnosis) | medium / high | "not therapy" wording; crisis pointers in EN/HU/DE; results as positions on a scale; HU/DE items marked not validated | medium: accepted, Coach is a self-help tool |
 | Data lost (key lost, bad migration) | low / medium | key copy in the owner's password manager; D1 Time Travel 30 days; migrations reviewed and append-only | low |
 | Deleted data comes back (restore from Time Travel) | low / medium | deletion repeated after any restore (`docs/operations.md`); deleted rows otherwise gone after 30 days | low |
-| Email reveals Coach use to others reading the inbox | medium / low | reminder emails hold no entries, only a neutral reminder; email is optional; one-click unsubscribe | low |
+| Email reveals Coach use to others reading the inbox | medium / low | reminder emails hold no entries; a programme's reminder names the programme and the day's task, which can hint at a topic such as stress or emotions (corrected 2026-12-23, for the owner to confirm); email is optional; one-click unsubscribe | low |
 | Sign-in abuse (code guessing, using up Lore Online's limits) | medium / low | contract §13 checks; codes checked for shape first; 10 exchanges a minute per visitor | low |
 
 ## 5. Outcome

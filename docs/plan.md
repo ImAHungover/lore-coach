@@ -241,6 +241,7 @@ deploy each wait for the owner's word (skills `coach-code`, `coach-ux`, `coach-r
 | **R4b** | Know your Big Five, 6 weeks (§6.6): one trait a week, then putting it together; six readings, 42 practices | R4a; texts checked; planned 2026-12-22 (owner) |
 | **R5** | Stress in everyday life, 6 weeks (§6.7): six readings, 42 practices on the R2 engine | R2b; Q22-Q25; texts checked; planned 2026-12-22 (owner) |
 | **R6** | Emotions, name and handle them, 6 weeks (§6.8): six readings, 42 practices on the R2 engine | R2b; Q26-Q28; texts checked; planned and built 2026-12-22, reviewed, not deployed |
+| **R7** | Focus and attention, 6 weeks (§6.9): six readings, 42 practices on the R2 engine | R2b; Q29-Q31; texts checked; planned 2026-12-23 (owner); **built and reviewed 2026-12-23, not deployed** |
 
 ### 6.1 C10a: home, calendar, history and entry pages
 Asked by the owner on 2026-12-03 after a UX review: today's home is a row of seven buttons, with nothing about
@@ -372,7 +373,7 @@ out and signed in, with the crisis box; quarter edges (31 March 23:30 local); ca
 |---|---|---|
 | **A goal tied to several values** (built 2026-12-13, see §8; was: one value or none) | owner, 2026-12-13: "the goal can connect to multiple values would be nice if we can bind more" | Built without a new table: `goals.value_slot` holds up to 3 slots separated by spaces (no migration; carry-over copies them). The goal form picks values as tags; removing or renaming an own value takes out only that slot. Shown on the goals page and the quarter review; the export lists `values`. Not shown on the values page or the shield (goal titles only, as before) |
 | **Separate "What I'm proud of" from the shield edit** (option 1 built 2026-12-13, see §8) | owner, 2026-12-13: "separate the whole shield edit and what I am proud of" | Three options, from small to big. (1) Two edit pages: `/shield/edit` keeps symbols, colours and motto; a new page holds the 3 proud lines and the gratitude pick, with its own button on the shield's proud part. Same `shield` table, no migration, no privacy change. (2) Proud moments as a running, dated list of their own (like gratitude), with up to 3 picked for the shield each quarter: new table and migration, calendar and history, privacy section and DPIA updated, so Lore Online republishes the policy. (3) "Add to what I'm proud of" buttons on a gratitude entry, a goal's quarter review ("done") and the programme's last day; works with (1) or (2). Coach session's suggestion: (1) first, (3) later, (2) only if proud should become a habit of its own. Before-and-after pictures first (`coach-ux`) |
-| **Next topic programmes** (picked 2026-12-18; Know your Big Five planned 2026-12-22 as R4, §6.6; Stress in everyday life planned the same day as R5, §6.7; Emotions planned the same day as R6, §6.8; the others not planned) | owner, 2026-12-18, from a brainstorm: "Know your big five - is good", "Stress in everyday life - is good", "Emotion: Name handle: is good", "Focus and attention is also good capture it" | Each like R3: six readings EN/HU/DE (Claude drafts, owner checks), a 6-week programme with a small daily practice, the weekly catch-up. **Know your Big Five:** one week per trait, then putting it together (strengths, blind spots, situations that fit); links to the test results, suggestions and shield strengths; positions on a scale, never a diagnosis. **Stress in everyday life:** stress signals, the body (breath, movement), worry time, what you can control, rest, a personal stress plan; says it is not treatment for burnout or anxiety. **Emotions: name and handle them:** naming feelings, body signals, urges vs actions, anger, sadness, asking for support; links to the thought record's mood ratings; not treatment. **Focus and attention:** distraction, single-tasking, phone habits, deep-work blocks, breaks, review; pairs with mindfulness. Not picked from the brainstorm: thinking traps, gratitude that lasts, living your values, habits, self-compassion, sleep, communication, procrastination, resilience, and readings-only pieces (glossary, using Coach well, when to get professional help). Open: the order, and whether Big Five weeks follow the test's trait order. Replaces the §6.4 "Topics after these" list for now |
+| **Next topic programmes** (picked 2026-12-18; Know your Big Five planned 2026-12-22 as R4, §6.6; Stress in everyday life planned the same day as R5, §6.7; Emotions planned the same day as R6, §6.8; Focus and attention planned 2026-12-23 as R7, §6.9) | owner, 2026-12-18, from a brainstorm: "Know your big five - is good", "Stress in everyday life - is good", "Emotion: Name handle: is good", "Focus and attention is also good capture it" | Each like R3: six readings EN/HU/DE (Claude drafts, owner checks), a 6-week programme with a small daily practice, the weekly catch-up. **Know your Big Five:** one week per trait, then putting it together (strengths, blind spots, situations that fit); links to the test results, suggestions and shield strengths; positions on a scale, never a diagnosis. **Stress in everyday life:** stress signals, the body (breath, movement), worry time, what you can control, rest, a personal stress plan; says it is not treatment for burnout or anxiety. **Emotions: name and handle them:** naming feelings, body signals, urges vs actions, anger, sadness, asking for support; links to the thought record's mood ratings; not treatment. **Focus and attention:** distraction, single-tasking, phone habits, deep-work blocks, breaks, review; pairs with mindfulness. Not picked from the brainstorm: thinking traps, gratitude that lasts, living your values, habits, self-compassion, sleep, communication, procrastination, resilience, and readings-only pieces (glossary, using Coach well, when to get professional help). Open: the order, and whether Big Five weeks follow the test's trait order. Replaces the §6.4 "Topics after these" list for now |
 | **Readings: short articles on Coach's topics** (refined 2026-12-15, see §6.4) | owner, 2026-12-13: "add idea of contents or readings, how to store and search on the site readings and so many topics deserves more description and article" | **What:** a "Readings" library of short articles (for example what each Big Five trait means, why gratitude works, thinking traps and the thought record, values, if–then plans, habits), in EN/HU/DE, drafted by Claude and checked by the owner like the rest of `content/`. **Storage (suggested):** Markdown files in `content/<lang>/readings/*.md` with a small header (title, topics, summary, sources), built into `src/generated/` by `npm run build:content` like suggestions and programme: versioned in git, reviewed, no admin page, no database. A D1 table with an admin editor only if someone other than the owner should write. **Search (suggested):** on the server, over the built texts (title, topics, body) with a form that works without JavaScript; topic pages as lists. Enough for tens to a few hundred articles; Pagefind or similar only if it grows. **Links in:** "Read more" from Big Five suggestions, programme tasks, values, goals, the thought record and Help. **Privacy:** articles are not personal data; what someone reads or searches is not stored or logged (query strings are already redacted in logs); "save for later" or "read" marks would be personal data and need the privacy section. **Rules:** own texts, or sources with a licence that allows it, cited; "not therapy" stays; HU/DE follow the EN. Could later share texts with the Lore Dungeon book shop's planned workbooks. **First topics (owner, 2026-12-14):** "Mindfulness in practice" and "Boundaries: setting them with assertive communication in practice", with readings in both areas, sliced into a programme with a weekly catch-up on them (owner: "would be nice to have articles readings in these areas and can be sliced in program and catchup weekly on that"). Suggested shape, not decided: each topic as a series of short readings (one a week, each with one small practice for the week, e.g. a 3-minute breathing pause, or saying no once with an "I" sentence), offered as a guided programme like the 4-week one, and a weekly look-back ("Your week") that asks how the practice went. Care points: mindfulness texts say it is not a treatment and may not suit everyone (e.g. after trauma, stop if it distresses you; crisis box on those pages); boundaries texts stay about one's own words and limits, not about handling abuse (point to help for that). Open: which topics first beyond these two, article length, who writes, how many weeks per topic, whether a person can run a topic programme next to the 4-week one, and whether the weekly practice answers are stored (personal data, privacy section). |
 
 ### 6.4 Readings and topic programmes (refined 2026-12-15; slices in §6.5)
@@ -680,6 +681,71 @@ its reading and minutes; the three tool days are tested; the same tests as R5; c
 
 **Size:** like R5. **Deploy:** on `main` after R4b and R5; a deploy ships all three unless they are split first.
 
+### 6.9 R7: Focus and attention (planned 2026-12-23)
+
+Owner, 2026-12-23: "Plan Focus". The last of the four topics picked on 2026-12-18. Content on the R2 engine, like R3-R6:
+programme `focus-6w@1`, readings topic `focus`, six readings and 42 practices in EN/HU/DE. No migration, no new data, no
+privacy change.
+
+| Week | Theme (Q29) | Reading | Practice idea | New compared with what Coach has |
+|---|---|---|---|---|
+| 1 | Where your attention goes | `focus-where` | notice what pulls you away: from outside (a sound, a person) or from inside (a thought, boredom) | `mindful-breath` brings attention back to the breath; here people look at their own working day |
+| 2 | One thing at a time | `focus-one` | one task for a short while; before switching, one line on where you stopped and what comes next | `mindful-6w` has it on one day; the note is new |
+| 3 | You and your phone | `focus-phone` | try one change for a few days: phone out of reach, fewer alerts, one app moved; keep what helps | New |
+| 4 | A focus block | `focus-block` | a time, one task, an end and a planned break | `stress-rest` has breaks as rest; here they are part of the plan |
+| 5 | Getting started | `focus-start` | the first step made tiny; an if-then sentence; noticing the feeling that makes you put it off | `big5-conscientiousness` mentions the if-then plan in one paragraph |
+| 6 | Other people, and what you keep | `focus-keep` | tell someone when you need quiet; choose one habit and give it an if-then sentence | Boundaries has the words for asking; here one use of them, then the look back |
+
+- **Changed from the owner's outline (Q29):** §6.3 listed distraction, single-tasking, phone habits, deep-work blocks,
+  breaks, review. Breaks already have a week in the stress programme, so they join the focus block (week 4). The free week
+  goes to getting started, which no text covers properly. "Deep work" is a book title, so the texts say "focus block".
+- **Not a productivity programme:** work, study, a hobby, a book or a talk with a child all count. No scores, no streaks, no
+  "get more done" promise. Someone whose day is never quiet (small children, care, shift work) finds a five-minute way named in
+  the task itself ("or five minutes, if that is what you have"). Every day can be done without having done another programme.
+- **Each reading:** about 3 minutes (4 at most), in the shape of the others.
+- **Links (Q30):** every day opens the week's reading, except two: day 25 opens reminders (a time for the focus block; a calendar
+  entry or an email, so it works with alerts off) and day 32 the thought record (the thought that stops you from beginning).
+- **Coach doesn't measure anything:** no timer, no phone tracking, no new form. A kitchen clock or the phone's own timer will do.
+- **Care:**
+  - Trouble concentrating has many causes: too little sleep, worry, low mood, pain, medicines, ADHD. The texts name them and
+    never say which one someone has. If it has lasted more than two weeks, or has made life hard since childhood: a doctor or
+    psychologist. "Not a lack of willpower." Nobody should stop or change a medicine because of these texts: ask a doctor or pharmacist.
+  - **Sudden** confusion, trouble speaking or seeing, or weakness on one side is an emergency: 112 or the local emergency number.
+  - **Week 3:** nobody has to be unreachable. Keep calls on for children, care, on-call work, and whenever the phone keeps you
+    safe; leave health and emergency alerts on. If someone else checks or controls your phone, that is not a phone habit:
+    change nothing on it in a hurry, and ask for help from a device that person can't see (findahelpline.com).
+  - **Week 6:** ask for quiet only where that is safe. Too much work for one person is not a focus problem.
+  - The welcome and every reading carry the same help sentence as R6 (danger, harming yourself or someone else), in all three
+    languages; crisis box on every page.
+- **Drawings (Q31):** two, for week 2 (switching and coming back) and week 4 (a block with its break), with Fable later. The
+  slice may ship without them, so no text refers to a picture.
+- **Practices are everyday suggestions, not tested treatments;** studies are told as background, apart from the practice.
+
+**What the sources say** (abstracts read 2026-12-23; no full papers except Böttger; the readings may not claim more than this)
+
+| Week | Source | What it supports, and its limit |
+|---|---|---|
+| 1 | Killingsworth & Gilbert 2010, Science 330(6006), 932 (already used in `mindful-breath`) | People think about something else almost as often as about what they are doing. So wandering is normal |
+| 1 | Mark, Gudith & Klocke 2008, CHI 2008, 107-110 | Interrupted people finished faster with the same quality, but with more stress, frustration and effort. One experiment |
+| 2 | Rubinstein, Meyer & Evans 2001, J Exp Psychol HPP 27(4), 763-797 | Switching between tasks costs time, more with complex rules. Laboratory tasks; no "40 percent" figure |
+| 2 | van Zoonen & Scharp 2025, Int J Stress Manag 32(4), 395-407 | A short note on where you stopped went with fewer leftover thoughts about the task. Small: 50 people, 4 days |
+| 3 | Stothart, Mitchum & Yehnert 2015, J Exp Psychol HPP 41(4), 893-897 | An alert alone disturbed an attention task, even when nobody picked up the phone |
+| 3 | Dekker et al. 2024, Media Psychology 28(1), 162-188 | **Turning alerts off for a week changed neither checking nor screen time nor distraction** (205 people); people felt more that they were missing out, and checking felt less like a habit. So the reading offers it as a try, not as the answer |
+| 3 | Böttger, Poschik & Zierer 2023, Behav Sci 13(9), 751; Roux, Parry & Feldman 2025, Cyberpsychology 19(4) | Using a phone or having it nearby: a small harm on average in one review, significant only for memory (**not** for attention; checked in the full paper). A phone on the desk: no clear effect in two school studies. **Mixed**, and the reading says so |
+| 3 | Castelo et al. 2025, PNAS Nexus 4(2), pgaf017 | Two weeks without mobile internet: better attention and well-being on average. A big step; calls and texts stayed on |
+| 4 | Biwer et al. 2023, Br J Educ Psychol 93(S2), 353-367 | Students with planned breaks were less tired and distracted than those who chose their own, and got about as much done. 87 students, one day. No magic number of minutes |
+| 5, 6 | Sheeran, Listrom & Gollwitzer 2024, Eur Rev Soc Psychol 36(1), 162-194 | If-then plans help people do what they intend (642 tests), more when they really want it |
+| 5 | Sirois & Pychyl 2013, Soc Personal Psychol Compass 7(2), 115-127 | Putting things off has much to do with getting away from an unpleasant feeling. A review that argues a view, not a test |
+
+Week 6 uses Sheeran et al. 2024 for its if-then sentence for the habit to keep. Asking for quiet has no study behind it, and the
+reading doesn't claim one.
+
+*Done when:* all texts exist in three languages with equal structure; no claim goes past the table; day 1 of each week names
+its reading and minutes; the two tool days are tested in all three languages; the same tests as R6; checked in the browser;
+reviewed by `coach-reviewer` and by Neon (high). The owner checks the texts before any deploy.
+
+**Size:** like R6. **Deploy:** on `main` after R4b, R5 and R6; a deploy ships all four unless they are split first.
+
 ## 7. Choices
 | # | Choice | Answer |
 |---|---|---|
@@ -711,6 +777,9 @@ its reading and minutes; the three tool days are tested; the same tests as R5; c
 | Q26 | Weeks of the emotions programme (R6) | **Decided 2026-12-22 (owner: "Accept and start"):** the right word (with body signals); a feeling is not an order; anger; sadness; good feelings; telling someone. Changes §6.3's outline: body signals join week 1, good feelings are new |
 | Q27 | Days that open a tool instead of the reading (R6) | **Decided 2026-12-22 (owner: "Accept and start"):** three: the thought record in week 3, the gratitude journal in week 5, reminders in week 6 |
 | Q28 | Drawings (R6) | **Decided 2026-12-22 (owner: "Accept and start"):** two, added later with Fable; the slice may ship without them |
+| Q29 | Weeks of the focus programme (R7) | **Decided 2026-12-23 (owner: "Accept and start"):** where attention goes; one thing at a time; the phone; a focus block; getting started; other people and what you keep. Changes §6.3's outline: breaks join the focus block, getting started is new |
+| Q30 | Days that open a tool instead of the reading (R7) | **Decided 2026-12-23 (owner: "Accept and start"):** two: reminders on day 25, the thought record on day 32 |
+| Q31 | Drawings (R7) | **Decided 2026-12-23 (owner: "Accept and start"):** two, added later with Fable; the slice may ship without them |
 
 Content for the owner to check (drafts in `content/`): the 50 items in HU and DE, scale labels, suggestion texts in
 three languages, the 4-week programme texts, crisis pointers and the "not therapy" text.
@@ -1515,3 +1584,17 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
     sideways scroll; programme, list and reading pages looked at in EN and DE, light and dark.
   - **Not tested:** a native HU/DE reader, a screen reader, a real phone. The texts are drafts for the owner; two drawings wait
     for Fable. The reviewer recommends a psychologist's check before deploy.
+- **2026-12-23: R7 planned** (owner: "Plan Focus"): §6 table, §6.9, choices Q29-Q31 proposed, not yet accepted. Nothing
+  built. Plan check by Neon (medium): eight points. Taken: what to do when someone controls the phone, health alerts stay on,
+  no change to medicines, more emergency signs, the tool days named, a real source for week 6. Known already: abstracts only,
+  one deploy for R4b-R7, the owner accepts the plan before any text is written, a psychologist's check is the owner's call.
+- **2026-12-23: R7 built** (owner: "Accept and start"): programme `focus-6w@1`, six readings and 42 practices in EN/HU/DE;
+  day 25 opens reminders, day 32 the thought record; the tool days of the stress, emotions and focus programmes now sit in
+  one table (`TOOL_DAYS` in `src/programme.tsx`). No migration, no new data, no privacy change. **Review**
+  (`coach-reviewer`, Opus, high): ready after fixes; 23 points, one major (Böttger 2023 was told as a finding about
+  attention; its effect was significant only for memory), all fixed. Its re-check found that the new wording for alerts
+  could silence a health alarm, plus three small points; fixed, not re-reviewed. **Neon** (high): the first run timed out
+  and does not count; the second, in four parts, gave 24 hints: 22 taken, two not (Hungarian reading minutes follow the word
+  count; "Miért?" would change the question). **Tested:** `npm run check` (405 tests); WebKit at 320 px in three languages.
+  **Not tested:** a native HU/DE reader, a psychologist, a screen reader, a real phone. Texts are drafts for the owner; the
+  two drawings (weeks 2 and 4) wait for Fable. Committed and pushed 2026-12-23, not deployed.

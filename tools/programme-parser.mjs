@@ -19,6 +19,7 @@ export const PROGRAMMES = [
   { id: "bigfive-6w@1", slug: "bigfive-6w", weeks: 6 },
   { id: "stress-6w@1", slug: "stress-6w", weeks: 6 },
   { id: "emotions-6w@1", slug: "emotions-6w", weeks: 6 },
+  { id: "focus-6w@1", slug: "focus-6w", weeks: 6 },
 ];
 export const DAYS_PER_WEEK = 7;
 /** The fixed headings per language (week headings are "<prefix>N<suffix>: Title"). */

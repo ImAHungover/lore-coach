@@ -20,10 +20,13 @@ import huBig from "../content/hu/programmes/bigfive-6w.md?raw";
 import deBig from "../content/de/programmes/bigfive-6w.md?raw";
 import enStress from "../content/en/programmes/stress-6w.md?raw";
 import enEmo from "../content/en/programmes/emotions-6w.md?raw";
+import enFocus from "../content/en/programmes/focus-6w.md?raw";
 import huStress from "../content/hu/programmes/stress-6w.md?raw";
 import huEmo from "../content/hu/programmes/emotions-6w.md?raw";
+import huFocus from "../content/hu/programmes/focus-6w.md?raw";
 import deStress from "../content/de/programmes/stress-6w.md?raw";
 import deEmo from "../content/de/programmes/emotions-6w.md?raw";
+import deFocus from "../content/de/programmes/focus-6w.md?raw";
 import { ALICE, Browser, csrfOf, firstSignIn, loc } from "./helpers";
 
 const db = env.DB;
@@ -41,12 +44,12 @@ describe("programme texts (built from content/)", () => {
   it("the built data comes from exactly the Markdown in content/", async () => {
     const sha = async (t: string) =>
       [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map((b) => b.toString(16).padStart(2, "0")).join("");
-    const files = async (start: string, mind: string, bound: string, big: string, stress: string, emo: string) =>
-      sha(`start-4w\n${start}\nmindful-6w\n${mind}\nboundaries-6w\n${bound}\nbigfive-6w\n${big}\nstress-6w\n${stress}\nemotions-6w\n${emo}\n`);
+    const files = async (start: string, mind: string, bound: string, big: string, stress: string, emo: string, focus: string) =>
+      sha(`start-4w\n${start}\nmindful-6w\n${mind}\nboundaries-6w\n${bound}\nbigfive-6w\n${big}\nstress-6w\n${stress}\nemotions-6w\n${emo}\nfocus-6w\n${focus}\n`);
     expect(PROGRAMME_SOURCE_SHA256).toEqual({
-      en: await files(enMd, enMind, enBound, enBig, enStress, enEmo),
-      hu: await files(huMd, huMind, huBound, huBig, huStress, huEmo),
-      de: await files(deMd, deMind, deBound, deBig, deStress, deEmo),
+      en: await files(enMd, enMind, enBound, enBig, enStress, enEmo, enFocus),
+      hu: await files(huMd, huMind, huBound, huBig, huStress, huEmo, huFocus),
+      de: await files(deMd, deMind, deBound, deBig, deStress, deEmo, deFocus),
     });
   });
 

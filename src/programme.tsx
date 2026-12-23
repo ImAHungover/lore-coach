@@ -45,15 +45,19 @@ export const DAY_TOOLS: { href: string; label: MsgKey }[] = [
   ...[T.results, T.journal, T.reminder, T.goal, T.check, T.journal, T.shield],
 ];
 
-/** Day d's place in Coach: the start programme's tool, the results on Know your Big Five's "look at this trait" days, the tool days of the stress and emotions programmes, or the week's reading. */
+/** Days of a topic programme whose task is done in a tool, not in the week's reading. */
+const TOOL_DAYS: Record<string, Record<number, { href: string; label: MsgKey }>> = {
+  "stress-6w": { 18: T.thought, 40: T.reminder },
+  "emotions-6w": { 18: T.thought, 32: T.journal, 40: T.reminder },
+  "focus-6w": { 25: T.reminder, 32: T.thought },
+};
+
+/** Day d's place in Coach: the start programme's tool, the results on Know your Big Five's "look at this trait" days, a tool day (TOOL_DAYS), or the week's reading. */
 function toolOf(p: Programme, lang: Lang, d: number): { href: string; label: MsgKey } | null {
   if (p.slug === "start-4w") return DAY_TOOLS[d - 1] ?? null;
   if (p.slug === "bigfive-6w" && d % DAYS_PER_WEEK === 2 && d <= 5 * DAYS_PER_WEEK) return T.results;
-  if (p.slug === "stress-6w" && d === 18) return T.thought; // week 3, day 4
-  if (p.slug === "stress-6w" && d === 40) return T.reminder; // week 6, day 5
-  if (p.slug === "emotions-6w" && d === 18) return T.thought; // week 3, day 4
-  if (p.slug === "emotions-6w" && d === 32) return T.journal; // week 5, day 4
-  if (p.slug === "emotions-6w" && d === 40) return T.reminder; // week 6, day 5
+  const tool = TOOL_DAYS[p.slug]?.[d];
+  if (tool) return tool;
   const reading = p.text(lang).weeks[Math.floor((d - 1) / DAYS_PER_WEEK)]?.reading;
   return reading ? { href: `/readings/${reading}`, label: "programme.toolReading" } : null;
 }

@@ -43,6 +43,7 @@ describe("programme texts (R2a)", () => {
     ["bigfive-6w", ["big5-extraversion", "big5-agreeableness", "big5-conscientiousness", "big5-stability", "big5-intellect", "big5-together"]],
     ["stress-6w", ["stress-what", "stress-body", "stress-worry", "stress-control", "stress-rest", "stress-plan"]],
     ["emotions-6w", ["emo-name", "emo-urge", "emo-anger", "emo-sad", "emo-good", "emo-share"]],
+    ["focus-6w", ["focus-where", "focus-one", "focus-phone", "focus-block", "focus-start", "focus-keep"]],
   ])("%s: 6 weeks of 7 practices, each week opening with a reading that exists, in every language", (slug, want) => {
     const p = programmeBySlug(slug)!;
     expect(p.days).toBe(42);
@@ -116,6 +117,24 @@ describe("programme texts (R2a)", () => {
       expect([w[2]!.tasks[3], w[4]!.tasks[3], w[5]!.tasks[4]]).toEqual([expect.stringContaining(thought), expect.stringContaining(journal), expect.stringContaining(reminder)]);
     }
     for (const [d, slug] of [[1, "emo-name"], [17, "emo-anger"], [31, "emo-good"], [33, "emo-good"], [41, "emo-share"]] as const)
+      expect([d, await today(d)]).toEqual([d, expect.stringContaining(`href="/readings/${slug}"`)]);
+  });
+
+  it("Focus: the reminder and the thought record open on the day whose task asks for them, in every language", async () => {
+    const b = new Browser();
+    await firstSignIn(b);
+    await post(b, "/programme/focus-6w/start");
+    const today = async (day: number) => {
+      await startedDaysAgo("focus-6w@1", day - 1);
+      return (await (await b.fetch("/programme/focus-6w")).text()).split('class="today-task"')[1]!.split("</div>")[0]!;
+    };
+    expect(await today(25)).toContain('href="/reminders"');
+    expect(await today(32)).toContain('href="/thoughts/new"');
+    for (const [l, reminder, thought] of [["en", "set a reminder", "in a thought record"], ["hu", "emlékeztető", "Gondolatnapló"], ["de", "Erinnerung", "Gedankenprotokoll"]] as const) {
+      const w = programmeBySlug("focus-6w")!.text(l).weeks;
+      expect([w[3]!.tasks[3], w[4]!.tasks[3]]).toEqual([expect.stringContaining(reminder), expect.stringContaining(thought)]);
+    }
+    for (const [d, slug] of [[1, "focus-where"], [24, "focus-block"], [26, "focus-block"], [31, "focus-start"], [40, "focus-keep"]] as const)
       expect([d, await today(d)]).toEqual([d, expect.stringContaining(`href="/readings/${slug}"`)]);
   });
 

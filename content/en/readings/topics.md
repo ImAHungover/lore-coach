@@ -10,3 +10,4 @@
 - bigfive | Know your Big Five | Five traits, two ends each: what they are like in daily life.
 - stress | Stress in everyday life | What sets it off, what calms it, and a plan of your own.
 - emotions | Emotions: name and handle them | Words for what you feel, and room before you act.
+- focus | Focus and attention | One thing at a time, your phone, and getting started.

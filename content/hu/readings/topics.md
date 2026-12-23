@@ -9,3 +9,4 @@
 - bigfive | Ismerd meg a Big Five profilodat | Öt tulajdonság, mindegyiknek két vége: milyenek a hétköznapokban.
 - stress | Stressz a mindennapokban | Mi indítja el, mi nyugtatja meg, és egy saját terv.
 - emotions | Érzések: hogyan nevezd meg és kezeld őket | Szavak arra, amit érzel, és egy kis idő, mielőtt cselekszel.
+- focus | Fókusz és figyelem | Egyszerre egy dolog, a telefonod és a nekikezdés.

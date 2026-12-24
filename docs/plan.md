@@ -1615,3 +1615,8 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   calendar files still name the programme. DPIA row updated. **Review** (`coach-reviewer`, Opus, high; with the four leftovers
   of 595c9d2, all resolved): **ready for a deploy**; one minor (the name could show in the preview after a short task), fixed by
   that order, not re-reviewed; capital letter in the subject left as is. 409 tests. No real email sent with it. Not deployed.
+- **2026-12-24: DPIA row on reminder emails confirmed by the owner** ("Yes, confirmed"), as pushed in ac06c45.
+- **2026-12-24: No psychologist's check before the release of R4b-R7** (owner: "Release without it"; the reviewer and Claude had
+  recommended one for Stress and Emotions). Still open before the deploy: the owner's text check and the deploy go-ahead.
+- **2026-12-24: Texts of R4b-R7 OK for the release** (owner: "Texts are OK", asked about the four new programmes, EN/HU/DE).
+  Left before the deploy: the owner's go-ahead. No migration in this release. The DRAFT notes in `content/` stay as history.

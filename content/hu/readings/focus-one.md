@@ -15,6 +15,7 @@ Néha megéri az árát. Ha kifut a leves, hagyd ott a levelet.
 Sokszor nem te döntöd el, hogy megzavarnak-e. De megkönnyítheted magadnak a visszatérést. Mielőtt elfordulsz, írj le egy sort:
 - hol hagytad abba: „Az első két ajánlatot összehasonlítottam”,
 - és mi következik: „Következő: felhívni a harmadikat”.
+::figure come-back | 1 a feladatod, rövid jegyzettel ott, ahol abbahagytad; 2 a félbeszakítás; 3 az út vissza, egyenesen a jegyzethez.
 Egy kis vizsgálatban ötven ember írt ilyen jegyzeteket a munkahelyén néhány napon át. Utána kevésbé járt a fejükben a félbehagyott feladat. Kis vizsgálat volt, de a jegyzet csak fél percbe kerül.
 ### Egy példa
 Judit az édesanyja helyett tölt ki egy űrlapot, amikor a fia kiszól a fürdőszobából: nincs törölköző. Régebben elrohant volna, és később elölről kezdte volna az egészet. Most a lap szélére írja: „2. oldal kész. Következő: biztosítási szám, kék mappa.” Aztán beviszi a törölközőt, és megtalálja a macskát, meg egy második törölközőt. Fél óra múlva újra leül, és elolvassa a sorát. Még egyszer feláll, a kék mappáért.

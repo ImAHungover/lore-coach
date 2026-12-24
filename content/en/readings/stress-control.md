@@ -19,6 +19,7 @@ For the first part, doing helps: plan, ask, decide, say no, share the work. For 
 The firm where Gábor works is being sold. For weeks he has read every rumour. One evening he draws a line down a sheet of paper. On the right: who buys the firm, when they decide, what the others say. On the left: bring his CV up to date, ask his manager what is known, look through the household budget. He does one thing from the left each week. For the right-hand side he has an agreement with himself: no rumours after dinner, and on Thursdays football. The firm is still being sold. He sleeps better.
 ### Try this
 Take one thing that weighs on you. Draw a line down a sheet of paper: on one side "I can do something", on the other "I can't change this now". Pick one step from the first side and one kindness to yourself for the second.
+::figure two-sides | One sheet, two sides: 1 what you can do something about, one small step at a time; 2 what you can't change now, and how you look after yourself meanwhile.
 ### Not everything has to be accepted
 "I can't change this now" doesn't mean "this is all right". If you are hurt, threatened or treated unfairly, or if the work is more than anyone could do, it is not your job to get better at bearing it. Get people on your side: someone you trust, a doctor, a works council or union, an advice centre. If you are in danger, call 112 (or your local emergency number); findahelpline.com lists free helplines in your country.
 

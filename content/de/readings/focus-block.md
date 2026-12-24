@@ -15,6 +15,7 @@ Diese Sache muss keine Arbeit sein. Eine Fokuszeit kann einer Steuererklärung g
 - Ein Ende, das du vorher festlegst.
 - Eine Pause, die schon eingeplant ist.
 Ohne Ende wird daraus ein ganzer Abend. Ohne Pause wird es ein Ausdauertest.
+::figure focus-block | Eine Fokuszeit: 1 ein Anfang, dann eine einzige Aufgabe, 2 ein Ende, das du vorher festlegst, 3 eine Pause, die schon eingeplant ist.
 ### Wie lange?
 Es gibt keine magische Zahl. In einer Studie lernten Studierende einen Tag lang entweder mit festen Pausen oder mit Pausen, wann sie wollten. Die mit festen Pausen waren weniger müde und weniger abgelenkt und schafften ungefähr genauso viel. Bei ihnen dauerte ein Abschnitt 12 oder 24 Minuten. Das waren 87 Studierende an einem Tag, nimm es also als Vorschlag. Fünfundzwanzig Minuten sind eine gute Länge zum Ausprobieren. Wenn du zehn hast, nimm zehn.
 Steh in der Pause auf, schau aus dem Fenster, trink etwas. Das Handy kann bis nach der Pause warten, außer jemand muss dich erreichen können.

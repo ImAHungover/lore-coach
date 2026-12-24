@@ -50,7 +50,7 @@ describe("readings content (built from content/)", () => {
     expect(topicsOf("de").map((t) => t.key)).toEqual(["coach", "mindfulness", "boundaries", "bigfive", "stress", "emotions", "focus"]);
     for (const r of readingsOf("en")) expect(r.basedOn.length, r.slug).toBeGreaterThan(0);
     const figs = readingsOf("en").flatMap((r) => r.blocks.filter((b) => "fig" in b));
-    expect(figs).toHaveLength(7);
+    expect(figs).toHaveLength(15);
   });
 
   it("the parser refuses what it doesn't know", () => {

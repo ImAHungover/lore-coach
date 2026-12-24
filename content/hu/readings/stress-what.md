@@ -15,6 +15,7 @@ Ha stresszes vagy, az nem gyengeség, és nem azt jelenti, hogy rosszul csináls
 - Mi indította el? Egy üzenet, egy határidő, egy ember, egy gondolat.
 - Mit csinált a tested? Feszes váll, gyors szívverés, gombóc a gyomorban.
 - Mit tettél utána? Gyorsabban dolgoztál, elhallgattál, rámordultál valakire, a telefonod után nyúltál.
+::figure stress-log | Három dolog, amit érdemes megnézni: 1 mi indította el, 2 mit csinált a tested, 3 mit tettél utána.
 Az apróságok összeadódnak. Egy késő busz semmiség. Egy késő busz egy rossz éjszaka után, a határidő napján már más. Ezért van, hogy ugyanaz a dolog hétfőn hidegen hagy, csütörtökön pedig kibillent.
 ### Egy példa
 Nóra azt hiszi, hogy a munkája stresszeli. Öt napon át ír egy sort, valahányszor feszültséget vesz észre. Pénteken elolvassa a listát: a hét sorból három az indulás előtti fél óráról szól. Mindenkinek kell valami, senki sem találja a cipőjét, és mire beér a munkahelyére, már elfáradt. A munkáján ezen a héten nem tud változtatni. De a táskákat előző este is kikészítheti, és megkéri a fiát, hogy a saját cipőjére ő figyeljen.

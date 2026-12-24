@@ -13,6 +13,7 @@ Die meisten starken Gefühle bringen einen Impuls mit. Wut will angreifen, Angst
 - Der Impuls: „Am liebsten würde ich etwas Gemeines schreiben.“
 - Die Handlung: was du wirklich tust.
 Das Erste suchst du dir nicht aus. Das Zweite kommt von selbst. Das Dritte gehört dir. Für einen Impuls muss sich niemand schämen; es zählt, was du daraus machst.
+::figure feeling-urge-action | 1 das Gefühl, 2 der Impuls, 3 die Handlung. Auf der Bank zwischen dem zweiten und dem dritten ist Zeit, dich zu entscheiden.
 ### Ein Gefühl da sein lassen
 Es klingt logisch, ein unangenehmes Gefühl wegzuschieben. In Studien half es im Durchschnitt aber nicht, etwas nicht fühlen zu wollen oder nicht an den Auslöser zu denken. Es half ein wenig, die Situation anders zu betrachten, und auch, sich eine Weile mit etwas anderem zu beschäftigen.
 Andere Studien haben Menschen untersucht, die ihre Gefühle annehmen, ohne sich dafür zu verurteilen. Sie reagierten weniger stark auf Stress als andere, und auch Monate später ging es ihnen besser als anderen. Das beweist nicht, dass das Annehmen der Grund war. Annehmen heißt hier: „Das fühle ich, und das darf sein.“ Es heißt nicht, dass du alles hinnehmen musst, was dir passiert.

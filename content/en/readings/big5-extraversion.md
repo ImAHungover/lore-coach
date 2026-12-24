@@ -9,6 +9,7 @@
 ## Text
 Extraversion is about how much you seek out people, talk and activity. At one end are people who are quiet and reserved; at the other, people who are outgoing and talkative. Most of us walk back and forth between the two, depending on the day, the company and how much sleep we had.
 The Big Five describes five such lines. Your place on a line is what you said about yourself on one day. It is a starting point for getting to know yourself, not a label.
+::figure two-ends | One line, two equally good ends: quiet and reserved on one side, outgoing and talkative on the other. Most of us walk back and forth in between.
 ### What it is not
 Being quiet is not the same as being shy: a shy person may long for company and be afraid of it, while a reserved person may simply enjoy a calm evening. Being outgoing is not the same as being shallow or needing attention. And neither end says how much you like people.
 ### If you are nearer to "quiet and reserved"

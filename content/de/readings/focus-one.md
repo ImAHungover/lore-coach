@@ -15,6 +15,7 @@ Manchmal ist er es wert. Wenn die Suppe überkocht, lass den Brief liegen.
 Oft kannst du dir nicht aussuchen, ob du unterbrochen wirst. Aber du kannst dir das Zurückkommen leichter machen. Schreib eine Zeile auf, bevor du dich abwendest:
 - wo du aufgehört hast: „Die ersten zwei Angebote verglichen“,
 - und was als Nächstes kommt: „Als Nächstes: beim dritten anrufen“.
+::figure come-back | 1 deine Aufgabe, mit einer kurzen Notiz an der Stelle, an der du aufgehört hast; 2 die Unterbrechung; 3 der Weg zurück, direkt zur Notiz.
 In einer kleinen Studie schrieben fünfzig Menschen bei der Arbeit ein paar Tage lang solche Notizen. Danach hing ihnen die unterbrochene Aufgabe weniger nach. Es war eine kleine Studie, aber die Notiz kostet nur eine halbe Minute.
 ### Ein Beispiel
 Judit füllt gerade ein Formular für ihre Mutter aus, als ihr Sohn aus dem Bad ruft: kein Handtuch. Früher wäre sie losgerannt und hätte später wieder ganz von vorn angefangen. Jetzt schreibt sie an den Rand: „Seite 2 fertig. Als Nächstes: Versicherungsnummer, blaue Mappe.“ Dann bringt sie ihm das Handtuch und findet die Katze und ein zweites Handtuch. Eine halbe Stunde später setzt sie sich wieder hin und liest ihre Zeile. Sie steht noch einmal auf, für die blaue Mappe.

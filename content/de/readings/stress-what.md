@@ -15,6 +15,7 @@ Gestresst zu sein ist keine Schwäche, und es heißt nicht, dass du falsch lebst
 - Was hat ihn ausgelöst? Eine Nachricht, eine Frist, ein Mensch, ein Gedanke.
 - Was hat dein Körper gemacht? Verspannte Schultern, schneller Herzschlag, ein Knoten im Magen.
 - Was hast du danach getan? Schneller gearbeitet, nichts mehr gesagt, jemanden angeschnauzt, zum Handy gegriffen.
+::figure stress-log | Drei Dinge, auf die du achten kannst: 1 was es ausgelöst hat, 2 was dein Körper gemacht hat, 3 was du danach getan hast.
 Kleinigkeiten summieren sich. Ein verspäteter Bus ist nichts. Ein verspäteter Bus nach einer schlechten Nacht, am Tag der Abgabe, ist etwas anderes. Deshalb lässt dich dieselbe Sache am Montag kalt und wirft dich am Donnerstag um.
 ### Ein Beispiel
 Nóra glaubt, dass ihre Arbeit sie stresst. Fünf Tage lang schreibt sie eine Zeile, sobald sie Anspannung bemerkt. Am Freitag liest sie die Liste: Drei der sieben Zeilen stammen aus der halben Stunde, bevor sie aus dem Haus geht. Alle brauchen etwas, niemand findet seine Schuhe, und sie kommt schon erschöpft bei der Arbeit an. An ihrer Arbeit kann sie diese Woche nichts ändern. Aber die Taschen kann sie am Abend vorher bereitstellen, und sie bittet ihren Sohn, sich selbst um seine Schuhe zu kümmern.

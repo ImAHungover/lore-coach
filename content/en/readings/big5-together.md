@@ -10,6 +10,7 @@
 For five weeks you have looked at one trait at a time. In real life they always come together. Someone warm and organised cares for others with lists; someone warm and spontaneous turns up at the door with soup. Two people can share a place on one line and still be very different.
 ### You are not the same everywhere
 Perhaps you are talkative with old friends, careful at work and silent in the woods. That doesn't make the test wrong, and it doesn't make you false. In one group of studies, people noted for two to three weeks how they were behaving at that moment. The typical person showed nearly every level of every trait. What stayed very steady was each person's own average.
+::figure one-person | The same person in three places: 1 talkative with friends, 2 careful at work, 3 silent in the woods.
 Think of it like the weather and the climate. The weather changes by the hour; the climate is what usually comes back. A trait is more like a climate: it says what is likely, not what has to happen today.
 ### A strength in the wrong place
 Most strengths have a place where they fit and a place where they get in the way:

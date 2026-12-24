@@ -1620,3 +1620,11 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   recommended one for Stress and Emotions). Still open before the deploy: the owner's text check and the deploy go-ahead.
 - **2026-12-24: Texts of R4b-R7 OK for the release** (owner: "Texts are OK", asked about the four new programmes, EN/HU/DE).
   Left before the deploy: the owner's go-ahead. No migration in this release. The DRAFT notes in `content/` stay as history.
+- **2026-12-24: The eight missing drawings (R4b-R7) made** (owner: check the drawings before the deploy; Fable stopped at the
+  monthly spend limit, then "can we try with Opus high ro xhigh based on same pattern"): `two-ends`, `one-person`, `stress-log`,
+  `two-sides`, `finer-words`, `feeling-urge-action`, `come-back`, `focus-block`, by one Opus agent (xhigh) in the style of the
+  seven existing ones; captions in EN/HU/DE by Opus. No new CSS class, no words in the drawings. The owner saw all eight and
+  approved them. **Review** (`coach-reviewer`, Opus, high): **ready for a deploy**; the old seven are unchanged, no harmful
+  misreading; the email order of ac06c45 re-checked: resolved. Three minors: two Hungarian captions now use their reading's words
+  (fixed, not re-reviewed), stale status lines (fixed), and left for later: the hearts and the scarf differ from the shirt by hue
+  only (the captions carry the meaning; an outline needs a stylesheet change). Not tested: a real phone, a screen reader.

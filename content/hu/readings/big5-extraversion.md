@@ -9,6 +9,7 @@
 ## Text
 Az extraverzió arról szól, mennyire keresed az emberek társaságát, a beszélgetést és a mozgalmas helyzeteket. Az egyik végén azok vannak, akik csendesek és visszafogottak, a másikon azok, akik társaságkedvelők és beszédesek. A legtöbben a kettő között járunk oda-vissza, attól függően, milyen a nap, ki van velünk, és mennyit aludtunk.
 A Big Five öt ilyen vonalat ír le. Az, hogy hol állsz egy vonalon, azt mutatja, mit mondtál magadról egy adott napon. Kiindulópont az önismerethez, nem címke.
+::figure two-ends | Egy vonal, két egyformán jó véggel: az egyiken a csendes és visszafogott, a másikon a társaságkedvelő és beszédes. A legtöbben a kettő között járunk ide-oda.
 ### Amit nem jelent
 Csendesnek lenni nem ugyanaz, mint félénknek: a félénk ember vágyhat társaságra, és közben tarthat tőle, a visszafogott pedig egyszerűen élvezheti a nyugodt estét. Társaságkedvelőnek lenni nem ugyanaz, mint felszínesnek vagy figyeleméhesnek. És egyik vég sem árulja el, mennyire szereted az embereket.
 ### Ha közelebb vagy ehhez: „csendes és visszafogott”

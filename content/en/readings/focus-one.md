@@ -15,6 +15,7 @@ Sometimes the price is right. If the soup is boiling over, leave the letter.
 You often can't choose whether you are interrupted. But you can make it easier to come back. Before you turn away, write one line:
 - where you stopped: "Compared the first two offers",
 - and what comes next: "Next: phone the third".
+::figure come-back | 1 your task, with a short note where you stopped; 2 the interruption; 3 the way back, straight to the note.
 In a small study, fifty people wrote notes like this at work over a few days. Fewer thoughts about the unfinished task stayed with them afterwards. It was a small study, but the note costs only half a minute.
 ### An example
 Judit is filling in a form for her mother when her son calls from the bathroom: no towel. Before, she would have run off and later started the form again from the top. Now she writes on the edge: "Page 2 done. Next: insurance number, blue folder." Then she takes him the towel, and finds the cat, and a second towel. Half an hour later she sits down again and reads her line. She gets up once more, for the blue folder.

@@ -9,6 +9,7 @@
 ## Text
 Extraversion beschreibt, wie sehr du Menschen, Gespräche und Trubel suchst. Am einen Ende stehen Menschen, die still und zurückhaltend sind, am anderen Menschen, die gesellig und gesprächig sind. Die meisten von uns gehen zwischen beiden hin und her, je nach Tag, Gesellschaft und Schlaf.
 Die Big Five beschreiben fünf solche Linien. Dein Platz auf einer Linie zeigt, was du an einem bestimmten Tag über dich gesagt hast. Er ist ein Ausgangspunkt, um dich besser kennenzulernen, kein Etikett.
+::figure two-ends | Eine Linie mit zwei gleich guten Enden: auf der einen Seite still und zurückhaltend, auf der anderen gesellig und gesprächig. Die meisten von uns sind dazwischen unterwegs.
 ### Was es nicht bedeutet
 Still ist nicht dasselbe wie schüchtern: Wer schüchtern ist, wünscht sich vielleicht Gesellschaft und hat zugleich Angst davor; wer zurückhaltend ist, genießt womöglich einfach einen ruhigen Abend. Gesellig ist nicht dasselbe wie oberflächlich oder geltungsbedürftig. Und kein Ende sagt, wie gern du Menschen hast.
 ### Wenn du näher an „still und zurückhaltend“ bist

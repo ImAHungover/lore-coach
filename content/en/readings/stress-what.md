@@ -15,6 +15,7 @@ Being stressed is not a weakness, and it doesn't mean you are doing life wrong. 
 - What set it off? A message, a deadline, a person, a thought.
 - What did your body do? Tight shoulders, a fast heart, a knot in the stomach.
 - What did you do next? Worked faster, went quiet, snapped, reached for your phone.
+::figure stress-log | Three things to look at: 1 what set it off, 2 what your body did, 3 what you did next.
 Small things add up. One late bus is nothing. A late bus after a bad night, on the day of a deadline, is another matter. That is why the same event can hardly touch you on Monday and throw you on Thursday.
 ### An example
 Nóra thinks her job is what stresses her. For five days she writes one line whenever she notices tension. On Friday she reads the list: three of the seven lines are from the half hour before she leaves home. Everyone needs something, nobody finds their shoes, and she arrives at work already worn out. She can't change her job this week. But she can put out the bags the evening before, and she asks her son to look after his own shoes.

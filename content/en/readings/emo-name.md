@@ -9,6 +9,7 @@
 ## Text
 "How are you?" "Fine." "What's wrong?" "Nothing, I just feel bad." We all talk like this. But "bad" can mean tired, hurt, ashamed, lonely or worried, and each of these needs something different. Rest helps when you are tired. It doesn't help much when you are lonely.
 Finding the right word is not a test. You don't need the perfect one, only one that fits a little better than "bad".
+::figure finer-words | Behind one blurred "bad" there can be several clearer feelings, each with a name of its own.
 ### A few words to start with
 - Instead of "angry": irritated, offended, jealous, furious, let down.
 - Instead of "sad": disappointed, lonely, homesick, hurt, empty.

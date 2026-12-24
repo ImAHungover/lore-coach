@@ -15,6 +15,7 @@ Ennek nem kell munkának lennie. Fókuszidőt szánhatsz az adóbevallásra, a g
 - A vége, amelyet előre eldöntesz.
 - Egy szünet, amelyet már betervezel.
 Ha nincs vége, egész este lesz belőle. Ha nincs szünet, erőpróba.
+::figure focus-block | A fókuszidő: 1 a kezdete, aztán egyetlen feladat, 2 a vége, amelyet előre eldöntesz, 3 egy szünet, amelyet már beterveztél.
 ### Mennyi ideig?
 Nincs bűvös szám. Egy vizsgálatban diákok egy napon át vagy előre megszabott szünetekkel tanultak, vagy akkor tartottak szünetet, amikor akartak. Akiknek megszabott szünetük volt, kevésbé voltak fáradtak és szétszórtak, és nagyjából ugyanannyit végeztek el. Náluk egy szakasz 12 vagy 24 percig tartott. Ez 87 diák volt egyetlen napon, úgyhogy vedd javaslatnak. Huszonöt perccel érdemes próbálkozni. Ha tíz perced van, legyen tíz.
 A szünetben állj fel, nézz ki az ablakon, igyál valamit. A telefon várhat a szünet végéig, hacsak nem kell, hogy valaki elérjen.

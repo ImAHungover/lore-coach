@@ -15,6 +15,7 @@ That thing doesn't have to be work. A focus block can be for a tax form, for a g
 - An end that you set beforehand.
 - A break that is already planned.
 Without an end, a block becomes a whole evening. Without a break, it becomes a test of endurance.
+::figure focus-block | A focus block: 1 a beginning, then one task, 2 an end you set beforehand, 3 a break that is already planned.
 ### How long?
 There is no magic number. In one study, students worked for a day either with set breaks or with breaks whenever they liked. Those with set breaks were less tired and less distracted, and got about as much done. Their blocks lasted 12 or 24 minutes. These were 87 students on one day, so take it as a suggestion. Twenty-five minutes is a good length to try. If you have ten, take ten.
 Stand up in the break, look out of the window, drink something. The phone can wait until after the break, unless someone needs to reach you.

@@ -19,6 +19,7 @@ Az első részhez a cselekvés segít: tervezni, kérdezni, dönteni, nemet mond
 Eladják a céget, ahol Gábor dolgozik. Hetek óta minden találgatást elolvas róla. Egy este vonalat húz egy papírlap közepén. Jobbra: ki veszi meg a céget, mikor döntenek, mit mondanak a többiek. Balra: frissíteni az önéletrajzát, megkérdezni a főnökét, mit lehet tudni, átnézni a családi kiadásokat. A bal oldalról hetente egy dolgot megcsinál. A jobb oldalról megállapodott magával: vacsora után nincs találgatás, csütörtökönként pedig foci van. A céget továbbra is eladják. Ő viszont nyugodtabban alszik.
 ### Próbáld ki
 Fogj egy dolgot, ami nyomaszt. Húzz vonalat egy papírlap közepén: az egyik oldalra „tudok tenni valamit”, a másikra „ezen most nem tudok változtatni”. Válassz egy lépést az első oldalról, és valami jót magadnak a másodikhoz.
+::figure two-sides | Egy lap, két oldal: 1 ahol tudsz tenni valamit, egyszerre egy kis lépést; 2 amin most nem tudsz változtatni, és ahogyan közben törődsz magaddal.
 ### Nem kell mindent elfogadni
 Az, hogy „ezen most nem tudok változtatni”, nem azt jelenti, hogy „ez így rendben van”. Ha bántanak, fenyegetnek vagy igazságtalanul bánnak veled, vagy ha a munka bárkinek sok lenne, nem az a dolgod, hogy jobban tűrd. Állíts magad mellé embereket: valakit, akiben megbízol, egy orvost, az üzemi tanácsot vagy a szakszervezetet, egy tanácsadó szolgálatot. Ha veszélyben vagy, hívd a 112-t (vagy a helyi segélyhívó számot); a findahelpline.com oldalon ingyenes segélyvonalakat találsz a saját országodban.
 

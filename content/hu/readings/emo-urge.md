@@ -13,6 +13,7 @@ A legtöbb erős érzéshez késztetés is társul. A harag támadni akar, a fé
 - A késztetés: „Legszívesebben valami csúnyát írnék.”
 - A tett: amit tényleg megteszel.
 Az elsőt nem te választod. A második magától jön. A harmadik a tiéd. Egy késztetés miatt senkinek sem kell szégyenkeznie; az számít, mit kezdesz vele.
+::figure feeling-urge-action | 1 az érzés, 2 a késztetés, 3 a tett. A második és a harmadik között, a padon, van idő választani.
 ### Hagyni, hogy ott legyen
 Logikusnak tűnik elhessegetni egy kellemetlen érzést. A vizsgálatokban viszont átlagosan nem segített, ha valaki megpróbált nem érezni valamit, vagy nem gondolni arra, ami kiváltotta. Valamennyit segített, ha másképp nézett a helyzetre, és az is, ha egy időre mással foglalkozott.
 Más vizsgálatok olyan embereket figyeltek meg, akik elfogadják az érzéseiket, és nem ítélik el magukat miattuk. Ők másoknál kevésbé hevesen reagáltak a stresszre, és hónapokkal később is jobban voltak. Ez nem bizonyítja, hogy az elfogadás volt az oka. Az elfogadás itt azt jelenti: „Ezt érzem, és ezt szabad.” Nem azt, hogy mindent el kell tűrnöd, ami veled történik.

@@ -13,6 +13,7 @@ Most strong feelings come with an urge. Anger wants to attack, fear wants to run
 - The urge: "I want to write something nasty."
 - The action: what you really do.
 You can't choose the first. The second comes by itself. The third is yours. Nobody has to be ashamed of an urge; what counts is what you do with it.
+::figure feeling-urge-action | 1 the feeling, 2 the urge, 3 the action. On the bench between the second and the third there is time to choose.
 ### Letting a feeling be there
 It sounds logical to push an unpleasant feeling away. In studies, though, trying not to feel something, or not to think about what set it off, didn't help on average. Looking at the situation in another way helped somewhat, and so did turning to something else for a while.
 Other studies looked at people who accept their feelings without judging themselves for them. They reacted less strongly to stress than others and were doing better months later. That doesn't prove that accepting was the reason. Accepting here means: "This is what I feel, and that is allowed." It doesn't mean putting up with everything that happens to you.

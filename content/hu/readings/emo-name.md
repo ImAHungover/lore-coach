@@ -9,6 +9,7 @@
 ## Text
 „Hogy vagy?” „Jól.” „Mi a baj?” „Semmi, csak rosszul érzem magam.” Mindannyian beszélünk így. De a „rosszul” jelentheti azt, hogy fáradt vagy, megbántott, szégyenkezel, magányos vagy, vagy aggódsz, és mindegyikhez más kell. Ha fáradt vagy, a pihenés segít. Ha magányos, kevésbé.
 A pontos szó keresése nem vizsga. Nem kell a tökéletes, elég egy olyan, amelyik kicsit jobban illik, mint a „rosszul”.
+::figure finer-words | Egy elmosódott „rosszul” mögött több pontosabb érzés is lehet, és mindegyiknek van saját neve.
 ### Néhány szó kezdetnek
 - A „mérges” helyett: ingerült, sértett, féltékeny, dühös, cserbenhagyott.
 - A „szomorú” helyett: csalódott, magányos, honvágyam van, megbántott, üres.

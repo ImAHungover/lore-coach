@@ -9,6 +9,7 @@
 ## Text
 „Wie geht’s?“ „Gut.“ „Was ist los?“ „Nichts, mir geht es nur schlecht.“ So reden wir alle. Aber „schlecht“ kann müde heißen, verletzt, beschämt, einsam oder besorgt, und jedes davon braucht etwas anderes. Wenn du müde bist, hilft Ruhe. Wenn du einsam bist, hilft sie kaum.
 Das passende Wort zu suchen ist keine Prüfung. Es muss nicht perfekt sein, nur ein wenig besser passen als „schlecht“.
+::figure finer-words | Hinter einem verschwommenen „schlecht“ können mehrere klarere Gefühle stecken, und jedes hat einen eigenen Namen.
 ### Ein paar Wörter für den Anfang
 - Statt „sauer“: gereizt, gekränkt, eifersüchtig, wütend, im Stich gelassen.
 - Statt „traurig“: enttäuscht, einsam, voller Heimweh, verletzt, leer.

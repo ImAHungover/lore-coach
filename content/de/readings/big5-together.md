@@ -10,6 +10,7 @@
 Fünf Wochen lang hast du immer nur eine Eigenschaft angesehen. Im echten Leben treten sie immer zusammen auf. Wer warmherzig und ordentlich ist, sorgt mit Listen für andere; wer warmherzig und spontan ist, steht mit einem Topf Suppe vor der Tür. Zwei Menschen können auf einer Linie am selben Platz stehen und trotzdem sehr verschieden sein.
 ### Du bist nicht überall gleich
 Vielleicht bist du bei alten Freunden gesprächig, bei der Arbeit vorsichtig und im Wald ganz still. Das macht den Test nicht falsch und dich nicht unecht. In einer Untersuchung hielten Menschen zwei bis drei Wochen lang fest, wie sie sich gerade verhielten. Typisch war, dass jemand fast jede Ausprägung jeder Eigenschaft zeigte. Sehr beständig blieb dagegen der eigene Durchschnitt.
+::figure one-person | Derselbe Mensch an drei Orten: 1 gesprächig mit Freunden, 2 vorsichtig bei der Arbeit, 3 still im Wald.
 Es ist wie mit Wetter und Klima. Das Wetter wechselt stündlich; das Klima ist das, was meistens wiederkommt. Eine Eigenschaft ähnelt eher dem Klima: Sie sagt, was wahrscheinlich ist, nicht, was heute geschehen muss.
 ### Eine Stärke am falschen Ort
 Die meisten Stärken haben einen Ort, an dem sie passen, und einen, an dem sie im Weg stehen:

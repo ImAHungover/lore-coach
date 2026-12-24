@@ -10,6 +10,7 @@
 Öt héten át egyszerre egy tulajdonságot néztél. A való életben mindig együtt járnak. Aki melegszívű és rendszerető, listákkal gondoskodik másokról; aki melegszívű és spontán, egy fazék levessel áll meg az ajtóban. Két ember állhat ugyanott az egyik vonalon, és mégis nagyon különbözhet.
 ### Nem vagy mindenhol ugyanolyan
 Lehet, hogy a régi barátokkal beszédes vagy, a munkában körültekintő, az erdőben pedig hallgatag. Ettől a teszt nem téves, és te sem vagy hamis. Egy kutatásban az emberek két-három héten át feljegyezték, éppen hogyan viselkednek. A legtöbb résztvevő minden tulajdonságnak szinte minden szintjét megmutatta. Ami nagyon állandó maradt, az mindenkinek a saját átlaga.
+::figure one-person | Ugyanaz az ember három helyen: 1 beszédes a barátaival, 2 körültekintő a munkában, 3 hallgatag az erdőben.
 Olyan ez, mint az időjárás és az éghajlat. Az időjárás óránként változik; az éghajlat az, ami rendszerint visszatér. Egy tulajdonság inkább éghajlat: azt mondja meg, mi a valószínű, nem azt, minek kell ma történnie.
 ### Egy erősség rossz helyen
 A legtöbb erősségnek van olyan helye, ahol jól jön, és olyan, ahol útban van:

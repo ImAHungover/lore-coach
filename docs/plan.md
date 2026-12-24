@@ -1641,3 +1641,6 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   **ready for a deploy**, no defect; its wording idea for the task taken (what goes into each gap; not re-reviewed). The two
   Hungarian captions of 2f1d588 re-checked: resolved. Noted, already live: the HU/DE Boundaries texts give 112 without "or your local
   emergency number" (14 files; the owner's call). After a rollback to 345b944d the next CSS change must be v48. 409 tests.
+- **2026-12-24: Both fixes deployed** (owner: "Release as it is", so without the local-number addition in the HU/DE Boundaries
+  texts): `3ff83ad`, Worker 3beb1875 (before: 345b944d), no migration. Checked live: headers, `/health`, the dev stub off, the sign-in
+  redirect, stylesheet v47 with the outline. Not checked live: the pages signed in.

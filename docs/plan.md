@@ -1628,3 +1628,9 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   misreading; the email order of ac06c45 re-checked: resolved. Three minors: two Hungarian captions now use their reading's words
   (fixed, not re-reviewed), stale status lines (fixed), and left for later: the hearts and the scarf differ from the shirt by hue
   only (the captions carry the meaning; an outline needs a stylesheet change). Not tested: a real phone, a screen reader.
+- **2026-12-24: R4b, R5, R6 and R7 deployed** (owner: "Commit, push, deploy"): `2f1d588`, Worker 345b944d (before: 8c65f253),
+  no migration. Four six-week programmes (Know your Big Five, Stress in everyday life, Emotions, Focus and attention) with 24
+  readings and eight drawings, the neutral subject of programme reminder emails, Mindfulness days 20 and 41. **Checked live:** headers,
+  https redirect, `/health`, the dev stub off, the events endpoint, the sign-in redirect, new pages ask for sign-in, stylesheet
+  v46. **Not checked live:** the new pages signed in, a real reminder email. Rollback to 8c65f253: rows of the new programmes stay but are
+  hidden, their reminders show as the 4-week programme.

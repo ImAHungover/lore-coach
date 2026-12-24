@@ -285,7 +285,8 @@ describe("programme reminders name their programme (R2a)", () => {
     await db.prepare("INSERT INTO reminder_email (account_id, email_enc, verified_at, unsubscribe_hash) VALUES (?, ?, ?, 'h')").bind(ALICE.sub, enc, Date.now()).run();
     await db.prepare("UPDATE reminders SET email = 1, next_at = ?").bind(Date.now() - 1000).run();
     await runReminders(env);
-    expect(outbox.map((m) => m.subject)).toEqual(["Coach: 4-week start programme"]);
+    expect(outbox.map((m) => m.subject)).toEqual(["Coach: today's step"]);
+    expect(outbox[0]!.text).toContain("/programme/start-4w");
   });
 
   it("an unknown programme in the form becomes the start programme", async () => {
@@ -299,7 +300,7 @@ describe("programme reminders name their programme (R2a)", () => {
     expect(r!.programme).toBe(START.id);
   });
 
-  it("the email names the programme and gives that programme's task", async () => {
+  it("the email gives that programme's task and names it in the text, never in the subject (it shows in the inbox)", async () => {
     const b = new Browser();
     await firstSignIn(b);
     // A confirmed address, set directly (the confirmation flow has its own tests in c9).
@@ -312,9 +313,20 @@ describe("programme reminders name their programme (R2a)", () => {
       .bind(ALICE.sub, Date.now() - 1000, MIND.id)
       .run();
     await runReminders(env);
-    const mail = outbox.find((m) => m.subject.includes("Mindfulness"));
-    expect(mail?.subject).toBe("Coach: Mindfulness in practice, 6 weeks");
+    const mail = outbox.find((m) => m.text.includes("Mindfulness in practice, 6 weeks"));
+    expect(mail?.subject).toBe("Coach: today's step");
     expect(mail!.text.split("\n")[0]).toBe(`Day 36: ${MIND.text("en").weeks[5]!.tasks[0]}`);
     expect(mail!.text).toContain("/programme/mindful-6w");
+    // Inbox previews show the first lines: the name and the link come after the "why" line, which stands there once.
+    const [above, below, ...more] = mail!.text.split("You get this email because");
+    expect(above).not.toMatch(/Mindfulness in practice|mindful-6w/);
+    expect(below).toContain("Mindfulness in practice, 6 weeks");
+    expect(more).toEqual([]);
+    for (const [lang, subject] of [["hu", "Coach: a mai lépés"], ["de", "Coach: der heutige Schritt"]] as const) {
+      await db.prepare("UPDATE accounts SET lang = ?").bind(lang).run();
+      await db.prepare("UPDATE reminders SET next_at = ?").bind(Date.now() - 1000).run();
+      await runReminders(env);
+      expect(outbox.at(-1)!.subject).toBe(subject);
+    }
   });
 });

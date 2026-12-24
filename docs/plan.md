@@ -1608,3 +1608,10 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   programme and the day's task); whether the email subject should be neutral; a psychologist's check, Stress and Emotions
   first; „azt érzem, hogy …” in the live Hungarian Boundaries texts. Rollback to 8c65f253: rows of the new programmes stay
   but are hidden, and their reminders show as the 4-week programme. Not deployed.
+- **2026-12-24: Neutral subject for programme reminder emails** (owner: "Neutral subject"): "Coach: today's step" (HU "a mai
+  lépés", DE "der heutige Schritt", drafts for the owner) for every programme, so a name such as "Emotions" doesn't show in
+  the inbox list. The programme's name and link now stand in the text, below the task and the "You get this
+  email because" line, as inbox previews show the first lines. The other reminders keep their subjects; the
+  calendar files still name the programme. DPIA row updated. **Review** (`coach-reviewer`, Opus, high; with the four leftovers
+  of 595c9d2, all resolved): **ready for a deploy**; one minor (the name could show in the preview after a short task), fixed by
+  that order, not re-reviewed; capital letter in the subject left as is. 409 tests. No real email sent with it. Not deployed.

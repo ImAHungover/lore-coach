@@ -84,13 +84,13 @@ async function message(env: Env, r: Due & { kind: Kind }, lang: Lang, today: str
   } else if (r.kind === "programme") {
     const p = programmeDay(r, today, lang);
     if (!p) return null;
-    lines.push(`${t("mail.reminder.day").replace("{day}", String(p.day))} ${p.task}`);
+    lines.push(`${t("mail.reminder.day").replace("{day}", String(p.day))} ${p.task}`, "", t("mail.reminder.why"), "", t(p.p.name)); // the name and link stay low: inbox previews show the first lines
     path = `/programme/${p.p.slug}`;
-    subject = t(p.p.name);
+    subject = t("mail.reminder.programme"); // neutral: a programme's name ("Emotions") would show in the inbox (owner, 2026-12-24)
   } else {
     lines.push(t(meta.what));
   }
-  lines.push("", `${origin}${path}`, "", "—", t("mail.reminder.why"), `${t("mail.reminder.change")} ${origin}/reminders`, `${t("mail.reminder.unsubscribe")} ${unsubscribeUrl}`, `${t("mail.reminder.notTherapy")} ${origin}/help`);
+  lines.push("", `${origin}${path}`, "", "—", ...(r.kind === "programme" ? [] : [t("mail.reminder.why")]), `${t("mail.reminder.change")} ${origin}/reminders`, `${t("mail.reminder.unsubscribe")} ${unsubscribeUrl}`, `${t("mail.reminder.notTherapy")} ${origin}/help`);
   return { subject: `Coach: ${subject}`, text: lines.join("\n") };
 }
 

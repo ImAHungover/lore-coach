@@ -312,7 +312,7 @@ describe("reminders by email", () => {
     await db.prepare("INSERT INTO programmes (account_id, started_on) VALUES (?, ?)").bind(ALICE.sub, shiftDay(todayIn(TZ), -8)).run();
     await due();
     expect(await runReminders(env)).toEqual({ sent: 1, skipped: 0 });
-    expect(outbox[0]!.subject).toBe("Coach: 4-week start programme");
+    expect(outbox[0]!.subject).toBe("Coach: today's step");
     expect(outbox[0]!.text.split("\n")[0]).toBe(`Day 9: ${START.text("en").weeks[1]!.tasks[1]}`);
     expect(outbox[0]!.text).toContain("http://localhost:8789/programme/start-4w");
     await db.prepare("UPDATE programmes SET stopped_at = ?").bind(Date.now()).run();

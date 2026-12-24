@@ -12,7 +12,7 @@ Az asszertív kommunikáció nagy részét két kis eszköz viszi a vállán: az
 A „te” kezdetű mondat könnyen vádnak hangzik: „Sosem figyelsz rám.” „Mindig elkésel.” A másik támadást hall, és védekezni kezd. Az én-üzenet a te oldaladról beszél: mi történt, mit érzel, mire van szükséged.
 Egy egyszerű forma:
 - Amikor … (ami történt, ahogy egy kamera látná)
-- azt érzem, hogy … (az érzésed, egy-két szóban)
+- … vagyok, vagy … érzem magam (az érzésed, egy-két szóban)
 - mert szükségem van arra, hogy … (a mögötte lévő szükséglet)
 - Megtennéd, hogy … ? (világos, teljesíthető kérés)
 „Amikor hétre beszéljük meg, és nyolckor érkezel, bosszús vagyok, mert szeretném tudni, hogyan tervezzem az estémet. Megtennéd, hogy írsz, ha késel?” Nem varázsige, és nem kell minden alkalommal mind a négy részt kimondanod. De így a beszélgetés a helyzetről szól, nem arról, hogy ki a rossz ember.

@@ -120,8 +120,10 @@ const Label = ({ at, children }: { at: string; children: Child }) => (
 const Scarfed = ({ at, children }: { at: string; children?: Child }) => (
   <Stander at={at}>
     {children}
-    <rect x="-7.5" y="-49" width="15" height="6.5" rx="3.25" class="fig-rust" />
-    <rect x="1.5" y="-46" width="5.5" height="16" rx="2.5" class="fig-rust" />
+    <path
+      d="M-4.25 -49 h8.5 a3.25 3.25 0 0 1 0 6.5 h-8.5 a3.25 3.25 0 0 1 0 -6.5z M4 -46 h.5 a2.5 2.5 0 0 1 2.5 2.5 v11 a2.5 2.5 0 0 1 -2.5 2.5 h-.5 a2.5 2.5 0 0 1 -2.5 -2.5 v-11 a2.5 2.5 0 0 1 2.5 -2.5z"
+      class="fig-rust fig-edge"
+    />
   </Stander>
 );
 
@@ -377,7 +379,7 @@ const DRAWINGS: Record<string, () => Child> = {
         <rect x="-13.5" y="-51" width="27" height="16" rx="7" class="fig-accent-fill" />
         <Arm x={-10.5} turn={8} />
         <Arm x={10.5} turn={-8} />
-        <path d="M0 -33 c-8 -5 -7 -11.5 -3 -11.5 c2 0 3 1.3 3 3 c0 -1.7 1 -3 3 -3 c4 0 5 6.5 -3 11.5z" class="fig-rose" />
+        <path d="M0 -33 c-8 -5 -7 -11.5 -3 -11.5 c2 0 3 1.3 3 3 c0 -1.7 1 -3 3 -3 c4 0 5 6.5 -3 11.5z" class="fig-rose fig-edge" />
       </Stander>
       <path d="M125 64 l8 4 l-4 5 l8 4 M195 64 l-8 4 l4 5 l-8 4" class="fig-line-muted" />
       <path d="M83 98 H106" class="fig-line-accent" marker-end="url(#fig-log-arrow)" />
@@ -419,7 +421,7 @@ const DRAWINGS: Record<string, () => Child> = {
       <Stander at="translate(232 137) scale(.92)">
         <Arm x={-7} turn={12} />
         <Arm x={5} turn={-60} />
-        <path d="M-1 -27 c-8 -5 -7 -11.5 -3 -11.5 c2 0 3 1.3 3 3 c0 -1.7 1 -3 3 -3 c4 0 5 6.5 -3 11.5z" class="fig-rose" />
+        <path d="M-1 -27 c-8 -5 -7 -11.5 -3 -11.5 c2 0 3 1.3 3 3 c0 -1.7 1 -3 3 -3 c4 0 5 6.5 -3 11.5z" class="fig-rose fig-edge" />
       </Stander>
       <Num x={52} y={32} n="1" />
       <Num x={258} y={34} n="2" />
@@ -466,7 +468,7 @@ const DRAWINGS: Record<string, () => Child> = {
       <circle cx="170" cy="102" r="31" class="fig-ring" />
       <circle cx="36" cy="98" r="25" class="fig-glow" />
       <Stander at="translate(36 135)">
-        <path d="M0 -26 c-8 -5 -7 -11.5 -3 -11.5 c2 0 3 1.3 3 3 c0 -1.7 1 -3 3 -3 c4 0 5 6.5 -3 11.5z" class="fig-rose" />
+        <path d="M0 -26 c-8 -5 -7 -11.5 -3 -11.5 c2 0 3 1.3 3 3 c0 -1.7 1 -3 3 -3 c4 0 5 6.5 -3 11.5z" class="fig-rose fig-edge" />
       </Stander>
       <path d="M66 106 Q84 95 96 95 v-9 l24 15 l-24 15 v-9 Q84 107 66 106z" class="fig-rust" />
       <rect x="138" y="114" width="42" height="5" rx="2.5" class="fig-rust" />

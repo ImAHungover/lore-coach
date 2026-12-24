@@ -48,7 +48,7 @@ Ezen a héten megtanulod felismerni magadban a három stílust, és kipróbálsz
 Ezen a héten azt gyakorlod, hogy a saját oldaladról beszélsz, és röviden, kedvesen, világosan mondasz nemet.
 - reading: bound-no
 1. Olvasd el az „Én-üzenetek és a nemet mondás” című írást (kb. 3 perc).
-2. Alakíts át egy „te” kezdetű mondatot („Te sosem …”) én-üzenetté: Amikor …, azt érzem, hogy …, mert szükségem van arra, hogy ….
+2. Alakíts át egy „te” kezdetű mondatot („Te sosem …”) én-üzenetté: Amikor … (ami történt), … érzem magam (az érzésed), mert szükségem van arra, hogy ….
 3. Írd meg a saját nem-mondatodat egy közelgő helyzetre. Legyen rövid, hosszú magyarázat nélkül.
 4. Mondd ki a nem-mondatodat háromszor hangosan, egyedül, amíg úgy nem szól, ahogy te beszélsz.
 5. Ma egyszer adj magadnak időt: „Megnézem, és visszaszólok.” Aztán dönts nyugodtan.

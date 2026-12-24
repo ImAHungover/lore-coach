@@ -133,7 +133,7 @@ describe("navigation and the new pages", () => {
       expect(html, p).not.toMatch(/\sstyle=/);
     }
     expect(STYLESHEET).toContain(".w85{width:85%}");
-    expect(STYLESHEET_PATH).toBe("/static/app.v46.css");
+    expect(STYLESHEET_PATH).toBe("/static/app.v47.css");
     // Phones and narrow windows get the tab bar below 1000px, and one "+ New" (review 2026-12-17).
     expect(STYLESHEET).toContain("@media (max-width:1000px){\n.primary,.top .new-menu,");
     expect(STYLESHEET).toContain("@media (max-width:1000px){.grid-2,"); // one column at the same width

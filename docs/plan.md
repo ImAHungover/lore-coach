@@ -1634,3 +1634,10 @@ three languages, the 4-week programme texts, crisis pointers and the "not therap
   https redirect, `/health`, the dev stub off, the events endpoint, the sign-in redirect, new pages ask for sign-in, stylesheet
   v46. **Not checked live:** the new pages signed in, a real reminder email. Rollback to 8c65f253: rows of the new programmes stay but are
   hidden, their reminders show as the 4-week programme.
+- **2026-12-24: Two leftovers fixed** (owner: "fix the Hungarian Boundaries phrase and the outlines"). The „én-üzenet” in the live
+  Hungarian Boundaries texts (`bound-no`, week 4 day 2) no longer says „azt érzem, hogy …”, which invites a thought, but
+  „… érzem magam”, as in Emotions. The hearts on shirts and the scarf have an outline in the surface colour (`.fig-edge`, stylesheet
+  v47), so they show without colour too. Seen in WebKit, light, dark and grey. **Review** (`coach-reviewer`, Opus, high):
+  **ready for a deploy**, no defect; its wording idea for the task taken (what goes into each gap; not re-reviewed). The two
+  Hungarian captions of 2f1d588 re-checked: resolved. Noted, already live: the HU/DE Boundaries texts give 112 without "or your local
+  emergency number" (14 files; the owner's call). After a rollback to 345b944d the next CSS change must be v48. 409 tests.

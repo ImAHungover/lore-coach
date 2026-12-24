@@ -1,7 +1,7 @@
 // The one stylesheet, served by the Worker (no CDN, no inline styles: CSP style-src 'self').
 // Bump the version in the path when the CSS changes, so the year-long cache never serves old CSS.
 
-export const STYLESHEET_PATH = "/static/app.v46.css";
+export const STYLESHEET_PATH = "/static/app.v47.css";
 
 /** Closes an open menu (Tools, New, account) on a click outside it or Esc. The menus work without it. */
 export const MENU_SCRIPT_PATH = "/static/menu.v1.js";
@@ -435,6 +435,7 @@ fieldset.goal-check input[type=text]{width:100%}
 .fig-rust{fill:var(--k-goals)}
 .fig-rose{fill:var(--k-values)}
 .fig-muted-fill{fill:var(--muted)}
+.fig-edge{stroke:var(--surface);stroke-width:3;stroke-linejoin:round;paint-order:stroke}
 .fig-ring{fill:var(--accent);opacity:.13}
 .fig-dot{fill:var(--surface);stroke:var(--muted);stroke-width:2}
 .fig-glass{fill:var(--surface);stroke:var(--muted);stroke-width:2}
